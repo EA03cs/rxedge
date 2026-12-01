@@ -3680,6 +3680,66 @@ abstract class AppLocalizations {
   /// **'Visual aids will be developed later'**
   String get libraryV2VisualAidsEmpty;
 
+  /// No description provided for @learnNavTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Product Navigator'**
+  String get learnNavTitle;
+
+  /// No description provided for @learnNavSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a product to see its page'**
+  String get learnNavSubtitle;
+
+  /// No description provided for @learnSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search products'**
+  String get learnSearchHint;
+
+  /// No description provided for @learnQuickOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get learnQuickOverview;
+
+  /// No description provided for @learnQuickMessaging.
+  ///
+  /// In en, this message translates to:
+  /// **'Messaging'**
+  String get learnQuickMessaging;
+
+  /// No description provided for @learnQuickFaq.
+  ///
+  /// In en, this message translates to:
+  /// **'FAQ'**
+  String get learnQuickFaq;
+
+  /// No description provided for @learnNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No products match \"{query}\"'**
+  String learnNoMatch(String query);
+
+  /// No description provided for @learnClearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get learnClearSearch;
+
+  /// No description provided for @learnGuideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sure which to suggest?'**
+  String get learnGuideTitle;
+
+  /// No description provided for @learnGuideSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Quick guide to the product} other{Quick guide to the {count} products}}'**
+  String learnGuideSubtitle(int count);
+
   /// No description provided for @loginWelcomeBack.
   ///
   /// In en, this message translates to:
