@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rxedge/features/learn/data/datasources/rohto_seed_data.dart';
+import '../../support/rohto_seed_data.dart';
 import 'package:rxedge/features/learn/data/models/learning_dto.dart';
 
 void main() {

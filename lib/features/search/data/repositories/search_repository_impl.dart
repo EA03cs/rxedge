@@ -34,123 +34,6 @@ class SearchRepositoryImpl implements SearchRepository {
         _libraryRepository = libraryRepository,
         _challengesRepository = challengesRepository;
 
-  static const List<SearchResultItemEntity> _searchIndex = [
-    // Products
-    SearchResultItemEntity(
-      id: 'prod_rohto_dry_aid',
-      category: SearchResultCategory.lesson,
-      title: 'Rohto Dry Aid',
-      subtitle: 'Advanced lipid-stabilizing eye drops for severe dry eye • 4 min read',
-      badgeText: 'Dry Eye Relief',
-      targetRoute: '/learn/product',
-      targetId: 'prod-rohto-dry-aid',
-    ),
-    SearchResultItemEntity(
-      id: 'prod_rohto_cool',
-      category: SearchResultCategory.lesson,
-      title: 'Rohto Cool',
-      subtitle: 'Fast-acting cooling relief for redness & digital eye fatigue • 5 min read',
-      badgeText: 'Redness Relief',
-      targetRoute: '/learn/product',
-      targetId: 'prod-rohto-cool',
-    ),
-    SearchResultItemEntity(
-      id: 'prod_rohto_aqua',
-      category: SearchResultCategory.lesson,
-      title: 'Rohto Aqua',
-      subtitle: 'Gentle moisturizing drops for sensitive eyes & contact lens wearers • 4 min read',
-      badgeText: 'Sensitive Eyes',
-      targetRoute: '/learn/product',
-      targetId: 'prod-rohto-aqua',
-    ),
-
-    // Lessons
-    SearchResultItemEntity(
-      id: 'sr_les_1',
-      category: SearchResultCategory.lesson,
-      title: 'Rohto Dry Aid Tearshield Technology & Triple Layer Restoration',
-      subtitle: 'Restoration of lipid, aqueous, and mucin layers • 4 min read',
-      badgeText: 'Rohto Dry Aid',
-      targetRoute: '/learn/lesson',
-      targetId: 'prod-rohto-dry-aid',
-    ),
-    SearchResultItemEntity(
-      id: 'sr_les_2',
-      category: SearchResultCategory.lesson,
-      title: 'Rohto Cool Instant Ocular Refreshment & Redness Relief',
-      subtitle: 'Targeted cooling sensation for digital screen fatigue • 5 min read',
-      badgeText: 'Rohto Cool',
-      targetRoute: '/learn/lesson',
-      targetId: 'prod-rohto-cool',
-    ),
-    SearchResultItemEntity(
-      id: 'sr_les_3',
-      category: SearchResultCategory.lesson,
-      title: 'Rohto Aqua Gentle Moisturizing for Sensitive Corneas',
-      subtitle: 'Preservative-free formulation for daily ocular lubrication • 4 min read',
-      badgeText: 'Rohto Aqua',
-      targetRoute: '/learn/lesson',
-      targetId: 'prod-rohto-aqua',
-    ),
-
-    // Library Files
-    SearchResultItemEntity(
-      id: 'sr_lib_1',
-      category: SearchResultCategory.libraryFile,
-      title: 'Rohto Dry Aid 2026 Clinical Monograph',
-      subtitle: 'Official prescribing information, tear osmolarity tables (PDF, 4.2 MB)',
-      badgeText: 'PDF',
-      targetRoute: '/library',
-      targetId: 'mat_rohto_mono',
-    ),
-    SearchResultItemEntity(
-      id: 'sr_lib_2',
-      category: SearchResultCategory.libraryFile,
-      title: 'Rohto Dry Aid Interactive E-Detailing Deck',
-      subtitle: '7-slide doctor presentation with Tearshield animation (E-Detail, 12.8 MB)',
-      badgeText: 'E-Detail',
-      targetRoute: '/library',
-      targetId: 'mat_rohto_edetail',
-    ),
-    SearchResultItemEntity(
-      id: 'sr_lib_3',
-      category: SearchResultCategory.libraryFile,
-      title: 'Rohto Cool Eye Drops Official Visual Aid',
-      subtitle: 'Clinical visual aid for ophthalmology clinic visits (Brochure, 2.4 MB)',
-      badgeText: 'Visual Aid',
-      targetRoute: '/library',
-      targetId: 'mat_rohto_cool_va',
-    ),
-
-    // Doctor Objections
-    SearchResultItemEntity(
-      id: 'sr_obj_1',
-      category: SearchResultCategory.objection,
-      title: 'Doctor asks about Rohto cooling sensation and ocular safety',
-      subtitle: 'Response: Clarify pharmaceutical-grade menthol soothing meibomian glands',
-      badgeText: 'Rohto Cool',
-      targetRoute: '/challenges',
-      targetId: 'ch_rohto_dry_aid_nov',
-    ),
-    SearchResultItemEntity(
-      id: 'sr_obj_2',
-      category: SearchResultCategory.objection,
-      title: 'Doctor questions advantage of Tearshield over standard saline drops',
-      subtitle: 'Response: Cite 12h lipid stabilization trial vs 15-minute saline washout',
-      badgeText: 'Objection',
-      targetRoute: '/challenges',
-      targetId: 'ch_rohto_dry_aid_nov',
-    ),
-    SearchResultItemEntity(
-      id: 'sr_obj_3',
-      category: SearchResultCategory.objection,
-      title: 'Doctor concern regarding temporary vision blurring after instillation',
-      subtitle: 'Response: Highlight non-blurring micro-emulsion for immediate screen use',
-      badgeText: 'Objection',
-      targetRoute: '/challenges',
-      targetId: 'ch_rohto_dry_aid_nov',
-    ),
-  ];
 
   @override
   Future<Result<Map<SearchResultCategory, List<SearchResultItemEntity>>>> search(String query) async {
@@ -278,7 +161,7 @@ class SearchRepositoryImpl implements SearchRepository {
       }
     }
 
-    final source = liveItems.isNotEmpty ? liveItems : _searchIndex;
+    final source = liveItems;
 
     final matches = source.where((item) {
       final inTitle = item.title.toLowerCase().contains(cleanQuery);

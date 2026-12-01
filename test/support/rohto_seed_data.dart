@@ -1,4 +1,4 @@
-import '../models/learning_dto.dart';
+import 'package:rxedge/features/learn/data/models/learning_dto.dart';
 
 /// Official Rohto Catalog seeded directly from Excel Module 1 (Product Navigator)
 abstract final class RohtoSeedData {

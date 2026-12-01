@@ -5,7 +5,6 @@ import '../../../../core/storage/local_cache_service.dart';
 import '../../../../core/utils/result.dart';
 import '../../../home/presentation/controllers/home_controller.dart';
 import '../../../profile/presentation/controllers/profile_controller.dart';
-import '../../data/datasources/challenges_remote_datasource.dart';
 import '../../data/repositories/challenges_repository_impl.dart';
 import '../../domain/entities/challenges_entities.dart';
 
@@ -13,13 +12,13 @@ import '../../domain/entities/challenges_entities.dart';
 class ChallengesDashboardState {
   final MonthlyChallengeEntity monthlyChallenge;
   final List<QuickQuizEntity> quizzes;
-  final ObjectionOfTheMonthEntity objection;
+  final ObjectionOfTheMonthEntity? objection;
   final int selectedTabIndex;
 
   const ChallengesDashboardState({
     required this.monthlyChallenge,
     required this.quizzes,
-    required this.objection,
+    this.objection,
     this.selectedTabIndex = 0,
   });
 
@@ -66,9 +65,9 @@ class ChallengesController extends AutoDisposeAsyncNotifier<ChallengesDashboardS
     final quizzes = quizzesRes.isSuccess
         ? (quizzesRes.dataOrNull as List<QuickQuizEntity>)
         : const <QuickQuizEntity>[];
-    final objection = objectionRes.isSuccess
+    final ObjectionOfTheMonthEntity? objection = objectionRes.isSuccess
         ? (objectionRes.dataOrNull as ObjectionOfTheMonthEntity)
-        : ChallengesRemoteDatasourceImpl.defaultRohtoObjection.toDomain();
+        : null;
 
     final currentTab = state.value?.selectedTabIndex ?? 0;
 
@@ -93,8 +92,11 @@ class ChallengesController extends AutoDisposeAsyncNotifier<ChallengesDashboardS
     final currentState = state.value;
     if (currentState == null) return;
 
+    final current = currentState.objection;
+    if (current == null) return;
+
     final repo = ref.read(challengesRepositoryProvider);
-    final res = await repo.submitObjectionFeedback(currentState.objection.id, feedbackType);
+    final res = await repo.submitObjectionFeedback(current.id, feedbackType);
 
     res.when(
       success: (updated) {
@@ -106,7 +108,7 @@ class ChallengesController extends AutoDisposeAsyncNotifier<ChallengesDashboardS
 
   Future<Result<void>> submitDoctorObjectionResponse(String responseText) async {
     final currentState = state.value;
-    if (currentState == null) {
+    if (currentState == null || currentState.objection == null) {
       return const Result.failure(
         NotFoundFailure(debugMessage: 'No active objection loaded'),
       );
@@ -114,7 +116,7 @@ class ChallengesController extends AutoDisposeAsyncNotifier<ChallengesDashboardS
 
     final repo = ref.read(challengesRepositoryProvider);
     return repo.submitDoctorObjectionResponse(
-      objectionId: currentState.objection.id,
+      objectionId: currentState.objection!.id,
       userResponse: responseText,
     );
   }
