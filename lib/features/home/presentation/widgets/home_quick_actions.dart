@@ -18,13 +18,14 @@ class HomeQuickActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final actions = [
       _ActionData(
         icon: LucideIcons.bookOpen,
         label: 'Visual Aid',
-        badgeBg: const Color(0xFFE6F0F8),
-        iconColor: const Color(0xFF005CA8),
+        badgeBg: context.rxColors.primarySoft,
+        iconColor: context.rxColors.primary,
         onTap: () {
           Navigator.of(context, rootNavigator: true).push<void>(
             MaterialPageRoute(builder: (_) => const LibraryScreen()),
@@ -34,8 +35,8 @@ class HomeQuickActions extends StatelessWidget {
       _ActionData(
         icon: LucideIcons.zap,
         label: 'Quick Quiz',
-        badgeBg: const Color(0xFFE6F0F8),
-        iconColor: const Color(0xFF005CA8),
+        badgeBg: context.rxColors.primarySoft,
+        iconColor: context.rxColors.primary,
         onTap: () {
           Navigator.of(context, rootNavigator: true).push<void>(
             MaterialPageRoute(
@@ -47,7 +48,7 @@ class HomeQuickActions extends StatelessWidget {
       _ActionData(
         icon: LucideIcons.target,
         label: 'Challenge',
-        badgeBg: const Color(0xFFEDE9FE),
+        badgeBg: isDark ? const Color(0xFF7C3AED).withValues(alpha: 0.18) : const Color(0xFFEDE9FE),
         iconColor: const Color(0xFF7C3AED),
         onTap: () {
           Navigator.of(context, rootNavigator: true).push<void>(
@@ -60,7 +61,7 @@ class HomeQuickActions extends StatelessWidget {
       _ActionData(
         icon: LucideIcons.fileEdit,
         label: 'Log Voice',
-        badgeBg: const Color(0xFFCFFAFE),
+        badgeBg: isDark ? const Color(0xFF0891B2).withValues(alpha: 0.18) : const Color(0xFFCFFAFE),
         iconColor: const Color(0xFF0891B2),
         onTap: () {
           Navigator.of(context, rootNavigator: true).push<void>(
@@ -74,15 +75,15 @@ class HomeQuickActions extends StatelessWidget {
       padding: const EdgeInsetsDirectional.symmetric(horizontal: RxSpacing.s16),
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.rxColors.surface,
           borderRadius: BorderRadius.circular(18.0),
           border: Border.all(
-            color: const Color(0xFFD4E2EE).withValues(alpha: 0.8),
+            color: context.rxColors.border.withValues(alpha: 0.8),
             width: 1.0,
           ),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF142433).withValues(alpha: 0.04),
+              color: context.rxColors.textPrimary.withValues(alpha: 0.04),
               blurRadius: 10.0,
               offset: const Offset(0, 3),
             ),
@@ -122,7 +123,7 @@ class HomeQuickActions extends StatelessWidget {
                           child: Text(
                             act.label,
                             style: textTheme.labelSmall?.copyWith(
-                              color: const Color(0xFF1E293B),
+                              color: context.rxColors.textPrimary,
                               fontWeight: FontWeight.w700,
                               fontSize: 11.5,
                             ),
