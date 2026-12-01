@@ -72,7 +72,9 @@ class HomeScreen extends ConsumerWidget {
                         children: [
                           HomeHeader(
                             productName: dashboard.recommendedProduct?.productName,
-                            productImageUrl: dashboard.recommendedProduct?.boxImageUrl,
+                            productImageUrl: dashboard.banners.isNotEmpty
+                                ? dashboard.banners.first.imageUrl
+                                : dashboard.recommendedProduct?.boxImageUrl,
                           ),
                           const PositionedDirectional(
                             start: 0,
