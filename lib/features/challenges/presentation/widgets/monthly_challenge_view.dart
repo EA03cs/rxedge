@@ -37,12 +37,12 @@ class MonthlyChallengeView extends StatelessWidget {
               color: Colors.white,
               borderRadius: BorderRadius.circular(18.0),
               border: Border.all(
-                color: const Color(0xFFE2E8F0).withValues(alpha: 0.9),
+                color: const Color(0xFFD4E2EE).withValues(alpha: 0.9),
                 width: 1.0,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF0F172A).withValues(alpha: 0.04),
+                  color: const Color(0xFF142433).withValues(alpha: 0.04),
                   blurRadius: 10.0,
                   offset: const Offset(0, 3),
                 ),
@@ -81,7 +81,7 @@ class MonthlyChallengeView extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 19.0,
                     fontWeight: FontWeight.w800,
-                    color: Color(0xFF0F172A),
+                    color: Color(0xFF142433),
                     letterSpacing: -0.4,
                     height: 1.3,
                   ),
@@ -93,10 +93,10 @@ class MonthlyChallengeView extends StatelessWidget {
                   width: double.infinity,
                   padding: const EdgeInsetsDirectional.all(14.0),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF8FAFC),
+                    color: const Color(0xFFF4F7FA),
                     borderRadius: BorderRadius.circular(14.0),
                     border: Border.all(
-                      color: const Color(0xFFE2E8F0),
+                      color: const Color(0xFFD4E2EE),
                       width: 1.0,
                     ),
                   ),
@@ -113,7 +113,7 @@ class MonthlyChallengeView extends StatelessWidget {
                               style: const TextStyle(
                                 fontWeight: FontWeight.w700,
                                 fontSize: 13.0,
-                                color: Color(0xFF0F172A),
+                                color: Color(0xFF142433),
                               ),
                             ),
                           ),
@@ -139,7 +139,7 @@ class MonthlyChallengeView extends StatelessWidget {
                                 child: Text(
                                   rule,
                                   style: const TextStyle(
-                                    color: Color(0xFF334155),
+                                    color: Color(0xFF142433),
                                     fontSize: 12.5,
                                     height: 1.45,
                                     fontWeight: FontWeight.w500,
@@ -171,7 +171,7 @@ class MonthlyChallengeView extends StatelessWidget {
                             style: const TextStyle(
                               fontSize: 13.5,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF0F172A),
+                              color: Color(0xFF142433),
                             ),
                           ),
                           Container(
@@ -218,7 +218,7 @@ class MonthlyChallengeView extends StatelessWidget {
                   child: LinearProgressIndicator(
                     value: challenge.currentProgress.clamp(0.0, 1.0),
                     minHeight: 7.0,
-                    backgroundColor: const Color(0xFFE2E8F0),
+                    backgroundColor: const Color(0xFFD4E2EE),
                     valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF005CA8)),
                   ),
                 ),
@@ -228,12 +228,12 @@ class MonthlyChallengeView extends StatelessWidget {
                 const Divider(
                   height: 1.0,
                   thickness: 1.0,
-                  color: Color(0xFFF1F5F9),
+                  color: Color(0xFFEAF1F7),
                 ),
                 const SizedBox(height: 12.0),
                 Row(
                   children: [
-                    const Icon(LucideIcons.award, size: 16.0, color: Color(0xFFD97706)),
+                    const Icon(LucideIcons.award, size: 16.0, color: Color(0xFF005CA8)),
                     const SizedBox(width: 7.0),
                     Expanded(
                       child: Text(
@@ -241,7 +241,7 @@ class MonthlyChallengeView extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 13.0,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF0F172A),
+                          color: Color(0xFF142433),
                         ),
                       ),
                     ),
@@ -276,7 +276,7 @@ class MonthlyChallengeView extends StatelessWidget {
             style: const TextStyle(
               fontSize: 16.0,
               fontWeight: FontWeight.w800,
-              color: Color(0xFF0F172A),
+              color: Color(0xFF142433),
             ),
           ),
           const SizedBox(height: 4.0),
@@ -284,7 +284,7 @@ class MonthlyChallengeView extends StatelessWidget {
             l10n.leaderboardUpdateCaption,
             style: const TextStyle(
               fontSize: 12.0,
-              color: Color(0xFF64748B),
+              color: Color(0xFF455C72),
             ),
           ),
           const SizedBox(height: 12.0),
@@ -312,7 +312,7 @@ class MonthlyChallengeView extends StatelessWidget {
               return Container(
                 padding: const EdgeInsetsDirectional.all(12.0),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEFF6FF),
+                  color: const Color(0xFFE6F0F8),
                   borderRadius: BorderRadius.circular(14.0),
                   border: Border.all(
                     color: const Color(0xFFBFDBFE),
@@ -351,7 +351,7 @@ class MonthlyChallengeView extends StatelessWidget {
                                   style: const TextStyle(
                                     fontWeight: FontWeight.w700,
                                     fontSize: 13.5,
-                                    color: Color(0xFF0F172A),
+                                    color: Color(0xFF142433),
                                   ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
@@ -389,7 +389,7 @@ class MonthlyChallengeView extends StatelessWidget {
                                     ? l10n.unrankedLabel
                                     : l10n.statPoints(userPoints)),
                             style: const TextStyle(
-                              color: Color(0xFF64748B),
+                              color: Color(0xFF455C72),
                               fontSize: 12.0,
                             ),
                           ),
@@ -413,12 +413,12 @@ class MonthlyChallengeView extends StatelessWidget {
               color: Colors.white,
               borderRadius: BorderRadius.circular(18.0),
               border: Border.all(
-                color: const Color(0xFFE2E8F0).withValues(alpha: 0.9),
+                color: const Color(0xFFD4E2EE).withValues(alpha: 0.9),
                 width: 1.0,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF0F172A).withValues(alpha: 0.04),
+                  color: const Color(0xFF142433).withValues(alpha: 0.04),
                   blurRadius: 10.0,
                   offset: const Offset(0, 3),
                 ),
@@ -436,7 +436,7 @@ class MonthlyChallengeView extends StatelessWidget {
                     children: [
                       Container(
                         color: rep.isCurrentUser
-                            ? const Color(0xFFEFF6FF).withValues(alpha: 0.6)
+                            ? const Color(0xFFE6F0F8).withValues(alpha: 0.6)
                             : Colors.transparent,
                         padding: const EdgeInsetsDirectional.symmetric(
                           horizontal: 16.0,
@@ -463,7 +463,7 @@ class MonthlyChallengeView extends StatelessWidget {
                                                 ? FontWeight.w800
                                                 : FontWeight.w600,
                                             fontSize: 13.5,
-                                            color: const Color(0xFF0F172A),
+                                            color: const Color(0xFF142433),
                                           ),
                                           overflow: TextOverflow.ellipsis,
                                         ),
@@ -481,7 +481,7 @@ class MonthlyChallengeView extends StatelessWidget {
                                   Text(
                                     rep.territory,
                                     style: const TextStyle(
-                                      color: Color(0xFF64748B),
+                                      color: Color(0xFF455C72),
                                       fontSize: 12.0,
                                     ),
                                     overflow: TextOverflow.ellipsis,
@@ -505,7 +505,7 @@ class MonthlyChallengeView extends StatelessWidget {
                         const Divider(
                           height: 1.0,
                           thickness: 1.0,
-                          color: Color(0xFFF1F5F9),
+                          color: Color(0xFFEAF1F7),
                         ),
                     ],
                   );
@@ -526,23 +526,23 @@ class MonthlyChallengeView extends StatelessWidget {
 
     switch (rank) {
       case 1:
-        bg = const Color(0xFFFEF3C7);
-        fg = const Color(0xFFB45309);
-        border = Border.all(color: const Color(0xFFFDE68A), width: 1.0);
+        bg = const Color(0xFFE6F0F8);
+        fg = const Color(0xFF004987);
+        border = Border.all(color: const Color(0xFFD4E2EE), width: 1.0);
         break;
       case 2:
-        bg = const Color(0xFFF1F5F9);
-        fg = const Color(0xFF475569);
-        border = Border.all(color: const Color(0xFFCBD5E1), width: 1.0);
+        bg = const Color(0xFFEAF1F7);
+        fg = const Color(0xFF455C72);
+        border = Border.all(color: const Color(0xFFD4E2EE), width: 1.0);
         break;
       case 3:
         bg = const Color(0xFFFFFBEB);
         fg = const Color(0xFF92400E);
-        border = Border.all(color: const Color(0xFFFDE68A), width: 1.0);
+        border = Border.all(color: const Color(0xFFD4E2EE), width: 1.0);
         break;
       default:
         bg = Colors.transparent;
-        fg = const Color(0xFF94A3B8);
+        fg = const Color(0xFF859CB0);
         border = null;
     }
 
