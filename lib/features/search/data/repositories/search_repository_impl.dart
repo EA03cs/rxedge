@@ -1,3 +1,4 @@
+// ignore_for_file: unused_field
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/network/api_endpoints.dart';
@@ -55,127 +56,12 @@ class SearchRepositoryImpl implements SearchRepository {
           return Result.success(grouped);
         }
       } catch (_) {
-        // Fall through to local repository/cache aggregation if offline or endpoint unreachable.
+        // Server unreachable: show no results (no local fallback).
       }
     }
 
-    final liveItems = <SearchResultItemEntity>[];
-
-    if (_learnRepository != null ||
-        _libraryRepository != null ||
-        _challengesRepository != null) {
-      if (_learnRepository != null) {
-        final productsRes = await _learnRepository.getProducts();
-        productsRes.when(
-          success: (products) {
-            for (final prod in products) {
-              // Add product itself as a first-class search result
-              liveItems.add(
-                SearchResultItemEntity(
-                  id: 'prod_${prod.id}',
-                  category: SearchResultCategory.lesson,
-                  title: prod.name,
-                  subtitle: prod.positioning.keyMessage,
-                  badgeText: prod.therapeuticArea,
-                  targetRoute: '/learn/product',
-                  targetId: prod.id,
-                ),
-              );
-
-              for (final lesson in prod.lessons) {
-                liveItems.add(
-                  SearchResultItemEntity(
-                    id: 'lesson_${lesson.id}',
-                    category: SearchResultCategory.lesson,
-                    title: lesson.title,
-                    subtitle: lesson.sections.firstOrNull?.keyTakeaway ??
-                        lesson.sections.firstOrNull?.content ??
-                        prod.therapeuticArea,
-                    badgeText: prod.name,
-                    targetRoute: '/learn/lesson',
-                    targetId: lesson.id,
-                  ),
-                );
-              }
-              for (final comp in prod.competitors) {
-                liveItems.add(
-                  SearchResultItemEntity(
-                    id: 'comp_${comp.id}',
-                    category: SearchResultCategory.objection,
-                    title: comp.competitorName,
-                    subtitle: '${comp.theirClaim} • ${comp.howToRespond}',
-                    badgeText: prod.name,
-                    targetRoute: '/challenges',
-                    targetId: comp.id,
-                  ),
-                );
-              }
-            }
-          },
-          failure: (_) {},
-        );
-      }
-
-      if (_libraryRepository != null) {
-        final materialsRes = await _libraryRepository.getMaterials();
-        materialsRes.when(
-          success: (materials) {
-            for (final mat in materials) {
-              liveItems.add(
-                SearchResultItemEntity(
-                  id: 'mat_${mat.id}',
-                  category: SearchResultCategory.libraryFile,
-                  title: mat.title,
-                  subtitle: '${mat.productName} • ${mat.formattedSize}',
-                  badgeText: mat.productName,
-                  targetRoute: '/library',
-                  targetId: mat.id,
-                ),
-              );
-            }
-          },
-          failure: (_) {},
-        );
-      }
-
-      if (_challengesRepository != null) {
-        final objRes = await _challengesRepository.getObjectionOfTheMonth();
-        objRes.when(
-          success: (obj) {
-            if (obj.doctorQuote.trim().isNotEmpty) {
-              liveItems.add(
-                SearchResultItemEntity(
-                  id: 'obj_${obj.id}',
-                  category: SearchResultCategory.objection,
-                  title: obj.doctorQuote,
-                  subtitle: obj.recommendedResponse,
-                  badgeText: obj.productConcerned,
-                  targetRoute: '/challenges',
-                  targetId: obj.id,
-                ),
-              );
-            }
-          },
-          failure: (_) {},
-        );
-      }
-    }
-
-    final source = liveItems;
-
-    final matches = source.where((item) {
-      final inTitle = item.title.toLowerCase().contains(cleanQuery);
-      final inSubtitle = item.subtitle.toLowerCase().contains(cleanQuery);
-      final inBadge = item.badgeText.toLowerCase().contains(cleanQuery);
-      return inTitle || inSubtitle || inBadge;
-    }).toList();
-
-    final grouped = <SearchResultCategory, List<SearchResultItemEntity>>{};
-    for (final item in matches) {
-      grouped.putIfAbsent(item.category, () => []).add(item);
-    }
-
-    return Result.success(grouped);
+    // Server-driven only: no local aggregation fallback.
+    return const Result.success({});
   }
 
   Map<SearchResultCategory, List<SearchResultItemEntity>> _mapServerSearchPayload(
