@@ -253,20 +253,20 @@ class LibraryScreen extends ConsumerWidget {
                     // 3. v2 Clear Sight header: serif title + short subtitle on the backdrop
                     SliverToBoxAdapter(
                       child: Padding(
-                        padding: const EdgeInsetsDirectional.fromSTEB(20.0, 6.0, 20.0, 16.0),
+                        padding: const EdgeInsetsDirectional.fromSTEB(20.0, 6.0, 20.0, 6.0),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               l10n.libraryTitle,
-                              style: RxTypography.display(28.0, color: const Color(0xFF00467F)),
+                              style: RxTypography.display(22.0, color: kLibInk),
                             ),
                             const SizedBox(height: 4.0),
                             Text(
                               l10n.libraryV2Subtitle,
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                color: colors.textSecondary,
+                              style: const TextStyle(
+                                fontSize: 10.5,
+                                color: Color(0xFF5D7187),
                                 height: 1.35,
                               ),
                             ),
@@ -284,7 +284,7 @@ class LibraryScreen extends ConsumerWidget {
                     SliverToBoxAdapter(
                       child: LibraryV2ProductPills(
                         selectedProduct: state.selectedProduct,
-                        products: state.availableProducts,
+                        products: {for (final m in state.allMaterials) m.productName}.toList(),
                         onSelected: (prod) => controller.setProduct(prod),
                       ),
                     ),
@@ -449,7 +449,7 @@ class LibraryScreen extends ConsumerWidget {
         sectionTitle: l10n.sectionVisualAids,
         sectionItems: visualAids,
         emptyBadgeText: l10n.statusToDevelopLater,
-        emptyMessage: l10n.visualAidsComingSoonDesc,
+        emptyMessage: l10n.libraryV2VisualAidsEmpty,
         emptyIcon: LucideIcons.image,
         l10n: l10n,
       ));
