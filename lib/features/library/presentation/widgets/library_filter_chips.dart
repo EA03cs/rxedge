@@ -271,7 +271,7 @@ class LibraryFilterChips extends StatelessWidget {
             margin: const EdgeInsetsDirectional.symmetric(horizontal: 4.0),
             width: 1.0,
             height: 22.0,
-            color: const Color(0xFFE2E8F0),
+            color: const Color(0xFFD4E2EE),
           ),
           const SizedBox(width: 8.0),
 
@@ -322,7 +322,7 @@ class LibraryFilterChips extends StatelessWidget {
             border: isActive
                 ? null
                 : Border.all(
-                    color: const Color(0xFFE2E8F0),
+                    color: const Color(0xFFD4E2EE),
                     width: 1.2,
                   ),
             boxShadow: [
@@ -346,13 +346,13 @@ class LibraryFilterChips extends StatelessWidget {
               Icon(
                 icon,
                 size: 15.0,
-                color: isActive ? Colors.white : const Color(0xFF334155),
+                color: isActive ? Colors.white : const Color(0xFF142433),
               ),
               const SizedBox(width: 6.0),
               Text(
                 label,
                 style: TextStyle(
-                  color: isActive ? Colors.white : const Color(0xFF334155),
+                  color: isActive ? Colors.white : const Color(0xFF142433),
                   fontWeight: isActive ? FontWeight.w700 : FontWeight.w600,
                   fontSize: 13.0,
                 ),
@@ -384,7 +384,7 @@ class LibraryFilterChips extends StatelessWidget {
             color: isActive ? const Color(0xFFE6F0FA) : Colors.white,
             borderRadius: BorderRadius.circular(22.0),
             border: Border.all(
-              color: isActive ? const Color(0xFF005CA8) : const Color(0xFFE2E8F0),
+              color: isActive ? const Color(0xFF005CA8) : const Color(0xFFD4E2EE),
               width: 1.2,
             ),
           ),
@@ -394,13 +394,13 @@ class LibraryFilterChips extends StatelessWidget {
               Icon(
                 icon,
                 size: 14.0,
-                color: isActive ? const Color(0xFF005CA8) : const Color(0xFF64748B),
+                color: isActive ? const Color(0xFF005CA8) : const Color(0xFF455C72),
               ),
               const SizedBox(width: 6.0),
               Text(
                 label,
                 style: TextStyle(
-                  color: isActive ? const Color(0xFF005CA8) : const Color(0xFF334155),
+                  color: isActive ? const Color(0xFF005CA8) : const Color(0xFF142433),
                   fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
                   fontSize: 12.5,
                 ),
@@ -409,7 +409,7 @@ class LibraryFilterChips extends StatelessWidget {
               Icon(
                 LucideIcons.chevronDown,
                 size: 13.0,
-                color: isActive ? const Color(0xFF005CA8) : const Color(0xFF64748B),
+                color: isActive ? const Color(0xFF005CA8) : const Color(0xFF455C72),
               ),
             ],
           ),
