@@ -50,7 +50,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     });
 
     final username = _usernameController.text.trim();
-    final password = _passwordController.text.trim();
+    // Never trim a password: leading/trailing spaces can be part of it.
+    final password = _passwordController.text;
 
     bool hasValidation = false;
     if (username.isEmpty) {
