@@ -394,13 +394,13 @@ class _ProductCard extends StatelessWidget {
                 _QuickLink(
                   icon: LucideIcons.messageSquare,
                   label: 'Messaging',
-                  onTap: () => _open(context, 0),
+                  onTap: () => _open(context, 2),
                 ),
                 const SizedBox(width: 8.0),
                 _QuickLink(
                   icon: LucideIcons.helpCircle,
                   label: 'FAQ',
-                  onTap: () => _open(context, 2),
+                  onTap: () => _open(context, 5),
                 ),
               ],
             ),
