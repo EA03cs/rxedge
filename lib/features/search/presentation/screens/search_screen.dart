@@ -36,6 +36,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
   static const _minChars = 2;
   static const _debounceDelay = Duration(milliseconds: 400);
+  // Server-side search: cap the query so a runaway paste cannot become an
+  // oversized request.
+  static const _maxQueryLength = 100;
 
   @override
   void initState() {
@@ -101,6 +104,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             child: TextField(
               controller: _searchController,
               autofocus: true,
+              maxLength: _maxQueryLength,
+              buildCounter: (
+                BuildContext context, {
+                required int currentLength,
+                required bool isFocused,
+                required int? maxLength,
+              }) =>
+                  null,
               style: textTheme.bodyMedium?.copyWith(
                 color: colors.textPrimary,
               ),
