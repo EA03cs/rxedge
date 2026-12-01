@@ -1000,7 +1000,7 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                       children: [
                         Text(
                           context.l10n.quizYourAnswersHeader,
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontSize: 11.0,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 1.1,
