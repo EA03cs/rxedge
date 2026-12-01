@@ -57,7 +57,8 @@ abstract final class StorageInitializer {
   }
 
   static String readInitialLocaleCode({String fallback = 'en'}) {
-    return 'en';
+    final stored = readPreference(prefLocaleKey);
+    return (stored == 'ar' || stored == 'en') ? stored! : fallback;
   }
 
   static ThemeMode readInitialThemeMode({ThemeMode fallback = ThemeMode.light}) {
