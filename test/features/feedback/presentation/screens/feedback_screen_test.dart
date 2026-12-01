@@ -66,23 +66,18 @@ void main() {
   }
 
   group('FeedbackScreen Widget Tests', () {
-    testWidgets('renders 3 type cards and submissions list', (tester) async {
+    testWidgets('renders v2 option cards and submissions list', (tester) async {
       await tester.pumpWidget(buildTestWidget(items: [sampleAnswered]));
       await tester.pumpAndSettle();
 
-      // Title & Subtitle
       expect(find.text('Rep Voice'), findsOneWidget);
-      expect(find.text('Share real clinic insights directly with medical affairs'), findsOneWidget);
-
-      // 3 Type Cards
-      expect(find.text('Doctor Objection'), findsNWidgets(2)); // Card + Submission type
-      expect(find.text('Competitor Claim'), findsOneWidget);
-      expect(find.text('Field Feedback'), findsOneWidget);
-
-      // My Submissions
-      expect(find.text('My Submissions'), findsOneWidget);
-      expect(find.text('Cardura XL vs Generic Amlodipine'), findsOneWidget);
-      expect(find.text('Answered'), findsNWidgets(2)); // StatusBadge + label
+      expect(find.text('What did you hear in the field?'), findsOneWidget);
+      expect(find.text('Drs. Objection'), findsOneWidget);
+      expect(find.text('Competitors Activities'), findsOneWidget);
+      expect(find.text('MY SUBMISSIONS'), findsOneWidget);
+      expect(find.text('\u201CCardura XL vs Generic Amlodipine\u201D'), findsOneWidget);
+      expect(find.text('Answered ✓'), findsOneWidget);
+      expect(find.text('HOW IT WORKS'), findsOneWidget);
     });
 
     testWidgets('renders offline banner when pending item exists', (tester) async {
@@ -93,24 +88,22 @@ void main() {
       expect(find.text('Pending'), findsOneWidget);
     });
 
-    testWidgets('tapping type card navigates to FeedbackFormScreen', (tester) async {
+    testWidgets('tapping option card navigates to FeedbackFormScreen', (tester) async {
       await tester.pumpWidget(buildTestWidget(items: [sampleAnswered]));
       await tester.pumpAndSettle();
 
-      // Tap 'Doctor Objection' card
-      await tester.tap(find.text('Real questions, skepticism, or pushback heard in clinic visits.'));
+      await tester.tap(find.text('A real objection from a doctor'));
       await tester.pumpAndSettle();
 
       expect(find.byType(FeedbackFormScreen), findsOneWidget);
-      expect(find.text("Please describe the doctor's objection..."), findsOneWidget);
-      expect(find.text('Doctor Objection'), findsNWidgets(3));
+      expect(find.text('2 · PLEASE DESCRIBE OBJECTION/ACTIVITY'), findsOneWidget);
     });
 
     testWidgets('tapping submission item navigates to FeedbackDetailScreen', (tester) async {
       await tester.pumpWidget(buildTestWidget(items: [sampleAnswered]));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Cardura XL vs Generic Amlodipine'));
+      await tester.tap(find.text('\u201CCardura XL vs Generic Amlodipine\u201D'));
       await tester.pumpAndSettle();
 
       expect(find.byType(FeedbackDetailScreen), findsOneWidget);

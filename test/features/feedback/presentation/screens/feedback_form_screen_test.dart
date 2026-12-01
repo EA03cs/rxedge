@@ -56,49 +56,29 @@ void main() {
   }
 
   group('FeedbackFormScreen Widget Tests', () {
-    testWidgets('shows validation errors when submitting empty form', (tester) async {
+    testWidgets('shows v2 steps and validation error when empty', (tester) async {
       await tester.pumpWidget(buildTestWidget());
       await tester.pumpAndSettle();
 
-      expect(find.text('Doctor Objection'), findsNWidgets(3));
-      expect(find.text("Please describe the doctor's objection..."), findsOneWidget);
+      expect(find.text('1 · CHOOSE AN OPTION'), findsOneWidget);
+      expect(find.text('2 · PLEASE DESCRIBE OBJECTION/ACTIVITY'), findsOneWidget);
+      expect(find.text('3 · ATTACH A PHOTO (OPTIONAL)'), findsOneWidget);
 
-      // Press Send Feedback without entering anything
-      await tester.tap(find.text('Send Feedback'));
+      await tester.ensureVisible(find.text('4 · Submit'));
+      await tester.tap(find.text('4 · Submit'));
       await tester.pumpAndSettle();
 
       expect(find.text('This field is required'), findsOneWidget);
     });
 
-    testWidgets('reveals optional fields progressively on typing', (tester) async {
-      await tester.pumpWidget(buildTestWidget());
-      await tester.pumpAndSettle();
-
-      // Optional fields should initially be hidden
-      expect(find.text('Doctor Specialty (optional)'), findsNothing);
-      expect(find.text('How I Responded (optional)'), findsNothing);
-
-      // Enter product
-      await tester.enterText(find.byType(TextFormField).first, 'Cardura XL');
-      await tester.pumpAndSettle();
-
-      // Now optional fields are revealed
-      expect(find.text('Doctor Specialty (optional)'), findsOneWidget);
-      expect(find.text('How I Responded (optional)'), findsOneWidget);
-    });
-
-    testWidgets('restores draft and displays draft restored badge', (tester) async {
+    testWidgets('restores saved draft text', (tester) async {
       const savedDraft = FeedbackDraftEntity(
         type: FeedbackType.doctorObjection,
-        product: 'AtorvaCare',
         objection: 'High cost vs generic',
       );
-
       await tester.pumpWidget(buildTestWidget(draft: savedDraft));
       await tester.pumpAndSettle();
 
-      expect(find.text('Draft restored'), findsOneWidget);
-      expect(find.text('AtorvaCare'), findsOneWidget);
       expect(find.text('High cost vs generic'), findsOneWidget);
     });
 
@@ -106,40 +86,32 @@ void main() {
       final sampleSubmitted = FeedbackItemEntity(
         id: 'fb_123',
         type: FeedbackType.doctorObjection,
-        title: 'Cardura XL: Doctor objection test',
+        title: 'Doctor objection test',
         submittedAt: DateTime.now(),
         status: FeedbackStatus.sent,
-        product: 'Cardura XL',
         objection: 'Doctor objection test',
       );
-
       when(() => mockRepo.submitFeedback(any())).thenAnswer((_) async => Result.success(sampleSubmitted));
 
       await tester.pumpWidget(buildTestWidget());
       await tester.pumpAndSettle();
 
-      // Fill required description
-      final descField = find.byType(TextFormField).first;
-      await tester.enterText(descField, 'Doctor objection test for clinical review');
+      await tester.enterText(find.byType(TextField).first, 'Doctor objection test for clinical review');
       await tester.pumpAndSettle();
-
-      // Submit
-      await tester.ensureVisible(find.text('Send Feedback'));
-      await tester.tap(find.text('Send Feedback'));
+      await tester.ensureVisible(find.text('4 · Submit'));
+      await tester.tap(find.text('4 · Submit'));
       await tester.pumpAndSettle();
 
       expect(find.byType(FeedbackSuccessScreen), findsOneWidget);
-      expect(find.text('Sent. Your marketing team will see this.'), findsOneWidget);
-      expect(find.text('Send Another Feedback'), findsOneWidget);
-      expect(find.text('Back to Feedback'), findsOneWidget);
+      expect(find.text('Submitted, thank you'), findsOneWidget);
+      expect(find.text('Send another'), findsOneWidget);
+      expect(find.text('Back to Rep Voice'), findsOneWidget);
     });
 
-    testWidgets('always shows optional supporting photo card before typing', (tester) async {
+    testWidgets('always shows the photo Add tile', (tester) async {
       await tester.pumpWidget(buildTestWidget());
       await tester.pumpAndSettle();
-
-      expect(find.text('Attach supporting photo (optional)'), findsOneWidget);
-      expect(find.text("Please describe the doctor's objection..."), findsOneWidget);
+      expect(find.text('Add'), findsOneWidget);
     });
   });
 }

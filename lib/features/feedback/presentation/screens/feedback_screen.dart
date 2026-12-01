@@ -1,310 +1,206 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../app/l10n/l10n.dart';
 import '../../../../app/theme/theme.dart';
 import '../../../../core/services/sync_service.dart';
 import '../../../../core/storage/offline_queue_service.dart';
+import '../../../../core/widgets/v2_sky_background.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../domain/entities/feedback_entities.dart';
 import '../controllers/feedback_controller.dart';
 import '../widgets/feedback_skeleton_loader.dart';
+import '../widgets/rep_voice_widgets.dart';
 import 'feedback_detail_screen.dart';
 import 'feedback_form_screen.dart';
 
-/// Live Marketing Feedback Screen (Tab 4)
+/// Rep Voice list screen (Figma v2 frame 09).
 ///
-/// Features:
-/// 1. Collaborative Violet & Fresh Mint gradient header with 3D Speech Bubble asset
-/// 2. Elevated circular sync/flush button on top bar
-/// 3. Three large, clear type cards (Doctor Objection, Competitor Claim, Field Feedback)
-/// 4. "My Submissions" list with StatusBadges (Pending, Sent, Seen, Answered)
-/// 5. Offline queuing support with pending status
-/// 6. Pull-to-refresh, skeleton loading, and empty state
+/// Two option cards (Drs. Objection, Competitors Activities), the rep's own
+/// submissions from `/feedback/my-submissions`, a "How it works" card and the
+/// privacy note. All colours come from `context.rxColors`.
 class FeedbackScreen extends ConsumerWidget {
   const FeedbackScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.rxColors;
-    final textTheme = Theme.of(context).textTheme;
     final l10n = context.l10n;
-
     final submissionsAsync = ref.watch(feedbackListControllerProvider);
     final failedQueueItems = ref.watch(failedQueueItemsProvider);
 
     return Scaffold(
-      backgroundColor: Colors.white,
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFFE6F2FB),
-              Color(0xFFF4F9FD),
-              Color(0xFFF4F7FA),
-              Color(0xFFFFFFFF),
-            ],
-            stops: [0.0, 0.20, 0.50, 1.0],
-          ),
-        ),
-        child: SafeArea(
-          bottom: false,
-          child: submissionsAsync.when(
-            loading: () => const FeedbackSkeletonLoader(),
-            error: (err, _) => ErrorState(
-              title: l10n.unableLoadFeedback,
-              description: err.toString().replaceAll('Exception: ', ''),
-              retryText: l10n.retry,
-              onRetry: () => ref.read(feedbackListControllerProvider.notifier).refresh(),
-            ),
-            data: (submissions) {
-              final hasPending = submissions.any((s) => s.status == FeedbackStatus.pending);
-
-              return RefreshIndicator(
-                onRefresh: () => ref.read(feedbackListControllerProvider.notifier).refresh(),
-                color: colors.primary,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // 1. Top Bar: Elevated Circular Sync Button
-                    Padding(
-                      padding: const EdgeInsetsDirectional.fromSTEB(20.0, 10.0, 20.0, 2.0),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          Container(
-                            width: 38.0,
-                            height: 38.0,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: const Color(0xFFD4E2EE),
-                                width: 1.0,
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.04),
-                                  blurRadius: 6.0,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: IconButton(
-                              icon: const Icon(LucideIcons.refreshCw, size: 17.0),
-                              color: const Color(0xFF142433),
-                              padding: EdgeInsets.zero,
-                              tooltip: l10n.actionSyncNow,
-                              onPressed: () async {
-                                await HapticFeedback.lightImpact();
-                                await ref.read(syncServiceProvider).flushQueue(force: true);
-                                await ref.read(feedbackListControllerProvider.notifier).refresh();
-                              },
-                            ),
+      backgroundColor: colors.background,
+      body: Stack(
+        children: [
+          const Positioned.fill(child: V2SkyBackground()),
+          SafeArea(
+            bottom: false,
+            child: submissionsAsync.when(
+              loading: () => const FeedbackSkeletonLoader(),
+              error: (err, _) => ErrorState(
+                title: l10n.unableLoadFeedback,
+                description: err.toString().replaceAll('Exception: ', ''),
+                retryText: l10n.retry,
+                onRetry: () =>
+                    ref.read(feedbackListControllerProvider.notifier).refresh(),
+              ),
+              data: (submissions) {
+                final hasPending =
+                    submissions.any((s) => s.status == FeedbackStatus.pending);
+                return RefreshIndicator(
+                  onRefresh: () =>
+                      ref.read(feedbackListControllerProvider.notifier).refresh(),
+                  color: colors.primary,
+                  child: SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                        18.0, 14.0, 18.0, 110.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(l10n.feedbackTitle,
+                            style: RxTypography.display(26.0)
+                                .copyWith(color: colors.textPrimary)),
+                        const SizedBox(height: 3.0),
+                        Text(
+                          l10n.repVoiceSubtitle,
+                          style: TextStyle(
+                            fontSize: 12.0,
+                            color: colors.textSecondary,
                           ),
+                        ),
+                        const SizedBox(height: 14.0),
+                        if (failedQueueItems.isNotEmpty) ...[
+                          _buildFailedQueueSection(
+                            context: context,
+                            ref: ref,
+                            failedItems: failedQueueItems,
+                          ),
+                          const SizedBox(height: 12.0),
                         ],
-                      ),
-                    ),
-
-                    // 2. Hero Header Banner: Title + Subtitle + 3D Speech Bubble Asset
-                    Padding(
-                      padding: const EdgeInsetsDirectional.fromSTEB(20.0, 4.0, 20.0, 14.0),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  l10n.feedbackTitle,
-                                  style: RxTypography.display(27.0),
-                                ),
-                                const SizedBox(height: 5.0),
-                                Text(
-                                  l10n.feedbackSubtitle,
-                                  style: const TextStyle(
-                                    fontSize: 13.0,
-                                    color: Color(0xFF455C72),
-                                    height: 1.35,
-                                    fontWeight: FontWeight.w400,
+                        if (hasPending) ...[
+                          _PendingBanner(
+                            onSync: () async {
+                              await HapticFeedback.lightImpact();
+                              await ref
+                                  .read(syncServiceProvider)
+                                  .flushQueue(force: true);
+                              await ref
+                                  .read(feedbackListControllerProvider.notifier)
+                                  .refresh();
+                            },
+                          ),
+                          const SizedBox(height: 12.0),
+                        ],
+                        _OptionCard(
+                          icon: LucideIcons.messageCircle,
+                          iconColor: colors.brandRed,
+                          iconBackground: colors.brandRedSoft,
+                          title: l10n.repVoiceObjectionTitle,
+                          subtitle: l10n.repVoiceObjectionDesc,
+                          onTap: () => _openForm(context, FeedbackType.doctorObjection),
+                        ),
+                        const SizedBox(height: 10.0),
+                        _OptionCard(
+                          icon: LucideIcons.bell,
+                          iconColor: colors.primary,
+                          iconBackground: colors.primarySoft,
+                          title: l10n.repVoiceCompetitorTitle,
+                          subtitle: l10n.repVoiceCompetitorDesc,
+                          onTap: () => _openForm(context, FeedbackType.competitorClaim),
+                        ),
+                        const SizedBox(height: 10.0),
+                        RepVoiceCard(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              RepVoiceCaption(l10n.repVoiceMySubmissions),
+                              const SizedBox(height: 8.0),
+                              if (submissions.isEmpty)
+                                Padding(
+                                  padding: const EdgeInsetsDirectional.symmetric(
+                                      vertical: 10.0),
+                                  child: Text(
+                                    l10n.emptySubmissionsDesc,
+                                    style: TextStyle(
+                                        fontSize: 12.0,
+                                        color: colors.textSecondary),
                                   ),
+                                )
+                              else
+                                for (final item in submissions)
+                                  _SubmissionRow(
+                                    item: item,
+                                    onTap: () => Navigator.of(context,
+                                            rootNavigator: true)
+                                        .push<void>(MaterialPageRoute<void>(
+                                      builder: (_) => FeedbackDetailScreen(
+                                          submissionId: item.id),
+                                    )),
+                                  ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 10.0),
+                        RepVoiceCard(
+                          tinted: true,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              RepVoiceCaption(l10n.repVoiceHowItWorks),
+                              const SizedBox(height: 6.0),
+                              for (final s in [
+                                l10n.repVoiceStep1,
+                                l10n.repVoiceStep2,
+                                l10n.repVoiceStep3,
+                                l10n.repVoiceStep4,
+                              ])
+                                Padding(
+                                  padding: const EdgeInsetsDirectional.only(
+                                      bottom: 3.0),
+                                  child: Text(s,
+                                      style: TextStyle(
+                                          fontSize: 10.5,
+                                          height: 1.3,
+                                          color: colors.textSecondary)),
                                 ),
-                              ],
-                            ),
+                            ],
                           ),
-                          const SizedBox(width: 8.0),
-                          Image.asset(
-                            'assets/images/feedback_hero_3d.png',
-                            width: 105.0,
-                            height: 95.0,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    // 3. Scrollable Content Area
-                    Expanded(
-                      child: SingleChildScrollView(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        padding: const EdgeInsetsDirectional.fromSTEB(16.0, 2.0, 16.0, 24.0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        ),
+                        const SizedBox(height: 10.0),
+                        Row(
                           children: [
-                            // Failed offline sync items (HTTP 400/404/422) with Retry & Discard
-                            if (failedQueueItems.isNotEmpty) ...[
-                              _buildFailedQueueSection(
-                                context: context,
-                                ref: ref,
-                                failedItems: failedQueueItems,
+                            Icon(LucideIcons.lock,
+                                size: 11.0, color: colors.textTertiary),
+                            const SizedBox(width: 5.0),
+                            Expanded(
+                              child: Text(
+                                l10n.repVoiceListPrivacy,
+                                style: TextStyle(
+                                    fontSize: 10.0,
+                                    color: colors.textTertiary),
                               ),
-                              const SizedBox(height: 14.0),
-                            ],
-
-                            // Offline pending warning banner if any items are queued
-                            if (hasPending) ...[
-                              Container(
-                                padding: const EdgeInsetsDirectional.all(12.0),
-                                decoration: BoxDecoration(
-                                  color: colors.warningSoft,
-                                  borderRadius: BorderRadius.circular(14.0),
-                                  border: Border.all(
-                                    color: colors.warning.withValues(alpha: 0.25),
-                                    width: 1.0,
-                                  ),
-                                ),
-                                child: Row(
-                                  children: [
-                                    Icon(LucideIcons.cloudOff, size: 18.0, color: colors.warning),
-                                    const SizedBox(width: 10.0),
-                                    Expanded(
-                                      child: Text(
-                                        l10n.pendingOfflineWarning,
-                                        style: textTheme.bodySmall?.copyWith(
-                                          color: colors.warning,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ),
-                                    TextButton(
-                                      onPressed: () async {
-                                        await HapticFeedback.lightImpact();
-                                        await ref.read(syncServiceProvider).flushQueue(force: true);
-                                        await ref.read(feedbackListControllerProvider.notifier).refresh();
-                                      },
-                                      child: Text(
-                                        l10n.actionSyncNow,
-                                        style: textTheme.labelSmall?.copyWith(
-                                          color: colors.warning,
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(height: 14.0),
-                            ],
-
-                            // Three Large Type Cards
-                            _buildTypeCard(
-                              context: context,
-                              type: FeedbackType.doctorObjection,
-                              icon: LucideIcons.stethoscope,
-                              title: l10n.typeDoctorObjection,
-                              description: l10n.descDoctorObjection,
                             ),
-                            const SizedBox(height: 12.0),
-                            _buildTypeCard(
-                              context: context,
-                              type: FeedbackType.competitorClaim,
-                              icon: LucideIcons.shieldAlert,
-                              title: l10n.typeCompetitorClaim,
-                              description: l10n.descCompetitorClaim,
-                            ),
-                            const SizedBox(height: 12.0),
-                            _buildTypeCard(
-                              context: context,
-                              type: FeedbackType.fieldFeedback,
-                              icon: LucideIcons.messageSquare,
-                              title: l10n.typeFieldFeedback,
-                              description: l10n.descFieldFeedback,
-                            ),
-
-                            const SizedBox(height: 24.0),
-
-                            // My Submissions Section
-                            SectionHeader(
-                              title: l10n.mySubmissions,
-                              action: submissions.isNotEmpty
-                                  ? StatusBadge(
-                                      label: '${submissions.length}',
-                                      variant: StatusBadgeVariant.neutral,
-                                    )
-                                  : null,
-                            ),
-                            const SizedBox(height: 8.0),
-
-                            if (submissions.isEmpty) ...[
-                              EmptyState(
-                                icon: LucideIcons.inbox,
-                                title: l10n.emptySubmissionsTitle,
-                                description: l10n.emptySubmissionsDesc,
-                              ),
-                            ] else ...[
-                              Container(
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(18.0),
-                                  border: Border.all(
-                                    color: const Color(0xFFD4E2EE).withValues(alpha: 0.9),
-                                    width: 1.0,
-                                  ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: const Color(0xFF142433).withValues(alpha: 0.04),
-                                      blurRadius: 10.0,
-                                      offset: const Offset(0, 3),
-                                    ),
-                                  ],
-                                ),
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(18.0),
-                                  child: ListView.separated(
-                                    shrinkWrap: true,
-                                    physics: const NeverScrollableScrollPhysics(),
-                                    itemCount: submissions.length,
-                                    separatorBuilder: (context, index) => const Divider(
-                                      height: 1.0,
-                                      thickness: 1.0,
-                                      color: Color(0xFFEAF1F7),
-                                    ),
-                                    itemBuilder: (context, index) {
-                                      final item = submissions[index];
-                                      return _buildSubmissionCard(context, item);
-                                    },
-                                  ),
-                                ),
-                              ),
-                            ],
                           ],
                         ),
-                      ),
+                      ],
                     ),
-                  ],
-                ),
-              );
-            },
+                  ),
+                );
+              },
+            ),
           ),
-        ),
+        ],
       ),
+    );
+  }
+
+  void _openForm(BuildContext context, FeedbackType type) {
+    Navigator.of(context, rootNavigator: true).push<void>(
+      MaterialPageRoute<void>(builder: (_) => FeedbackFormScreen(type: type)),
     );
   }
 
@@ -446,269 +342,202 @@ class FeedbackScreen extends ConsumerWidget {
       ),
     );
   }
+}
 
-  Widget _buildTypeCard({
-    required BuildContext context,
-    required FeedbackType type,
-    required IconData icon,
-    required String title,
-    required String description,
-  }) {
-    Color badgeBg;
-    Color iconColor;
-    switch (type) {
-      case FeedbackType.doctorObjection:
-        badgeBg = const Color(0xFFE6F0F8);
-        iconColor = const Color(0xFF005CA8);
-        break;
-      case FeedbackType.competitorClaim:
-        badgeBg = const Color(0xFFE6F0F8);
-        iconColor = const Color(0xFF005CA8);
-        break;
-      case FeedbackType.fieldFeedback:
-        badgeBg = const Color(0xFFE6F0F8);
-        iconColor = const Color(0xFF005CA8);
-        break;
-    }
+class _OptionCard extends StatelessWidget {
+  final IconData icon;
+  final Color iconColor;
+  final Color iconBackground;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18.0),
-        border: Border.all(
-          color: const Color(0xFFD4E2EE).withValues(alpha: 0.9),
-          width: 1.0,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF142433).withValues(alpha: 0.04),
-            blurRadius: 10.0,
-            offset: const Offset(0, 3),
+  const _OptionCard({
+    required this.icon,
+    required this.iconColor,
+    required this.iconBackground,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.rxColors;
+    return RepVoiceCard(
+      onTap: onTap,
+      child: Row(
+        children: [
+          Container(
+            width: 34.0,
+            height: 34.0,
+            decoration: BoxDecoration(
+              color: iconBackground,
+              borderRadius: BorderRadius.circular(10.0),
+            ),
+            child: Icon(icon, size: 17.0, color: iconColor),
+          ),
+          const SizedBox(width: 11.0),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title,
+                    style: TextStyle(
+                        fontSize: 13.0,
+                        fontWeight: FontWeight.w700,
+                        color: colors.textPrimary)),
+                const SizedBox(height: 1.0),
+                Text(subtitle,
+                    style: TextStyle(
+                        fontSize: 10.5, color: colors.textSecondary)),
+              ],
+            ),
+          ),
+          Icon(
+            Directionality.of(context) == TextDirection.rtl
+                ? LucideIcons.chevronLeft
+                : LucideIcons.chevronRight,
+            size: 16.0,
+            color: colors.textTertiary,
           ),
         ],
       ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(18.0),
-        child: InkWell(
-          onTap: () {
-            HapticFeedback.lightImpact();
-            Navigator.of(context, rootNavigator: true).push<void>(
-              MaterialPageRoute<void>(
-                builder: (_) => FeedbackFormScreen(type: type),
-              ),
-            );
-          },
-          borderRadius: BorderRadius.circular(18.0),
-          child: Padding(
-            padding: const EdgeInsetsDirectional.all(16.0),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 44.0,
-                  height: 44.0,
-                  decoration: BoxDecoration(
-                    color: badgeBg,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(icon, size: 21.0, color: iconColor),
-                ),
-                const SizedBox(width: 14.0),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: const TextStyle(
-                          fontSize: 15.0,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF142433),
-                        ),
-                      ),
-                      const SizedBox(height: 4.0),
-                      Text(
-                        description,
-                        style: const TextStyle(
-                          fontSize: 12.5,
-                          color: Color(0xFF455C72),
-                          height: 1.35,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8.0),
-                Container(
-                  width: 28.0,
-                  height: 28.0,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFEAF1F7),
-                    shape: BoxShape.circle,
-                  ),
-                  alignment: Alignment.center,
-                  child: Icon(
-                    context.chevronForward,
-                    size: 15.0,
-                    color: const Color(0xFF455C72),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
   }
+}
 
-  String _sanitizeTitle(String title) {
-    return title.replaceAll(
-      'GITS Osmotic Pump Mechanism',
-      'Tearshield Technology Continuous Lubrication',
-    );
-  }
+class _SubmissionRow extends StatelessWidget {
+  final FeedbackItemEntity item;
+  final VoidCallback onTap;
 
-  Widget _buildSubmissionCard(BuildContext context, FeedbackItemEntity item) {
+  const _SubmissionRow({required this.item, required this.onTap});
+
+  String _when(BuildContext context) {
     final l10n = context.l10n;
-    final colors = context.rxColors;
-    final textTheme = Theme.of(context).textTheme;
+    final now = DateTime.now();
+    final days = DateTime(now.year, now.month, now.day)
+        .difference(DateTime(item.submittedAt.year, item.submittedAt.month,
+            item.submittedAt.day))
+        .inDays;
+    if (days <= 0) return l10n.repVoiceToday;
+    if (days == 1) return l10n.repVoiceYesterday;
+    if (days < 7) return l10n.repVoiceDaysAgo(days);
+    return DateFormat.yMMMd(Localizations.localeOf(context).toString())
+        .format(item.submittedAt);
+  }
 
-    final dateFormatted = DateFormat.yMMMd('en').format(item.submittedAt);
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.rxColors;
+    final l10n = context.l10n;
     final isAnswered = item.status == FeedbackStatus.answered;
+    final tile = switch (item.status) {
+      FeedbackStatus.answered => colors.success,
+      FeedbackStatus.seen => colors.textSecondary,
+      _ => colors.brandRed,
+    };
+    final kind = item.type == FeedbackType.competitorClaim
+        ? l10n.repVoiceCompetitorTitle
+        : l10n.repVoiceObjectionTitle;
+    final pillLabel = switch (item.status) {
+      FeedbackStatus.answered => l10n.repVoiceAnswered,
+      FeedbackStatus.seen => l10n.repVoiceSeen,
+      FeedbackStatus.pending => l10n.statusPending,
+      _ => l10n.statusSent,
+    };
 
     return InkWell(
-      onTap: () {
-        HapticFeedback.selectionClick();
-        Navigator.of(context, rootNavigator: true).push<void>(
-          MaterialPageRoute<void>(
-            builder: (_) => FeedbackDetailScreen(submissionId: item.id),
-          ),
-        );
-      },
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10.0),
       child: Padding(
-        padding: const EdgeInsetsDirectional.all(14.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        padding: const EdgeInsetsDirectional.symmetric(vertical: 6.0),
+        child: Row(
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  children: [
-                    Icon(
-                      _getTypeIcon(item.type),
-                      size: 15.0,
-                      color: colors.textSecondary,
-                    ),
-                    const SizedBox(width: 6.0),
-                    Text(
-                      _getTypeName(context, item.type),
-                      style: textTheme.labelSmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: colors.textSecondary,
-                        fontSize: 11.5,
-                      ),
-                    ),
-                  ],
-                ),
-                _buildStatusBadge(context, item.status),
-              ],
-            ),
-            const SizedBox(height: 8.0),
-            Text(
-              _sanitizeTitle(item.title),
-              style: textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: colors.textPrimary,
+            Container(
+              width: 28.0,
+              height: 28.0,
+              decoration: BoxDecoration(
+                color: tile,
+                borderRadius: BorderRadius.circular(8.0),
               ),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
+              child: const Icon(LucideIcons.messageSquare,
+                  size: 14.0, color: Colors.white),
             ),
-            const SizedBox(height: 6.0),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  dateFormatted,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: colors.textTertiary,
-                    fontSize: 11.5,
-                  ),
-                ),
-                if (isAnswered)
-                  Row(
-                    children: [
-                      Icon(LucideIcons.messagesSquare, size: 13.0, color: colors.success),
-                      const SizedBox(width: 4.0),
-                      Text(
-                        l10n.statusAnswered,
-                        style: textTheme.labelSmall?.copyWith(
-                          color: colors.success,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 11.0,
-                        ),
-                      ),
-                    ],
-                  ),
-              ],
+            const SizedBox(width: 9.0),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('\u201C${item.title}\u201D',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                          color: colors.textPrimary)),
+                  Text('$kind \u00B7 ${_when(context)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          fontSize: 9.5, color: colors.textSecondary)),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8.0),
+            Container(
+              padding: const EdgeInsetsDirectional.symmetric(
+                  horizontal: 9.0, vertical: 3.0),
+              decoration: BoxDecoration(
+                color: isAnswered ? colors.successSoft : colors.surfaceMuted,
+                borderRadius: BorderRadius.circular(20.0),
+              ),
+              child: Text(pillLabel,
+                  style: TextStyle(
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w600,
+                      color: isAnswered
+                          ? colors.success
+                          : colors.textSecondary)),
             ),
           ],
         ),
       ),
     );
   }
+}
 
-  Widget _buildStatusBadge(BuildContext context, FeedbackStatus status) {
+class _PendingBanner extends StatelessWidget {
+  final Future<void> Function() onSync;
+  const _PendingBanner({required this.onSync});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.rxColors;
     final l10n = context.l10n;
-    switch (status) {
-      case FeedbackStatus.pending:
-        return StatusBadge(
-          label: l10n.statusPending,
-          variant: StatusBadgeVariant.warning,
-          icon: LucideIcons.clock,
-        );
-      case FeedbackStatus.sent:
-        return StatusBadge(
-          label: l10n.statusSent,
-          variant: StatusBadgeVariant.neutral,
-          icon: LucideIcons.send,
-        );
-      case FeedbackStatus.seen:
-        return StatusBadge(
-          label: l10n.statusSeen,
-          variant: StatusBadgeVariant.info,
-          icon: LucideIcons.eye,
-        );
-      case FeedbackStatus.answered:
-        return StatusBadge(
-          label: l10n.statusAnswered,
-          variant: StatusBadgeVariant.success,
-          icon: LucideIcons.checkCheck,
-        );
-    }
-  }
-
-  IconData _getTypeIcon(FeedbackType type) {
-    switch (type) {
-      case FeedbackType.doctorObjection:
-        return LucideIcons.stethoscope;
-      case FeedbackType.competitorClaim:
-        return LucideIcons.shieldAlert;
-      case FeedbackType.fieldFeedback:
-        return LucideIcons.messageSquare;
-    }
-  }
-
-  String _getTypeName(BuildContext context, FeedbackType type) {
-    final l10n = context.l10n;
-    switch (type) {
-      case FeedbackType.doctorObjection:
-        return l10n.typeDoctorObjection;
-      case FeedbackType.competitorClaim:
-        return l10n.typeCompetitorClaim;
-      case FeedbackType.fieldFeedback:
-        return l10n.typeFieldFeedback;
-    }
+    return Container(
+      padding: const EdgeInsetsDirectional.all(12.0),
+      decoration: BoxDecoration(
+        color: colors.warningSoft,
+        borderRadius: BorderRadius.circular(14.0),
+        border: Border.all(color: colors.warning.withValues(alpha: 0.25)),
+      ),
+      child: Row(
+        children: [
+          Icon(LucideIcons.cloudOff, size: 18.0, color: colors.warning),
+          const SizedBox(width: 10.0),
+          Expanded(
+            child: Text(
+              l10n.pendingOfflineWarning,
+              style: TextStyle(
+                  fontSize: 12.0,
+                  color: colors.warning,
+                  fontWeight: FontWeight.w600),
+            ),
+          ),
+          TextButton(onPressed: onSync, child: Text(l10n.actionSyncNow)),
+        ],
+      ),
+    );
   }
 }

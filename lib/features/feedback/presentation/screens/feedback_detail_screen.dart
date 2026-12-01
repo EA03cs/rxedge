@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../app/l10n/l10n.dart';
 import '../../../../app/theme/theme.dart';
+import '../../../../core/widgets/v2_sky_background.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../domain/entities/feedback_entities.dart';
 import '../controllers/feedback_controller.dart';
+import '../widgets/rep_voice_widgets.dart';
 import '../widgets/voice_note_player_card.dart';
 
 /// Screen displaying the full details of a submitted feedback item and marketing response
@@ -54,23 +56,57 @@ class FeedbackDetailScreen extends ConsumerWidget {
 
     final dateFormatted = DateFormat.yMMMd('en').add_jm().format(item.submittedAt);
 
-    return AppScaffold(
-      appBar: AppBar(
-        title: Text(
-          l10n.feedbackDetailsTitle,
-          style: textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-            color: colors.textPrimary,
-          ),
-        ),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsetsDirectional.all(RxSpacing.s16),
+    return Scaffold(
+      backgroundColor: colors.background,
+      body: Stack(
+        children: [
+          const Positioned.fill(child: V2SkyBackground()),
+          SafeArea(
+            bottom: false,
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(18.0, 14.0, 18.0, 4.0),
+                  child: Row(
+                    children: [
+                      Material(
+                        color: colors.surface,
+                        shape: const CircleBorder(),
+                        elevation: 1.5,
+                        shadowColor: colors.primary.withValues(alpha: 0.2),
+                        child: InkWell(
+                          customBorder: const CircleBorder(),
+                          onTap: () => Navigator.of(context).maybePop(),
+                          child: SizedBox(
+                            width: 30.0,
+                            height: 30.0,
+                            child: Icon(
+                              Directionality.of(context) == TextDirection.rtl
+                                  ? LucideIcons.chevronRight
+                                  : LucideIcons.chevronLeft,
+                              size: 16.0,
+                              color: colors.textPrimary,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10.0),
+                      Expanded(
+                        child: Text(l10n.feedbackDetailsTitle,
+                            style: RxTypography.display(20.0)
+                                .copyWith(color: colors.textPrimary)),
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsetsDirectional.fromSTEB(18.0, 10.0, 18.0, 24.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Status & Date Banner Card
-            AppCard(
+            RepVoiceCard(
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -104,7 +140,7 @@ class FeedbackDetailScreen extends ConsumerWidget {
             const SizedBox(height: RxSpacing.s16),
 
             // Submission Content Details Card
-            AppCard(
+            RepVoiceCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -355,6 +391,12 @@ class FeedbackDetailScreen extends ConsumerWidget {
             ],
           ],
         ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

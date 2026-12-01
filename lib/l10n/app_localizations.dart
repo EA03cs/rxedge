@@ -3865,6 +3865,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dark'**
   String get profileDark;
+
+  /// No description provided for @repVoiceSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What did you hear in the field?'**
+  String get repVoiceSubtitle;
+
+  /// No description provided for @repVoiceObjectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Drs. Objection'**
+  String get repVoiceObjectionTitle;
+
+  /// No description provided for @repVoiceObjectionDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A real objection from a doctor'**
+  String get repVoiceObjectionDesc;
+
+  /// No description provided for @repVoiceCompetitorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Competitors Activities'**
+  String get repVoiceCompetitorTitle;
+
+  /// No description provided for @repVoiceCompetitorDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A competitor claim or activity you saw'**
+  String get repVoiceCompetitorDesc;
+
+  /// No description provided for @repVoiceMySubmissions.
+  ///
+  /// In en, this message translates to:
+  /// **'MY SUBMISSIONS'**
+  String get repVoiceMySubmissions;
+
+  /// No description provided for @repVoiceHowItWorks.
+  ///
+  /// In en, this message translates to:
+  /// **'HOW IT WORKS'**
+  String get repVoiceHowItWorks;
+
+  /// No description provided for @repVoiceStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Choose Drs. Objection or Competitors Activities'**
+  String get repVoiceStep1;
+
+  /// No description provided for @repVoiceStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'2. Describe it in the free-text box'**
+  String get repVoiceStep2;
+
+  /// No description provided for @repVoiceStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'3. Attach a photo (optional)'**
+  String get repVoiceStep3;
+
+  /// No description provided for @repVoiceStep4.
+  ///
+  /// In en, this message translates to:
+  /// **'4. Submit'**
+  String get repVoiceStep4;
+
+  /// No description provided for @repVoiceListPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Submissions and photos are only visible to authorized personnel.'**
+  String get repVoiceListPrivacy;
+
+  /// No description provided for @repVoiceSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'Seen'**
+  String get repVoiceSeen;
+
+  /// No description provided for @repVoiceAnswered.
+  ///
+  /// In en, this message translates to:
+  /// **'Answered ✓'**
+  String get repVoiceAnswered;
+
+  /// No description provided for @repVoiceToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get repVoiceToday;
+
+  /// No description provided for @repVoiceYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get repVoiceYesterday;
+
+  /// No description provided for @repVoiceDaysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} days ago'**
+  String repVoiceDaysAgo(int count);
+
+  /// No description provided for @repVoiceStepChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'1 · CHOOSE AN OPTION'**
+  String get repVoiceStepChoose;
+
+  /// No description provided for @repVoiceStepDescribe.
+  ///
+  /// In en, this message translates to:
+  /// **'2 · PLEASE DESCRIBE OBJECTION/ACTIVITY'**
+  String get repVoiceStepDescribe;
+
+  /// No description provided for @repVoiceStepPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'3 · ATTACH A PHOTO (OPTIONAL)'**
+  String get repVoiceStepPhoto;
+
+  /// No description provided for @repVoiceAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get repVoiceAdd;
+
+  /// No description provided for @repVoicePhotoPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Only authorized personnel can see your submission and photo.'**
+  String get repVoicePhotoPrivacy;
+
+  /// No description provided for @repVoiceSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'4 · Submit'**
+  String get repVoiceSubmit;
+
+  /// No description provided for @repVoiceSubmittedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted, thank you'**
+  String get repVoiceSubmittedTitle;
+
+  /// No description provided for @repVoiceSubmittedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your submission was sent. Only authorized personnel can see it.'**
+  String get repVoiceSubmittedSubtitle;
+
+  /// No description provided for @repVoiceStatusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get repVoiceStatusLabel;
+
+  /// No description provided for @repVoiceBackToRepVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Rep Voice'**
+  String get repVoiceBackToRepVoice;
+
+  /// No description provided for @repVoiceSendAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Send another'**
+  String get repVoiceSendAnother;
+
+  /// No description provided for @repVoiceTakePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo with camera'**
+  String get repVoiceTakePhoto;
 }
 
 class _AppLocalizationsDelegate

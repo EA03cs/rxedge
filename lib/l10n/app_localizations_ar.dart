@@ -2153,4 +2153,96 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get profileDark => 'داكن';
+
+  @override
+  String get repVoiceSubtitle => 'ماذا سمعت في الميدان؟';
+
+  @override
+  String get repVoiceObjectionTitle => 'اعتراض الأطباء';
+
+  @override
+  String get repVoiceObjectionDesc => 'اعتراض حقيقي من طبيب';
+
+  @override
+  String get repVoiceCompetitorTitle => 'أنشطة المنافسين';
+
+  @override
+  String get repVoiceCompetitorDesc => 'ادعاء أو نشاط للمنافسين شاهدته';
+
+  @override
+  String get repVoiceMySubmissions => 'مشاركاتي';
+
+  @override
+  String get repVoiceHowItWorks => 'كيف يعمل';
+
+  @override
+  String get repVoiceStep1 => '١. اختر اعتراض الأطباء أو أنشطة المنافسين';
+
+  @override
+  String get repVoiceStep2 => '٢. اكتب التفاصيل في خانة النص';
+
+  @override
+  String get repVoiceStep3 => '٣. أرفق صورة (اختياري)';
+
+  @override
+  String get repVoiceStep4 => '٤. أرسل';
+
+  @override
+  String get repVoiceListPrivacy =>
+      'المشاركات والصور يراها المختصون المصرّح لهم فقط.';
+
+  @override
+  String get repVoiceSeen => 'تم الاطلاع';
+
+  @override
+  String get repVoiceAnswered => 'تم الرد ✓';
+
+  @override
+  String get repVoiceToday => 'اليوم';
+
+  @override
+  String get repVoiceYesterday => 'أمس';
+
+  @override
+  String repVoiceDaysAgo(int count) {
+    return 'منذ $count أيام';
+  }
+
+  @override
+  String get repVoiceStepChoose => '١ · اختر خيارًا';
+
+  @override
+  String get repVoiceStepDescribe => '٢ · اكتب وصف الاعتراض/النشاط';
+
+  @override
+  String get repVoiceStepPhoto => '٣ · أرفق صورة (اختياري)';
+
+  @override
+  String get repVoiceAdd => 'إضافة';
+
+  @override
+  String get repVoicePhotoPrivacy =>
+      'المختصون المصرّح لهم فقط يمكنهم رؤية مشاركتك وصورتك.';
+
+  @override
+  String get repVoiceSubmit => '٤ · إرسال';
+
+  @override
+  String get repVoiceSubmittedTitle => 'تم الإرسال، شكرًا لك';
+
+  @override
+  String get repVoiceSubmittedSubtitle =>
+      'تم إرسال مشاركتك. يراها المختصون المصرّح لهم فقط.';
+
+  @override
+  String get repVoiceStatusLabel => 'الحالة';
+
+  @override
+  String get repVoiceBackToRepVoice => 'العودة إلى صوت المندوب';
+
+  @override
+  String get repVoiceSendAnother => 'إرسال مشاركة أخرى';
+
+  @override
+  String get repVoiceTakePhoto => 'التقاط صورة بالكاميرا';
 }
