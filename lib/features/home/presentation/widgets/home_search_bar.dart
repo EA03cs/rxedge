@@ -26,7 +26,7 @@ class HomeSearchBar extends StatelessWidget {
         button: true,
         label: l10n.searchHintHome,
         child: Material(
-          color: Colors.white,
+          color: context.rxColors.surface,
           borderRadius: BorderRadius.circular(30.0),
           child: InkWell(
             borderRadius: BorderRadius.circular(30.0),
@@ -35,7 +35,7 @@ class HomeSearchBar extends StatelessWidget {
               height: 52.0,
               padding: const EdgeInsetsDirectional.fromSTEB(16.0, 4.0, 8.0, 4.0),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: context.rxColors.surface,
                 borderRadius: BorderRadius.circular(30.0),
                 boxShadow: [
                   BoxShadow(
@@ -47,17 +47,17 @@ class HomeSearchBar extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     LucideIcons.search,
                     size: 18.0,
-                    color: Color(0xFF142433),
+                    color: context.rxColors.textPrimary,
                   ),
                   const SizedBox(width: RxSpacing.s12),
                   Expanded(
                     child: Text(
                       l10n.searchHintHome,
                       style: textTheme.bodyMedium?.copyWith(
-                        color: const Color(0xFF859CB0),
+                        color: context.rxColors.textTertiary,
                         fontSize: 13.5,
                       ),
                       maxLines: 1,
@@ -67,8 +67,8 @@ class HomeSearchBar extends StatelessWidget {
                   Container(
                     width: 36.0,
                     height: 36.0,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFF005CA8), // Brand blue
+                    decoration: BoxDecoration(
+                      color: context.rxColors.primary, // Brand blue
                       shape: BoxShape.circle,
                     ),
                     alignment: Alignment.center,
