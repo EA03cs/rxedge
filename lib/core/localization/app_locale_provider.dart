@@ -4,9 +4,9 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:rxedge/l10n/app_localizations.dart';
 import '../storage/storage_initializer.dart';
 
-/// Active Locale Provider (strictly English 'en')
+/// Active Locale Provider: English or Arabic, persisted by the app shell.
 final localeProvider = StateProvider<Locale>((ref) {
-  return const Locale('en');
+  return Locale(StorageInitializer.readInitialLocaleCode());
 });
 
 /// Theme Mode Provider (persisted via StorageInitializer, defaults to light)
