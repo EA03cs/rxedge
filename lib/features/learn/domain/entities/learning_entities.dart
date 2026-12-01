@@ -208,6 +208,8 @@ class ProductLearningEntity {
   final bool isRecommended;
   final String? boxImageUrl;
   final String? kind;
+  final String? packSize;
+  final String? technologyTag;
   final String? brandColor;
   final String? videoUrl;
   final List<ProductPackShotEntity> packShots;
@@ -225,6 +227,8 @@ class ProductLearningEntity {
     this.isRecommended = false,
     this.boxImageUrl,
     this.kind,
+    this.packSize,
+    this.technologyTag,
     this.brandColor,
     this.videoUrl,
     this.packShots = const [],
@@ -265,6 +269,8 @@ class ProductLearningEntity {
     bool? isRecommended,
     String? boxImageUrl,
     String? kind,
+    String? packSize,
+    String? technologyTag,
     String? brandColor,
     String? videoUrl,
     List<ProductPackShotEntity>? packShots,
@@ -282,6 +288,8 @@ class ProductLearningEntity {
       isRecommended: isRecommended ?? this.isRecommended,
       boxImageUrl: boxImageUrl ?? this.boxImageUrl,
       kind: kind ?? this.kind,
+      packSize: packSize ?? this.packSize,
+      technologyTag: technologyTag ?? this.technologyTag,
       brandColor: brandColor ?? this.brandColor,
       videoUrl: videoUrl ?? this.videoUrl,
       packShots: packShots ?? this.packShots,
