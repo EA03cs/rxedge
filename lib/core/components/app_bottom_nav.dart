@@ -18,17 +18,16 @@ class NavItemData {
 
 /// RxEdge Bottom Navigation Bar
 ///
-/// Matches the Figma v2 Home nav bar: a floating pill detached from the
-/// screen edges. The active tab is a solid dark-navy pill with the icon and
-/// label side by side; inactive tabs show their icon only. The dark variant
-/// is derived from the Figma dark Home frame (38-10): a dark surface pill
-/// with a blue gradient active pill.
+/// Floating pill detached from the screen edges (Figma v2 style). Every tab
+/// always shows its label under its icon; the active tab is a filled pill
+/// (dark navy with light content in light mode, light pill with dark navy
+/// content in dark mode).
 ///
 /// Features:
 /// - Floating pill capsule with soft ambient shadow
-/// - Active tab pill with icon + label, inactive tabs icon-only
+/// - All labels always visible, wrapping to 2 lines when needed
 /// - Haptic selection feedback on tap
-/// - Min 44dp touch targets on inactive tabs
+/// - Equal-width slots keep labels inside the bar on small screens
 class AppBottomNav extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
@@ -41,17 +40,17 @@ class AppBottomNav extends StatelessWidget {
     required this.items,
   });
 
-  /// Figma light active pill: solid navy sampled from the v2 Home frame.
+  /// Active pill in light mode: solid navy (Figma v2 Home frame sample).
   static const Color _activePillLight = Color(0xFF14263E);
 
-  /// Figma light inactive icons: neutral gray sampled from the v2 Home frame.
+  /// Inactive icon/label color in light mode (Figma v2 Home frame sample).
   static const Color _inactiveLight = Color(0xFF606368);
 
-  /// Figma dark Home frame (38-10) active pill gradient, top to bottom.
-  static const List<Color> _activePillDarkGradient = [
-    Color(0xFF187ACC),
-    Color(0xFF0053A0),
-  ];
+  /// Active pill in dark mode: the reverse of light - light pill, dark content.
+  static const Color _activePillDark = Color(0xFFEAF2FA);
+
+  /// Content color on the dark-mode active pill.
+  static const Color _onActivePillDark = Color(0xFF14263E);
 
   @override
   Widget build(BuildContext context) {
@@ -61,6 +60,8 @@ class AppBottomNav extends StatelessWidget {
     final clampedScaler = mediaQuery.textScaler.clamp(maxScaleFactor: 1.15);
 
     final inactiveColor = isDark ? colors.textSecondary : _inactiveLight;
+    final activePillColor = isDark ? _activePillDark : _activePillLight;
+    final activeContentColor = isDark ? _onActivePillDark : Colors.white;
 
     return Container(
       color: Colors.transparent,
@@ -85,8 +86,8 @@ class AppBottomNav extends StatelessWidget {
           child: MediaQuery(
             data: mediaQuery.copyWith(textScaler: clampedScaler),
             child: Container(
-              height: 56.0,
-              padding: const EdgeInsets.symmetric(horizontal: 6.0),
+              height: 68.0,
+              padding: const EdgeInsets.symmetric(horizontal: 4.0),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: List.generate(items.length, (index) {
@@ -95,116 +96,82 @@ class AppBottomNav extends StatelessWidget {
                   final displayIcon = isSelected
                       ? (item.activeIcon ?? item.icon)
                       : item.icon;
+                  final contentColor = isSelected
+                      ? activeContentColor
+                      : inactiveColor;
 
-                  void handleTap() {
-                    HapticFeedback.selectionClick();
-                    onTap(index);
-                  }
-
-                  if (isSelected) {
-                    return Expanded(
-                      child: Semantics(
-                        button: true,
-                        selected: true,
-                        label: item.label,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 2.0,
-                          ),
-                          child: Material(
-                            color: Colors.transparent,
-                            child: InkWell(
-                              onTap: handleTap,
-                              splashColor: Colors.white.withValues(
-                                alpha: 0.12,
-                              ),
-                              highlightColor: Colors.transparent,
-                              borderRadius: RxRadii.borderPill,
-                              child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 220),
-                                curve: Curves.easeOutCubic,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 14.0,
-                                  vertical: 10.0,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: isDark ? null : _activePillLight,
-                                  gradient: isDark
-                                      ? const LinearGradient(
-                                          begin: Alignment.topCenter,
-                                          end: Alignment.bottomCenter,
-                                          colors: _activePillDarkGradient,
-                                        )
-                                      : null,
-                                  borderRadius: RxRadii.borderPill,
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color:
-                                          (isDark
-                                                  ? colors.primary
-                                                  : _activePillLight)
-                                              .withValues(alpha: 0.30),
-                                      blurRadius: 10,
-                                      offset: const Offset(0, 4),
-                                    ),
-                                  ],
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    _NavIcon(
-                                      item: item,
-                                      icon: displayIcon,
-                                      color: Colors.white,
-                                      size: 20.0,
-                                    ),
-                                    const SizedBox(width: 6.0),
-                                    Flexible(
-                                      child: FittedBox(
-                                        fit: BoxFit.scaleDown,
-                                        child: Text(
-                                          item.label,
-                                          maxLines: 1,
-                                          softWrap: false,
-                                          style: const TextStyle(
-                                            fontSize: 13.0,
-                                            fontWeight: FontWeight.w600,
-                                            color: Colors.white,
-                                            letterSpacing: -0.1,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    );
-                  }
-
-                  return SizedBox(
-                    width: 44.0,
-                    height: double.infinity,
+                  return Expanded(
                     child: Semantics(
                       button: true,
-                      selected: false,
+                      selected: isSelected,
                       label: item.label,
                       child: Material(
                         color: Colors.transparent,
                         child: InkWell(
-                          onTap: handleTap,
-                          splashColor: colors.primary.withValues(alpha: 0.12),
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            onTap(index);
+                          },
+                          splashColor: (isSelected
+                                  ? activeContentColor
+                                  : colors.primary)
+                              .withValues(alpha: 0.12),
                           highlightColor: Colors.transparent,
                           borderRadius: RxRadii.borderPill,
-                          child: Center(
-                            child: _NavIcon(
-                              item: item,
-                              icon: displayIcon,
-                              color: inactiveColor,
-                              size: 21.0,
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 220),
+                            curve: Curves.easeOutCubic,
+                            margin: const EdgeInsets.symmetric(
+                              vertical: 4.0,
+                              horizontal: 1.0,
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 2.0,
+                              vertical: 6.0,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isSelected ? activePillColor : null,
+                              borderRadius: RxRadii.borderPill,
+                              boxShadow: isSelected
+                                  ? [
+                                      BoxShadow(
+                                        color: activePillColor.withValues(
+                                          alpha: 0.30,
+                                        ),
+                                        blurRadius: 10,
+                                        offset: const Offset(0, 4),
+                                      ),
+                                    ]
+                                  : null,
+                            ),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                _NavIcon(
+                                  item: item,
+                                  icon: displayIcon,
+                                  color: contentColor,
+                                  size: 20.0,
+                                ),
+                                const SizedBox(height: 2.0),
+                                Text(
+                                  item.label,
+                                  textAlign: TextAlign.center,
+                                  maxLines: 2,
+                                  softWrap: true,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 9.5,
+                                    fontWeight: isSelected
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
+                                    color: contentColor,
+                                    letterSpacing: -0.15,
+                                    height: 1.12,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ),
