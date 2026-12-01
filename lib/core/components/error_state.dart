@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../theme/theme.dart';
-import 'app_button.dart';
 
-/// RxEdge Error State Widget
-///
-/// Follows UX Law:
-/// "Every screen has designed error (plain message + Retry). Never show raw errors or status codes."
+/// Error state, Clear Sight v2 frame 13: white card, red alert tile, plain
+/// title and message, full-width gradient "Try again" pill. Never shows raw
+/// errors or status codes.
 class ErrorState extends StatelessWidget {
   final String title;
   final String description;
@@ -19,80 +17,98 @@ class ErrorState extends StatelessWidget {
     super.key,
     required this.title,
     required this.description,
-    this.retryText = 'Retry',
+    this.retryText = 'Try again',
     this.onRetry,
-    this.icon = LucideIcons.alertCircle,
-    this.padding = const EdgeInsetsDirectional.all(RxSpacing.s24),
+    this.icon = LucideIcons.alertTriangle,
+    this.padding = const EdgeInsetsDirectional.all(RxSpacing.s16),
   });
 
   @override
   Widget build(BuildContext context) {
     final colors = context.rxColors;
-    final textTheme = Theme.of(context).textTheme;
-
     return Center(
       child: Padding(
         padding: padding,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 56.0,
-              height: 56.0,
-              decoration: BoxDecoration(
-                color: colors.errorSoft,
-                borderRadius: RxRadii.borderCard,
-                border: Border.all(
-                  color: colors.error.withValues(alpha: 0.2),
-                  width: RxShadows.hairlineBorderWidth,
-                ),
-              ),
-              child: Center(
-                child: Icon(
-                  icon,
-                  size: 24.0,
-                  color: colors.error,
-                ),
-              ),
-            ),
-            const SizedBox(height: RxSpacing.s20),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: colors.textPrimary,
-                letterSpacing: -0.2,
-              ),
-            ),
-            const SizedBox(height: RxSpacing.s8),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 320.0),
-              child: Text(
-                description,
-                textAlign: TextAlign.center,
-                style: textTheme.bodyMedium?.copyWith(
-                  color: colors.textSecondary,
-                  height: 1.45,
-                ),
-              ),
-            ),
-            if (onRetry != null) ...[
-              const SizedBox(height: RxSpacing.s24),
-              SizedBox(
-                width: 180.0,
-                child: AppButton(
-                  text: retryText,
-                  onPressed: onRetry,
-                  variant: AppButtonVariant.secondary,
-                  leadingIcon: LucideIcons.rotateCw,
-                  isFullWidth: false,
-                ),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsetsDirectional.fromSTEB(14.0, 16.0, 14.0, 14.0),
+          decoration: BoxDecoration(
+            color: colors.surface,
+            borderRadius: BorderRadius.circular(18.0),
+            boxShadow: [
+              BoxShadow(
+                color: colors.textPrimary.withValues(alpha: 0.07),
+                blurRadius: 14.0,
+                offset: const Offset(0, 4),
               ),
             ],
-          ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 24.0,
+                height: 24.0,
+                decoration: BoxDecoration(
+                  color: colors.error,
+                  borderRadius: BorderRadius.circular(8.0),
+                ),
+                child: Icon(icon, size: 14.0, color: Colors.white),
+              ),
+              const SizedBox(height: 8.0),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                  color: colors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 2.0),
+              Text(
+                description,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 10.5,
+                  height: 1.3,
+                  color: colors.textSecondary,
+                ),
+              ),
+              if (onRetry != null) ...[
+                const SizedBox(height: 12.0),
+                Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(999.0),
+                    onTap: onRetry,
+                    child: Ink(
+                      height: 32.0,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(999.0),
+                        gradient: LinearGradient(
+                          colors: [
+                            Color.lerp(colors.primary, Colors.white, 0.2)!,
+                            colors.primaryPressed,
+                          ],
+                        ),
+                      ),
+                      child: Center(
+                        child: Text(
+                          retryText,
+                          style: const TextStyle(
+                            fontSize: 11.0,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
         ),
       ),
     );
