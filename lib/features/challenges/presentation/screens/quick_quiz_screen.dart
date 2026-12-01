@@ -584,7 +584,7 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                       const SizedBox(width: RxSpacing.s8),
                       if (_quiz.passingScore != null)
                         Text(
-                          'Pass mark ${_quiz.passingScore}%',
+                          context.l10n.quizPassMark(_quiz.passingScore!),
                           style: textTheme.labelSmall?.copyWith(
                             fontWeight: FontWeight.w600,
                             color: const Color(0xFF6B7D91),
@@ -631,7 +631,7 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                 SizedBox(
                   width: 96.0,
                   child: _pillButton(
-                    text: 'Back',
+                    text: context.l10n.quizBackButton,
                     primary: false,
                     onPressed: _currentIndex == 0
                         ? () => Navigator.of(context).pop()
@@ -648,8 +648,8 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                         : 0.45,
                     child: _pillButton(
                       text: _currentIndex < totalQuestions - 1
-                          ? 'Next'
-                          : 'Finish',
+                          ? context.l10n.next
+                          : context.l10n.quizFinishButton,
                       primary: true,
                       onPressed: (_isSubmitting ||
                               !(_isAnswerSubmitted ||
@@ -950,12 +950,12 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                   ),
                   const SizedBox(height: 2.0),
                   Text(
-                    passed ? 'You passed!' : 'Not passed yet',
+                    passed ? context.l10n.quizPassed : context.l10n.quizNotPassedYet,
                     style: RxTypography.display(26.0, color: _ink),
                   ),
                   const SizedBox(height: 6.0),
                   Text(
-                    '$score of $total right \u00b7 your score is saved',
+                    context.l10n.quizScoreSummary(score, total),
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       fontSize: 14.0,
@@ -971,11 +971,11 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                     children: [
                       _scoreChip(
                         pointsEarned > 0
-                            ? '+$pointsEarned credits'
-                            : (passed ? 'Claimed' : '+0 credits'),
+                            ? context.l10n.quizCreditsEarned(pointsEarned)
+                            : (passed ? context.l10n.quizCreditsClaimed : context.l10n.quizCreditsNone),
                         pointsEarned > 0 ? const Color(0xFF1F9E75) : _muted,
                       ),
-                      _scoreChip('Pass mark $passMark%', _blue),
+                      _scoreChip(context.l10n.quizPassMark(passMark), _blue),
                     ],
                   ),
                   const SizedBox(height: 22.0),
@@ -998,8 +998,8 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'YOUR ANSWERS',
+                        Text(
+                          context.l10n.quizYourAnswersHeader,
                           style: TextStyle(
                             fontSize: 11.0,
                             fontWeight: FontWeight.w700,
@@ -1059,8 +1059,8 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                   const SizedBox(height: 20.0),
                   _pillButton(
                     text: incorrectCount > 0
-                        ? 'Review incorrect answers'
-                        : 'Review answers',
+                        ? context.l10n.quizReviewIncorrectAnswers
+                        : context.l10n.quizReviewAnswers,
                     primary: false,
                     onPressed: () => setState(() {
                       _breakdownFilter = incorrectCount > 0
@@ -1071,7 +1071,7 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                   ),
                   const SizedBox(height: 10.0),
                   _pillButton(
-                    text: 'Back to dashboard',
+                    text: context.l10n.quizBackToDashboard,
                     primary: true,
                     onPressed: () => Navigator.of(context).pop(),
                   ),
@@ -1240,7 +1240,7 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
               const SizedBox(width: 12.0),
               Expanded(
                 child: Text(
-                  'Review answers',
+                  context.l10n.quizReviewAnswers,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: RxTypography.display(18.0, color: _ink),
@@ -1253,9 +1253,9 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
-                tab('Incorrect ($incorrectCount)', QuizBreakdownFilter.incorrectOnly),
-                tab('Correct ($correctCount)', QuizBreakdownFilter.correctOnly),
-                tab('All $totalCount', QuizBreakdownFilter.all),
+                tab(context.l10n.quizTabIncorrect(incorrectCount), QuizBreakdownFilter.incorrectOnly),
+                tab(context.l10n.quizTabCorrect(correctCount), QuizBreakdownFilter.correctOnly),
+                tab(context.l10n.quizTabAll(totalCount), QuizBreakdownFilter.all),
               ],
             ),
           ),
@@ -1294,7 +1294,7 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
               ),
           const SizedBox(height: 4.0),
           Text(
-            'Score ${serverResult.scorePercentage.round()}% \u00b7 pass mark $passMark% \u00b7 one attempt, no retakes',
+            context.l10n.quizReviewFooter(serverResult.scorePercentage.round(), passMark),
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontSize: 11.0,
@@ -1395,21 +1395,21 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
               children: [
                 if (!isCorrect)
                   answerBox(
-                    'Your answer',
+                    context.l10n.quizYourAnswer,
                     selectedText,
                     const Color(0xFFE42F41),
                     const Color(0xFFFDEEEF),
                   ),
                 if (correctAnswer != null && correctAnswer.isNotEmpty)
                   answerBox(
-                    'Correct answer',
+                    context.l10n.quizCorrectAnswer,
                     correctAnswer,
                     const Color(0xFF22A47C),
                     const Color(0xFFE8F6F1),
                   )
                 else if (isCorrect)
                   answerBox(
-                    'Your answer',
+                    context.l10n.quizYourAnswer,
                     selectedText,
                     const Color(0xFF22A47C),
                     const Color(0xFFE8F6F1),
