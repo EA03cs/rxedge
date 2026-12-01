@@ -133,22 +133,9 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
     final learnAsync = ref.watch(learnControllerProvider);
 
     return Scaffold(
-      backgroundColor: Colors.white,
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFFE6F0F8), // Soft ice cyan
-              Color(0xFFEBF6FD),
-              Color(0xFFF1F7FD),
-              Color(0xFFF4F7FA),
-              Color(0xFFF4F7FA),
-            ],
-            stops: [0.0, 0.16, 0.32, 0.55, 1.0],
-          ),
-        ),
+      backgroundColor: context.rxColors.background,
+      body: ColoredBox(
+        color: context.rxColors.background,
         child: SafeArea(
           bottom: false,
           child: learnAsync.when(
@@ -654,17 +641,27 @@ class _ProductCard extends StatelessWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      // 1. Clean 16:9 Thumbnail Image (No overlapping badges)
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(14.0),
-                        child: RxNetworkImage(
+                      // 1. Product tile: image when available, generic fallback otherwise
+                      Container(
+                        width: 80.0,
+                        height: 76.0,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(RxRadii.hero * 0.6),
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              waveColor.withValues(alpha: 0.18),
+                              waveColor.withValues(alpha: 0.06),
+                            ],
+                          ),
+                        ),
+                        alignment: Alignment.center,
+                        child: ProductVisual(
+                          name: product.name,
                           imageUrl: product.boxImageUrl,
-                          fallbackAsset: product.defaultAssetBanner,
-                          width: 80.0,
+                          brandColor: waveColor,
                           height: 62.0,
-                          borderRadius: BorderRadius.circular(14.0),
-                          fit: BoxFit.cover,
-                          fallbackIcon: LucideIcons.pill,
                         ),
                       ),
                       const SizedBox(width: RxSpacing.s12),
@@ -691,7 +688,7 @@ class _ProductCard extends StatelessWidget {
                                         color: const Color(0xFFE6F0F8),
                                         borderRadius: BorderRadius.circular(999.0),
                                         border: Border.all(
-                                          color: const Color(0xFFFCD34D),
+                                          color: const Color(0xFFD4E2EE),
                                           width: 0.8,
                                         ),
                                       ),
