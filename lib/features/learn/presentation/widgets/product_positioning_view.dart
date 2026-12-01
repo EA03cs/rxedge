@@ -39,20 +39,14 @@ class ProductPositioningView extends StatelessWidget {
           color: colors.primary.withValues(alpha: 0.6),
         ),
         const SizedBox(height: RxSpacing.s8),
-        Text(
-          productName ?? 'Rohto Eye Drops',
-          style: textTheme.labelLarge?.copyWith(
-            fontWeight: FontWeight.w700,
-            color: colors.textPrimary,
+        if (productName != null && productName!.trim().isNotEmpty)
+          Text(
+            productName!,
+            style: textTheme.labelLarge?.copyWith(
+              fontWeight: FontWeight.w700,
+              color: colors.textPrimary,
+            ),
           ),
-        ),
-        const SizedBox(height: RxSpacing.s4),
-        Text(
-          'Official Pack Shot',
-          style: textTheme.labelSmall?.copyWith(
-            color: colors.textTertiary,
-          ),
-        ),
       ],
     );
   }
