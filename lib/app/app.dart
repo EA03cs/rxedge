@@ -90,11 +90,11 @@ class RxEdgeApp extends ConsumerWidget {
       title: 'RxEdge',
       debugShowCheckedModeBanner: false,
       routerConfig: router,
-      locale: const Locale('en'),
+      locale: ref.watch(localeProvider),
       themeMode: ThemeMode.light,
       theme: RxTheme.light(),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: const [Locale('en')],
+      supportedLocales: const [Locale('en'), Locale('ar')],
     );
   }
 }
