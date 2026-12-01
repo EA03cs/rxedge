@@ -1818,4 +1818,105 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get quarterlyBadgesEmpty => 'ستظهر الشارات ربع السنوية هنا';
+
+  @override
+  String get quizBackButton => 'رجوع';
+
+  @override
+  String get quizFinishButton => 'إنهاء';
+
+  @override
+  String quizPassMark(int mark) {
+    return 'درجة النجاح $mark%';
+  }
+
+  @override
+  String get quizPassed => 'لقد نجحت!';
+
+  @override
+  String get quizNotPassedYet => 'لم تنجح بعد';
+
+  @override
+  String quizScoreSummary(int score, int total) {
+    return '$score من $total إجابات صحيحة · تم حفظ نتيجتك';
+  }
+
+  @override
+  String quizCreditsEarned(int count) {
+    return '+$count نقطة';
+  }
+
+  @override
+  String get quizCreditsClaimed => 'تم الاستلام';
+
+  @override
+  String get quizCreditsNone => '+0 نقطة';
+
+  @override
+  String get quizYourAnswersHeader => 'إجاباتك';
+
+  @override
+  String get quizReviewIncorrectAnswers => 'مراجعة الإجابات الخاطئة';
+
+  @override
+  String get quizReviewAnswers => 'مراجعة الإجابات';
+
+  @override
+  String get quizBackToDashboard => 'العودة إلى الرئيسية';
+
+  @override
+  String quizTabIncorrect(int count) {
+    return 'خاطئة ($count)';
+  }
+
+  @override
+  String quizTabCorrect(int count) {
+    return 'صحيحة ($count)';
+  }
+
+  @override
+  String quizTabAll(int count) {
+    return 'الكل $count';
+  }
+
+  @override
+  String get quizYourAnswer => 'إجابتك';
+
+  @override
+  String get quizCorrectAnswer => 'الإجابة الصحيحة';
+
+  @override
+  String quizReviewFooter(int score, int mark) {
+    return 'النتيجة $score% · درجة النجاح $mark% · محاولة واحدة دون إعادة';
+  }
+
+  @override
+  String get libraryV2Subtitle =>
+      'كتيبات ووسائل إيضاح وشرائح تفصيلية إلكترونية. تُحدَّث كل ربع سنة.';
+
+  @override
+  String get libraryV2SelectProduct => '1 · اختر منتجاً';
+
+  @override
+  String get libraryV2BrochuresStep => '2 · الكتيبات';
+
+  @override
+  String get libraryV2Soon => 'قريباً';
+
+  @override
+  String get libraryV2NotAvailableYet => 'غير متاح بعد';
+
+  @override
+  String get libraryV2TypeImage => 'صورة';
+
+  @override
+  String get libraryV2TypeSupportingStudies => 'دراسات داعمة';
+
+  @override
+  String get libraryV2FooterNote => 'تُحدَّث المواد كل ربع سنة.';
+
+  @override
+  String libraryV2FooterNoteWithDate(String month) {
+    return 'تُحدَّث المواد كل ربع سنة. آخر تحديث: $month.';
+  }
 }
