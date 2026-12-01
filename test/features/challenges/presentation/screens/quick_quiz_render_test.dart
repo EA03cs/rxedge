@@ -12,7 +12,7 @@ void main() {
 
   const quiz = QuickQuizEntity(
     id: 'quiz_r',
-    title: 'Dry Aid',
+    title: 'Rohto Dry Aid',
     category: 'Dry eye',
     durationMinutes: 3,
     rewardPoints: 20,
@@ -27,7 +27,7 @@ void main() {
           'It only cools the eye',
           'It replaces any other drop',
         ],
-        correctOptionIndex: 1,
+        correctOptionIndex: -1,
         explanation: 'Tearshield supports all layers of the tear film.',
       ),
     ],
@@ -66,11 +66,30 @@ void main() {
       await renderAt(tester, renderApp(const QuickQuizScreen(quiz: quiz)),
           name: '${tag}_question', width: w);
     });
-    testWidgets('result $w', (tester) async {
+    testWidgets('question selected $w', (tester) async {
+      await renderAt(
+        tester,
+        renderApp(const QuickQuizScreen(quiz: quiz)),
+        name: '${tag}_question_selected',
+        width: w,
+        beforeCapture: (t) async {
+          await t.tap(find.text('It works on all layers to mimic a stable, natural tear'));
+          await t.pump(const Duration(milliseconds: 200));
+        },
+      );
+    });
+    testWidgets('review $w', (tester) async {
       await renderAt(
           tester,
           renderApp(const QuickQuizScreen(
               quiz: quiz, initialReviewResult: result)),
+          name: '${tag}_review', width: w);
+    });
+    testWidgets('result $w', (tester) async {
+      await renderAt(
+          tester,
+          renderApp(const QuickQuizScreen(
+              quiz: quiz, initialReviewResult: result, showSummaryFirst: true)),
           name: '${tag}_result', width: w);
     });
   }

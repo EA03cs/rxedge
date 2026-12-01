@@ -141,7 +141,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Tap Finish
-      await tester.tap(find.text('Finish Quiz'));
+      await tester.tap(find.text('Finish'));
       await tester.pump(); // Start submission
       await tester.pump(const Duration(milliseconds: 300)); // Complete async call
 

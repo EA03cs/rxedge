@@ -137,7 +137,6 @@ void main() {
       await tester.pump();
 
       // Question 1
-      expect(find.text('Question 1 of 2'), findsOneWidget);
       expect(find.byType(ProgressBar), findsOneWidget);
       expect(find.text('What is the primary GITS pharmacokinetic advantage?'), findsOneWidget);
       expect(find.text('Consistent 24-hour plasma plateau with zero spikes'), findsOneWidget);
@@ -149,58 +148,46 @@ void main() {
       // Immediate feedback appears
       expect(find.text('Correct Recall'), findsOneWidget);
       expect(find.text('GITS osmotic pump ensures constant zero-order delivery.'), findsOneWidget);
-      expect(find.text('Next Question'), findsOneWidget);
+      expect(find.text('Next'), findsOneWidget);
 
-      // Tap Next Question
-      await tester.tap(find.text('Next Question'));
+      // Tap Next
+      await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
 
       // Question 2
-      expect(find.text('Question 2 of 2'), findsOneWidget);
       expect(find.text('What is the standard starting dose?'), findsOneWidget);
 
       // Select Option A (Correct)
       await tester.tap(find.text('4mg once daily taken with breakfast'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Finish Quiz'), findsOneWidget);
+      expect(find.text('Finish'), findsOneWidget);
 
-      // Tap Finish Quiz
-      await tester.tap(find.text('Finish Quiz'));
+      // Tap Finish
+      await tester.tap(find.text('Finish'));
       await tester.pumpAndSettle();
 
-      // Result Screen Score Card (values strictly from server result)
-      expect(find.text('Quiz Completed'), findsOneWidget);
-      expect(find.text('Clinical Mastery Achieved'), findsOneWidget); // High score subtle celebration
-      expect(find.text('2 of 2 Questions Correct'), findsOneWidget);
-      expect(find.text('+50 Marks'), findsOneWidget); // Server pointsAwarded, not local formula
-
-      // Per-Question Breakdown for ALL questions rendered immediately
-      expect(find.text('Questions Breakdown'), findsOneWidget);
-      expect(find.text('All (2)'), findsOneWidget);
-      expect(find.text('Incorrect only (0)'), findsOneWidget);
-      expect(find.text('Question 1'), findsOneWidget);
-      expect(find.text('Question 2'), findsOneWidget);
-      expect(find.text('Correct'), findsNWidgets(2)); // Dual indicator label
-      expect(find.text('Your answer: Consistent 24-hour plasma plateau with zero spikes'), findsOneWidget);
-      expect(find.text('Your answer: 4mg once daily taken with breakfast'), findsOneWidget);
-      expect(find.text('Clinical Explanation'), findsNWidgets(2));
-
-      // Single-attempt policy note & 2 Actions Present (no Retry button)
-      expect(
-        find.text(
-          'Challenge marks are awarded once, on your single attempt. Retakes are not permitted.',
-        ),
-        findsOneWidget,
-      );
-      expect(find.text('Review Mistakes'), findsOneWidget);
+      // Result screen (values strictly from server result)
+      expect(find.text('100%'), findsOneWidget);
+      expect(find.text('You passed!'), findsOneWidget);
+      expect(find.text('2 of 2 right \u00b7 your score is saved'), findsOneWidget);
+      expect(find.text('+50 credits'), findsOneWidget); // Server pointsAwarded, not local formula
+      expect(find.text('Pass mark 70%'), findsOneWidget);
+      expect(find.text('YOUR ANSWERS'), findsOneWidget);
       expect(find.text('Retry'), findsNothing);
-      expect(find.text('Back to Challenges'), findsOneWidget);
+      expect(find.text('Back to dashboard'), findsOneWidget);
 
-      // Tap Review Mistakes / filter to incorrect
-      await tester.tap(find.text('Review Mistakes'));
+      // No mistakes: review button opens the review screen on All
+      await tester.tap(find.text('Review answers'));
       await tester.pumpAndSettle();
+      expect(find.text('Review answers'), findsOneWidget);
+      expect(find.text('Incorrect (0)'), findsOneWidget);
+      expect(find.text('Correct (2)'), findsOneWidget);
+      expect(find.text('All 2'), findsOneWidget);
+      expect(find.text('Correct answer'), findsNWidgets(2));
 
+      await tester.tap(find.text('Incorrect (0)'));
+      await tester.pumpAndSettle();
       expect(find.text('Flawless! Zero incorrect answers to review.'), findsOneWidget);
     });
 
@@ -249,48 +236,42 @@ void main() {
       // Q1: Select Option B (Correct)
       await tester.tap(find.text('Consistent 24-hour plasma plateau with zero spikes'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Next Question'));
+      await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
 
       // Q2: Select Option B (Incorrect: correct is 4mg)
       await tester.tap(find.text('16mg divided twice daily'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Finish Quiz'));
+      await tester.tap(find.text('Finish'));
       await tester.pumpAndSettle();
 
-      // Result Screen
-      expect(find.text('1 of 2 Questions Correct'), findsOneWidget);
-      expect(find.text('+0 Marks'), findsOneWidget);
-      expect(find.text('Questions Breakdown'), findsOneWidget);
-      expect(find.text('All (2)'), findsOneWidget);
-      expect(find.text('Incorrect only (1)'), findsOneWidget);
+      // Result screen
+      expect(find.text('1 of 2 right \u00b7 your score is saved'), findsOneWidget);
+      expect(find.text('+0 credits'), findsOneWidget);
+      expect(find.text('YOUR ANSWERS'), findsOneWidget);
 
-      // Check Q1 (Correct)
-      expect(find.text('Question 1'), findsOneWidget);
-      expect(find.text('Correct'), findsOneWidget);
-
-      // Check Q2 (Incorrect) with dual indicators (label + icon) and correct answer
-      expect(find.text('Question 2'), findsOneWidget);
-      expect(find.text('Incorrect'), findsOneWidget);
-      expect(find.text('Your answer: 16mg divided twice daily'), findsOneWidget);
-      expect(find.text('Correct answer: 4mg once daily taken with breakfast'), findsOneWidget);
-      expect(find.text('Standard starting dose is 4mg once daily with food.'), findsOneWidget);
-
-      // Switch Filter to Incorrect only
-      await tester.tap(find.text('Incorrect only (1)'));
+      // Review incorrect answers
+      await tester.tap(find.text('Review incorrect answers'));
       await tester.pumpAndSettle();
+      expect(find.text('Incorrect (1)'), findsOneWidget);
+      expect(find.text('Correct (1)'), findsOneWidget);
+      expect(find.text('All 2'), findsOneWidget);
+      expect(find.textContaining('What is the standard starting dose?'), findsOneWidget);
+      expect(find.textContaining('What is the primary GITS'), findsNothing);
+      expect(find.text('Your answer'), findsOneWidget);
+      expect(find.text('16mg divided twice daily'), findsOneWidget);
+      expect(find.text('Correct answer'), findsOneWidget);
+      expect(find.text('4mg once daily taken with breakfast'), findsOneWidget);
 
-      // Now only Question 2 is visible
-      expect(find.text('Question 1'), findsNothing);
-      expect(find.text('Question 2'), findsOneWidget);
-
-      // Switch Filter back to All
-      await tester.tap(find.text('All (2)'));
+      await tester.tap(find.text('All 2'));
       await tester.pumpAndSettle();
+      expect(find.textContaining('What is the primary GITS'), findsOneWidget);
+      expect(find.textContaining('What is the standard starting dose?'), findsOneWidget);
 
-      // Both questions visible again
-      expect(find.text('Question 1'), findsOneWidget);
-      expect(find.text('Question 2'), findsOneWidget);
+      await tester.tap(find.text('Correct (1)'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('What is the primary GITS'), findsOneWidget);
+      expect(find.textContaining('What is the standard starting dose?'), findsNothing);
     });
 
     testWidgets('renders English breakdown with dual indicators and correct labels',
@@ -317,23 +298,22 @@ void main() {
       // Answer Q1
       await tester.tap(find.text('Consistent 24-hour plasma plateau with zero spikes'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Next Question'));
+      await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
 
       // Answer Q2
       await tester.tap(find.text('4mg once daily taken with breakfast'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Finish Quiz'));
+      await tester.tap(find.text('Finish'));
       await tester.pumpAndSettle();
 
-      // Verify English Breakdown
-      expect(find.text('Questions Breakdown'), findsOneWidget);
-      expect(find.text('All (2)'), findsOneWidget);
-      expect(find.text('Incorrect only (0)'), findsOneWidget);
-      expect(find.text('Question 1'), findsOneWidget);
-      expect(find.text('Question 2'), findsOneWidget);
-      expect(find.text('Correct'), findsNWidgets(2));
-      expect(find.text('Clinical Explanation'), findsNWidgets(2));
+      // Verify result summary and review
+      expect(find.text('YOUR ANSWERS'), findsOneWidget);
+      await tester.tap(find.text('Review answers'));
+      await tester.pumpAndSettle();
+      expect(find.text('Incorrect (0)'), findsOneWidget);
+      expect(find.text('Correct (2)'), findsOneWidget);
+      expect(find.text('Correct answer'), findsNWidgets(2));
     });
 
     testWidgets('opens completed attempt review directly in breakdown mode',
@@ -395,26 +375,19 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      expect(find.text('Rohto Dry Aid Review Quiz'), findsOneWidget);
-      expect(find.text('50%'), findsOneWidget);
-      expect(
-        find.text(
-          'Challenge marks are awarded once, on your single attempt. Retakes are not permitted.',
-        ),
-        findsOneWidget,
-      );
+      // Completed attempts open straight on the review screen
+      expect(find.text('Review answers'), findsOneWidget);
       expect(find.text('Retry'), findsNothing);
-      expect(find.text('How long does Rohto Dry Aid relieve dryness?'), findsOneWidget);
-      expect(find.text('How long can Rohto Dry Aid be kept after opening?'), findsOneWidget);
-      expect(find.text('Discard 3 months after first opening.'), findsOneWidget);
-      expect(find.text('All (2)'), findsOneWidget);
-      expect(find.text('Incorrect only (1)'), findsOneWidget);
+      expect(find.text('Incorrect (1)'), findsOneWidget);
+      expect(find.text('Correct (1)'), findsOneWidget);
+      expect(find.text('All 2'), findsOneWidget);
+      expect(find.textContaining('How long does Rohto Dry Aid relieve dryness?'), findsNothing);
+      expect(find.textContaining('How long can Rohto Dry Aid be kept after opening?'), findsOneWidget);
 
-      await tester.tap(find.text('Incorrect only (1)'));
+      await tester.tap(find.text('All 2'));
       await tester.pumpAndSettle();
-
-      expect(find.text('How long does Rohto Dry Aid relieve dryness?'), findsNothing);
-      expect(find.text('How long can Rohto Dry Aid be kept after opening?'), findsOneWidget);
+      expect(find.textContaining('How long does Rohto Dry Aid relieve dryness?'), findsOneWidget);
+      expect(find.textContaining('How long can Rohto Dry Aid be kept after opening?'), findsOneWidget);
     });
 
     testWidgets(
@@ -475,15 +448,10 @@ void main() {
       await tester.pumpAndSettle();
 
       verify(() => mockRepo.getQuizAttemptReview('quiz-already-done')).called(1);
-      expect(find.text('100%'), findsOneWidget);
-      expect(
-        find.text(
-          'Challenge marks are awarded once, on your single attempt. Retakes are not permitted.',
-        ),
-        findsOneWidget,
-      );
+      expect(find.text('Review answers'), findsOneWidget);
+      expect(find.textContaining('one attempt, no retakes'), findsOneWidget);
       expect(find.text('Retry'), findsNothing);
-      expect(find.text('What technology powers Rohto Dry Aid?'), findsOneWidget);
+      expect(find.textContaining('What technology powers Rohto Dry Aid?'), findsOneWidget);
     });
 
     testWidgets(
@@ -567,15 +535,11 @@ void main() {
 
       await tester.tap(find.text('Contact lens wearers & screen fatigue'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Finish Quiz'));
+      await tester.tap(find.text('Finish'));
       await tester.pumpAndSettle();
 
-      expect(find.text('100%'), findsOneWidget);
-      expect(
-        find.text('Refreshes tired eyes and supports lens comfort.'),
-        findsOneWidget,
-      );
-      expect(
+      expect(find.text('Review answers'), findsOneWidget);
+            expect(
         find.text(
           'You have already attempted this quiz. Retakes are not permitted per challenge policy.',
         ),
@@ -667,33 +631,32 @@ void main() {
 
       await tester.tap(find.text('Up to 12 hours'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Finish Quiz'));
+      await tester.tap(find.text('Finish'));
       await tester.pumpAndSettle();
 
       // First failure (500): error with Retry is shown, quiz NOT marked completed
       expect(find.byType(ErrorState), findsOneWidget);
       expect(find.text('Retry'), findsOneWidget);
-      expect(find.text('Quiz Completed'), findsNothing);
-      expect(find.text('+50 Marks'), findsNothing);
+      expect(find.text('YOUR ANSWERS'), findsNothing);
+      expect(find.text('+50 credits'), findsNothing);
 
       // Tap Retry -> second failure (NetworkFailure): still shows ErrorState + Retry
       await tester.tap(find.text('Retry'));
       await tester.pumpAndSettle();
       expect(find.byType(ErrorState), findsOneWidget);
       expect(find.text('Retry'), findsOneWidget);
-      expect(find.text('Quiz Completed'), findsNothing);
+      expect(find.text('YOUR ANSWERS'), findsNothing);
 
       // Tap Retry -> third attempt succeeds: renders server-evaluated result screen
       await tester.tap(find.text('Retry'));
       await tester.pumpAndSettle();
 
       expect(find.byType(ErrorState), findsNothing);
-      expect(find.text('Quiz Completed'), findsOneWidget);
+      expect(find.text('YOUR ANSWERS'), findsOneWidget);
       expect(find.text('100%'), findsOneWidget);
-      expect(find.text('1 of 1 Questions Correct'), findsOneWidget);
-      expect(find.text('+50 Marks'), findsOneWidget);
-      expect(find.text('Tearshield Technology lasts up to 12 hours.'), findsOneWidget);
-      verify(() => mockRepo.submitQuizAnswers(
+      expect(find.text('1 of 1 right \u00b7 your score is saved'), findsOneWidget);
+      expect(find.text('+50 credits'), findsOneWidget);
+            verify(() => mockRepo.submitQuizAnswers(
             quizId: 'quiz-retry',
             answers: any(named: 'answers'),
           )).called(3);
