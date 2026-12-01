@@ -63,9 +63,10 @@ class StatusBadge extends StatelessWidget {
         border = colors.info.withValues(alpha: 0.2);
         break;
       case StatusBadgeVariant.accent:
-        bg = colors.accentSoft;
-        fg = colors.accent;
-        border = colors.accent.withValues(alpha: 0.25);
+        // Home palette: marks/credits chips are corporate blue, not red.
+        bg = colors.primarySoft;
+        fg = colors.primary;
+        border = colors.primary.withValues(alpha: 0.25);
         break;
       case StatusBadgeVariant.neutral:
         bg = colors.surfaceMuted;
