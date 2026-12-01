@@ -107,6 +107,7 @@ class _HeroCard extends StatelessWidget {
       }
     }
     final open = q != null && q.isOpen && !q.isCompleted;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final left = (open && deadline != null)
         ? deadline.difference(now)
         : Duration.zero;
@@ -287,6 +288,14 @@ class _HeroCard extends StatelessWidget {
                       style: DefaultTextStyle.of(context).style.copyWith(
                         fontWeight: FontWeight.w700,
                         fontSize: 14,
+                        // The button stays white in both modes, so the label
+                        // must keep the brand blue in dark mode instead of
+                        // the near-white default text color.
+                        color: isDark
+                            ? (open
+                                ? const Color(0xFF005CA8)
+                                : const Color(0xFF455C72))
+                            : null,
                       ),
                     ),
                   ),
