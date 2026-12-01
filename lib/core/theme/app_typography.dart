@@ -5,7 +5,6 @@ import 'package:google_fonts/google_fonts.dart';
 ///
 /// Fonts:
 /// - Poppins for Latin / English
-/// - IBM Plex Sans Arabic for Arabic
 ///
 /// Hierarchy:
 /// - Tight, confident headings with negative letter-spacing
@@ -13,10 +12,9 @@ import 'package:google_fonts/google_fonts.dart';
 /// - Minimum body size of 14sp for outdoor / mobile legibility
 abstract final class RxTypography {
   static const String fontInter = 'Inter';
-  static const String fontArabic = 'IBMPlexSansArabic';
 
   /// Serif display face (Fraunces) for screen titles and big numbers only.
-  /// Body text and Arabic keep Inter / IBM Plex Sans Arabic.
+  /// Body text uses Poppins.
   static TextStyle display(
     double size, {
     Color color = const Color(0xFF142433),
@@ -32,18 +30,8 @@ abstract final class RxTypography {
     );
   }
 
-  static TextTheme createTextTheme(Color primaryColor, Color secondaryColor, {bool isArabic = false}) {
+  static TextTheme createTextTheme(Color primaryColor, Color secondaryColor) {
     TextStyle base(double size, FontWeight weight, double height, {double? letterSpacing}) {
-      if (isArabic) {
-        return GoogleFonts.ibmPlexSansArabic(
-          fontSize: size,
-          fontWeight: weight,
-          height: (height * 1.06).clamp(1.35, 1.60), // Breathing room for Arabic ascenders/descenders
-          color: primaryColor,
-          letterSpacing: 0, // Arabic does not use letter spacing
-          fontFeatures: const [FontFeature.tabularFigures()],
-        );
-      }
       return GoogleFonts.poppins(
         fontSize: size,
         fontWeight: weight,
