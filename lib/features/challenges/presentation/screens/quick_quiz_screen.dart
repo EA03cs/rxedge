@@ -500,6 +500,7 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
   }
 
   Widget _buildQuestionScreen(BuildContext context) {
+    final colors = context.rxColors;
     final textTheme = Theme.of(context).textTheme;
 
     final currentQuestion = _quiz.questions[_currentIndex];
@@ -520,12 +521,12 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                 width: 36.0,
                 height: 36.0,
                 alignment: Alignment.center,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
+                decoration: BoxDecoration(
+                  color: colors.surface,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(LucideIcons.x,
-                    size: 18.0, color: Color(0xFF00467F)),
+                child: Icon(LucideIcons.x,
+                    size: 18.0, color: colors.primaryPressed),
               ),
             ),
             const SizedBox(width: RxSpacing.s12),
@@ -533,7 +534,7 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
               child: ProgressBar(
                 value: progress,
                 height: 4.0,
-                color: const Color(0xFF005CA8),
+                color: colors.primary,
               ),
             ),
             const SizedBox(width: RxSpacing.s12),
@@ -541,7 +542,7 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
               '${_currentIndex + 1}/$totalQuestions',
               style: textTheme.labelMedium?.copyWith(
                 fontWeight: FontWeight.w700,
-                color: const Color(0xFF455C72),
+                color: colors.textSecondary,
               ),
             ),
           ],
@@ -576,7 +577,7 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                             overflow: TextOverflow.ellipsis,
                             style: textTheme.labelSmall?.copyWith(
                               fontWeight: FontWeight.w700,
-                              color: _blue,
+                              color: colors.primary,
                             ),
                           ),
                         ),
@@ -587,7 +588,7 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                           context.l10n.quizPassMark(_quiz.passingScore!),
                           style: textTheme.labelSmall?.copyWith(
                             fontWeight: FontWeight.w600,
-                            color: const Color(0xFF6B7D91),
+                            color: colors.textTertiary,
                           ),
                         ),
                     ],
@@ -595,7 +596,7 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                   const SizedBox(height: RxSpacing.s12),
                   Text(
                     currentQuestion.question,
-                    style: RxTypography.display(19.0, color: _ink),
+                    style: RxTypography.display(19.0, color: colors.textPrimary),
                   ),
                   const SizedBox(height: RxSpacing.s24),
 
@@ -631,6 +632,7 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                 SizedBox(
                   width: 96.0,
                   child: _pillButton(
+                    context,
                     text: context.l10n.quizBackButton,
                     primary: false,
                     onPressed: _currentIndex == 0
@@ -647,6 +649,7 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                         ? 1.0
                         : 0.45,
                     child: _pillButton(
+                    context,
                       text: _currentIndex < totalQuestions - 1
                           ? context.l10n.next
                           : context.l10n.quizFinishButton,
@@ -681,8 +684,8 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
     final isCorrect = index == correctIndex;
 
     final selectedPending = isSelected && !_isAnswerSubmitted;
-    Color bg = selectedPending ? const Color(0xFF005CA8) : Colors.white;
-    Color border = selectedPending ? const Color(0xFF005CA8) : Colors.transparent;
+    Color bg = selectedPending ? colors.primary : colors.surface;
+    Color border = selectedPending ? colors.primary : Colors.transparent;
     Color text = selectedPending ? Colors.white : colors.textPrimary;
     Widget? trailingIcon;
 
@@ -734,11 +737,11 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                   shape: BoxShape.circle,
                   border: selectedPending
                       ? null
-                      : Border.all(color: const Color(0xFFC3D3E2), width: 1.5),
+                      : Border.all(color: colors.border, width: 1.5),
                 ),
                 child: selectedPending
-                    ? const Icon(LucideIcons.check,
-                        size: 14.0, color: Color(0xFF005CA8))
+                    ? Icon(LucideIcons.check,
+                        size: 14.0, color: colors.primary)
                     : null,
               ),
               const SizedBox(width: RxSpacing.s12),
@@ -817,17 +820,16 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
     );
   }
 
-  static const Color _ink = Color(0xFF12263D);
-  static const Color _muted = Color(0xFF52677D);
-  static const Color _blue = Color(0xFF005CA8);
   static const Color _green = Color(0xFF2DAE86);
   static const Color _red = Color(0xFFE8444F);
 
-  Widget _pillButton({
+  Widget _pillButton(
+    BuildContext context, {
     required String text,
     required bool primary,
     required VoidCallback onPressed,
   }) {
+    final colors = context.rxColors;
     return SizedBox(
       width: double.infinity,
       height: 48.0,
@@ -838,15 +840,15 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                   colors: [Color(0xFF1E7FD0), Color(0xFF005CA8)],
                 )
               : null,
-          color: primary ? null : Colors.white.withValues(alpha: 0.7),
+          color: primary ? null : colors.surface.withValues(alpha: 0.7),
           borderRadius: BorderRadius.circular(24.0),
           border: primary
               ? null
-              : Border.all(color: const Color(0xFFD4E2EE), width: 1.0),
+              : Border.all(color: colors.border, width: 1.0),
           boxShadow: primary
               ? [
                   BoxShadow(
-                    color: _blue.withValues(alpha: 0.28),
+                    color: colors.primary.withValues(alpha: 0.28),
                     blurRadius: 14.0,
                     offset: const Offset(0, 6),
                   ),
@@ -864,7 +866,7 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                 style: TextStyle(
                   fontSize: 14.0,
                   fontWeight: FontWeight.w700,
-                  color: primary ? Colors.white : _ink,
+                  color: primary ? Colors.white : colors.textPrimary,
                 ),
               ),
             ),
@@ -895,13 +897,17 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
     );
   }
 
-  Widget _resultStatusSquare(bool ok, {double size = 33.0}) {
+  Widget _resultStatusSquare(BuildContext context, bool ok, {double size = 33.0}) {
+    final colors = context.rxColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final greenOk = isDark ? colors.success : _green;
+    final redBad = isDark ? colors.error : _red;
     return Container(
       width: size,
       height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: ok ? _green : _red,
+        color: ok ? greenOk : redBad,
         borderRadius: BorderRadius.circular(size * 0.3),
       ),
       child: Icon(
@@ -913,6 +919,9 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
   }
 
   Widget _buildResultScreen(BuildContext context) {
+    final colors = context.rxColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final greenOk = isDark ? colors.success : _green;
     final l10n = context.l10n;
     final serverResult = _serverResult!;
     final evaluations = _allEvaluations(l10n);
@@ -946,21 +955,21 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                   const SizedBox(height: 10.0),
                   Text(
                     '${(percent * 100).toInt()}%',
-                    style: RxTypography.display(44.0, color: _ink),
+                    style: RxTypography.display(44.0, color: colors.textPrimary),
                   ),
                   const SizedBox(height: 2.0),
                   Text(
                     passed ? context.l10n.quizPassed : context.l10n.quizNotPassedYet,
-                    style: RxTypography.display(26.0, color: _ink),
+                    style: RxTypography.display(26.0, color: colors.textPrimary),
                   ),
                   const SizedBox(height: 6.0),
                   Text(
                     context.l10n.quizScoreSummary(score, total),
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14.0,
                       fontWeight: FontWeight.w500,
-                      color: _muted,
+                      color: colors.textSecondary,
                     ),
                   ),
                   const SizedBox(height: 18.0),
@@ -973,9 +982,9 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                         pointsEarned > 0
                             ? context.l10n.quizCreditsEarned(pointsEarned)
                             : (passed ? context.l10n.quizCreditsClaimed : context.l10n.quizCreditsNone),
-                        pointsEarned > 0 ? const Color(0xFF1F9E75) : _muted,
+                        pointsEarned > 0 ? greenOk : colors.textSecondary,
                       ),
-                      _scoreChip(context.l10n.quizPassMark(passMark), _blue),
+                      _scoreChip(context.l10n.quizPassMark(passMark), colors.primary),
                     ],
                   ),
                   const SizedBox(height: 22.0),
@@ -985,11 +994,11 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                     width: double.infinity,
                     padding: const EdgeInsetsDirectional.fromSTEB(16.0, 14.0, 16.0, 6.0),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: colors.surface,
                       borderRadius: BorderRadius.circular(20.0),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF00467F).withValues(alpha: 0.08),
+                          color: Colors.black.withValues(alpha: 0.08),
                           blurRadius: 18.0,
                           offset: const Offset(0, 6),
                         ),
@@ -1000,20 +1009,20 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                       children: [
                         Text(
                           context.l10n.quizYourAnswersHeader,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11.0,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 1.1,
-                            color: Color(0xFF8499AE),
+                            color: colors.textTertiary,
                           ),
                         ),
                         const SizedBox(height: 6.0),
                         for (int i = 0; i < evaluations.length; i++) ...[
                           if (i > 0)
-                            const Divider(
+                            Divider(
                               height: 1.0,
                               thickness: 1.0,
-                              color: Color(0xFFE6EEF5),
+                              color: isDark ? colors.border : const Color(0xFFE6EEF5),
                             ),
                           InkWell(
                             onTap: () => setState(() {
@@ -1026,17 +1035,17 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                               ),
                               child: Row(
                                 children: [
-                                  _resultStatusSquare(evaluations[i].isCorrect),
+                                  _resultStatusSquare(context, evaluations[i].isCorrect),
                                   const SizedBox(width: 14.0),
                                   Expanded(
                                     child: Text(
                                       evaluations[i].question.question,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 16.0,
                                         fontWeight: FontWeight.w600,
-                                        color: _ink,
+                                        color: colors.textPrimary,
                                       ),
                                     ),
                                   ),
@@ -1045,7 +1054,7 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                                         ? LucideIcons.chevronLeft
                                         : LucideIcons.chevronRight,
                                     size: 18.0,
-                                    color: const Color(0xFF6B7F93),
+                                    color: colors.textTertiary,
                                   ),
                                 ],
                               ),
@@ -1058,6 +1067,7 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                   const Spacer(),
                   const SizedBox(height: 20.0),
                   _pillButton(
+                    context,
                     text: incorrectCount > 0
                         ? context.l10n.quizReviewIncorrectAnswers
                         : context.l10n.quizReviewAnswers,
@@ -1071,6 +1081,7 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                   ),
                   const SizedBox(height: 10.0),
                   _pillButton(
+                    context,
                     text: context.l10n.quizBackToDashboard,
                     primary: true,
                     onPressed: () => Navigator.of(context).pop(),
@@ -1167,6 +1178,9 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
   }
 
   Widget _buildReviewScreen(BuildContext context) {
+    final colors = context.rxColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final greenOk = isDark ? colors.success : const Color(0xFF22A47C);
     final l10n = context.l10n;
     final serverResult = _serverResult!;
     final evaluations = _allEvaluations(l10n);
@@ -1195,7 +1209,7 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
               vertical: 5.5,
             ),
             decoration: BoxDecoration(
-              color: selected ? _blue : const Color(0xFFE5EEF4),
+              color: selected ? colors.primary : (isDark ? colors.surfaceMuted : const Color(0xFFE5EEF4)),
               borderRadius: BorderRadius.circular(999.0),
             ),
             child: Text(
@@ -1203,7 +1217,7 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
               style: TextStyle(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w700,
-                color: selected ? Colors.white : const Color(0xFF455C72),
+                color: selected ? Colors.white : colors.textSecondary,
               ),
             ),
           ),
@@ -1230,11 +1244,11 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                   width: 34.0,
                   height: 34.0,
                   alignment: Alignment.center,
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
+                  decoration: BoxDecoration(
+                    color: colors.surface,
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(context.arrowBack, size: 18.0, color: _ink),
+                  child: Icon(context.arrowBack, size: 18.0, color: colors.textPrimary),
                 ),
               ),
               const SizedBox(width: 12.0),
@@ -1243,7 +1257,7 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                   context.l10n.quizReviewAnswers,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: RxTypography.display(18.0, color: _ink),
+                  style: RxTypography.display(18.0, color: colors.textPrimary),
                 ),
               ),
             ],
@@ -1264,22 +1278,22 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
             Container(
               padding: const EdgeInsetsDirectional.all(16.0),
               decoration: BoxDecoration(
-                color: const Color(0xFFE8F6F1),
+                color: isDark ? colors.successSoft : const Color(0xFFE8F6F1),
                 borderRadius: BorderRadius.circular(14.0),
               ),
               child: Row(
                 children: [
-                  const Icon(LucideIcons.checkCircle2, color: _green, size: 18.0),
+                  Icon(LucideIcons.checkCircle2, color: greenOk, size: 18.0),
                   const SizedBox(width: 10.0),
                   Expanded(
                     child: Text(
                       _breakdownFilter == QuizBreakdownFilter.incorrectOnly
                           ? l10n.flawlessAnswersMsg
                           : '',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13.0,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF22A47C),
+                        color: greenOk,
                       ),
                     ),
                   ),
@@ -1296,10 +1310,10 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
           Text(
             context.l10n.quizReviewFooter(serverResult.scorePercentage.round(), passMark),
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11.0,
               fontWeight: FontWeight.w500,
-              color: Color(0xFF6B7D91),
+              color: colors.textTertiary,
             ),
           ),
         ],
@@ -1312,6 +1326,12 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
     _QuestionEvaluationData data,
     AppLocalizations l10n,
   ) {
+    final colors = context.rxColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final greenOk = isDark ? colors.success : const Color(0xFF22A47C);
+    final greenOkSoft = isDark ? colors.successSoft : const Color(0xFFE8F6F1);
+    final redBad = isDark ? colors.error : const Color(0xFFE42F41);
+    final redBadSoft = isDark ? colors.errorSoft : const Color(0xFFFDEEEF);
     final isCorrect = data.isCorrect;
     final selectedText = data.selectedAnswerText ?? l10n.notAnsweredLabel;
     final correctAnswer = data.correctAnswerText;
@@ -1342,10 +1362,10 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
             const SizedBox(height: 1.0),
             Text(
               text,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w500,
-                color: Color(0xFF414E60),
+                color: colors.textSecondary,
                 height: 1.3,
               ),
             ),
@@ -1358,11 +1378,11 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
       width: double.infinity,
       padding: const EdgeInsetsDirectional.all(12.0),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(14.0),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF00467F).withValues(alpha: 0.07),
+            color: Colors.black.withValues(alpha: 0.07),
             blurRadius: 14.0,
             offset: const Offset(0, 4),
           ),
@@ -1374,15 +1394,15 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _resultStatusSquare(isCorrect, size: 22.0),
+              _resultStatusSquare(context, isCorrect, size: 22.0),
               const SizedBox(width: 9.0),
               Expanded(
                 child: Text(
                   '${data.index + 1}. ${data.question.question}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
-                    color: _ink,
+                    color: colors.textPrimary,
                     height: 1.3,
                   ),
                 ),
@@ -1397,22 +1417,22 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                   answerBox(
                     context.l10n.quizYourAnswer,
                     selectedText,
-                    const Color(0xFFE42F41),
-                    const Color(0xFFFDEEEF),
+                    redBad,
+                    redBadSoft,
                   ),
                 if (correctAnswer != null && correctAnswer.isNotEmpty)
                   answerBox(
                     context.l10n.quizCorrectAnswer,
                     correctAnswer,
-                    const Color(0xFF22A47C),
-                    const Color(0xFFE8F6F1),
+                    greenOk,
+                    greenOkSoft,
                   )
                 else if (isCorrect)
                   answerBox(
                     context.l10n.quizYourAnswer,
                     selectedText,
-                    const Color(0xFF22A47C),
-                    const Color(0xFFE8F6F1),
+                    greenOk,
+                    greenOkSoft,
                   ),
                 if (data.explanation.trim().isNotEmpty)
                   Container(
@@ -1423,15 +1443,15 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                       vertical: 7.0,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFEEF5FB),
+                      color: isDark ? colors.surfaceMuted : const Color(0xFFEEF5FB),
                       borderRadius: BorderRadius.circular(8.0),
                     ),
                     child: Text(
                       data.explanation.trim(),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w500,
-                        color: Color(0xFF52677D),
+                        color: colors.textSecondary,
                         height: 1.35,
                       ),
                     ),
