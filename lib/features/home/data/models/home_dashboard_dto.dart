@@ -12,6 +12,7 @@ class HomeDashboardDto {
   final List<MaterialUpdateDto> recentMaterials;
   final RepStatsDto stats;
   final int unreadNotificationCount;
+  final List<HomeBannerEntity> banners;
 
   const HomeDashboardDto({
     this.continueLesson,
@@ -21,7 +22,23 @@ class HomeDashboardDto {
     required this.recentMaterials,
     required this.stats,
     this.unreadNotificationCount = 0,
+    this.banners = const [],
   });
+
+  /// Null-safe: absent/invalid `homeBanners` (backend not migrated) -> [].
+  static List<HomeBannerEntity> parseBanners(Object? raw) {
+    if (raw is! List) return const [];
+    return raw
+        .whereType<Map<dynamic, dynamic>>()
+        .map((m) => HomeBannerEntity(
+              imageUrl: (m['imageUrl'] ?? m['image_url'] ?? '').toString(),
+              title: m['title']?.toString(),
+              targetRoute:
+                  (m['targetRoute'] ?? m['target_route'])?.toString(),
+            ))
+        .where((b) => b.imageUrl.isNotEmpty)
+        .toList();
+  }
 
   factory HomeDashboardDto.fromJson(Map<String, dynamic> json) {
     final bool isBackendPayload = json.containsKey('challengeMarks') ||
@@ -207,6 +224,7 @@ class HomeDashboardDto {
       ),
       unreadNotificationCount:
           (json['relevantNotificationCount'] as num?)?.toInt() ?? 0,
+      banners: parseBanners(json['homeBanners']),
     );
   }
 
@@ -228,6 +246,7 @@ class HomeDashboardDto {
         recentMaterials: recentMaterials.map((e) => e.toDomain()).toList(),
         stats: stats.toDomain(),
         unreadNotificationCount: unreadNotificationCount,
+        banners: banners,
       );
 }
 
