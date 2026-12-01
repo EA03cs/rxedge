@@ -3679,6 +3679,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Visual aids will be developed later'**
   String get libraryV2VisualAidsEmpty;
+
+  /// No description provided for @loginWelcomeBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back'**
+  String get loginWelcomeBack;
+
+  /// No description provided for @loginSubtitleV2.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with the account Marketing created for you.'**
+  String get loginSubtitleV2;
+
+  /// No description provided for @loginWorkEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Work email'**
+  String get loginWorkEmail;
+
+  /// No description provided for @loginEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'name@company.com'**
+  String get loginEmailHint;
+
+  /// No description provided for @loginPasswordHintV2.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password'**
+  String get loginPasswordHintV2;
+
+  /// No description provided for @loginForgotV2.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot it? Ask your supervisor to reset it.'**
+  String get loginForgotV2;
+
+  /// No description provided for @loginTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Your edge in every doctor visit'**
+  String get loginTagline;
+
+  /// No description provided for @profileCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Credits'**
+  String get profileCredits;
+
+  /// No description provided for @profileRank.
+  ///
+  /// In en, this message translates to:
+  /// **'Rank'**
+  String get profileRank;
+
+  /// No description provided for @profileBadges.
+  ///
+  /// In en, this message translates to:
+  /// **'Badges'**
+  String get profileBadges;
+
+  /// No description provided for @profileCompanyRanking.
+  ///
+  /// In en, this message translates to:
+  /// **'COMPANY RANKING'**
+  String get profileCompanyRanking;
+
+  /// No description provided for @profileYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get profileYou;
+
+  /// No description provided for @profileLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get profileLanguage;
+
+  /// No description provided for @profileNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get profileNotifications;
+
+  /// No description provided for @profileDarkMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark mode'**
+  String get profileDarkMode;
+
+  /// No description provided for @profileContactMarketing.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact Marketing'**
+  String get profileContactMarketing;
+
+  /// No description provided for @profileOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get profileOn;
+
+  /// No description provided for @profileOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get profileOff;
+
+  /// No description provided for @profileAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get profileAuto;
+
+  /// No description provided for @profileLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get profileLight;
+
+  /// No description provided for @profileDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get profileDark;
 }
 
 class _AppLocalizationsDelegate

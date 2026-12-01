@@ -14,6 +14,7 @@ class UserDto {
   final String? avatarUrl;
   final int totalPoints;
   final int currentStreak;
+  final String? language;
 
   const UserDto({
     required this.id,
@@ -27,6 +28,7 @@ class UserDto {
     this.avatarUrl,
     this.totalPoints = 0,
     this.currentStreak = 0,
+    this.language,
   });
 
   factory UserDto.fromJson(Map<String, dynamic> json) {
@@ -63,6 +65,7 @@ class UserDto {
               ?.toInt() ??
           0,
       currentStreak: (json['currentStreak'] as num?)?.toInt() ?? 0,
+      language: json['language']?.toString(),
     );
   }
 
@@ -79,6 +82,7 @@ class UserDto {
       if (avatarUrl != null) 'avatarUrl': avatarUrl,
       'totalPoints': totalPoints,
       'currentStreak': currentStreak,
+      if (language != null) 'language': language,
     };
   }
 
@@ -94,6 +98,7 @@ class UserDto {
       avatarUrl: avatarUrl,
       totalPoints: totalPoints,
       currentStreak: currentStreak,
+      language: language,
     );
   }
 
@@ -109,6 +114,7 @@ class UserDto {
       avatarUrl: entity.avatarUrl,
       totalPoints: entity.totalPoints,
       currentStreak: entity.currentStreak,
+      language: entity.language,
     );
   }
 }

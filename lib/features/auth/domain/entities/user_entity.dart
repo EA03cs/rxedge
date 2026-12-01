@@ -10,6 +10,7 @@ class UserEntity {
   final String? avatarUrl;
   final int totalPoints;
   final int currentStreak;
+  final String? language;
 
   const UserEntity({
     required this.id,
@@ -22,6 +23,7 @@ class UserEntity {
     this.avatarUrl,
     this.totalPoints = 0,
     this.currentStreak = 0,
+    this.language,
   });
 
   UserEntity copyWith({
@@ -35,6 +37,7 @@ class UserEntity {
     String? avatarUrl,
     int? totalPoints,
     int? currentStreak,
+    String? language,
   }) {
     return UserEntity(
       id: id ?? this.id,
@@ -47,6 +50,7 @@ class UserEntity {
       avatarUrl: avatarUrl ?? this.avatarUrl,
       totalPoints: totalPoints ?? this.totalPoints,
       currentStreak: currentStreak ?? this.currentStreak,
+      language: language ?? this.language,
     );
   }
 }
