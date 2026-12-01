@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../../../../app/l10n/l10n.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../app/theme/theme.dart';
 
@@ -85,13 +87,15 @@ class _LibrarySearchBarState extends State<LibrarySearchBar> {
               child: TextField(
                 controller: _controller,
                 onChanged: widget.onChanged,
+                inputFormatters: [LengthLimitingTextInputFormatter(100)],
+                maxLength: null,
                 style: textTheme.bodyMedium?.copyWith(
                   color: colors.textPrimary,
                   fontSize: 14.0,
                   fontWeight: FontWeight.w500,
                 ),
                 decoration: InputDecoration(
-                  hintText: 'Search materials, monographs, trials...',
+                  hintText: context.l10n.librarySearchHint,
                   hintStyle: textTheme.bodyMedium?.copyWith(
                     color: colors.textTertiary,
                     fontSize: 13.5,

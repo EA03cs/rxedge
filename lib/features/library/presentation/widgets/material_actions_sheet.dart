@@ -163,7 +163,7 @@ class MaterialActionsSheet extends StatelessWidget {
                   style: TextStyle(color: colors.error),
                 ),
                 subtitle: Text(
-                  'Frees ${item.formattedSize} of local storage',
+                  l10n.libraryFreesStorage(item.formattedSize),
                   style: textTheme.bodySmall?.copyWith(color: colors.textSecondary),
                 ),
                 onTap: onRemoveDownload,

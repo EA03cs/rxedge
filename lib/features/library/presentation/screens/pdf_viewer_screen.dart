@@ -10,6 +10,7 @@ import '../../../../core/storage/secure_storage_service.dart';
 import '../../../../core/storage/local_file_helper.dart';
 import '../../domain/entities/material_item_entity.dart';
 import '../controllers/library_controller.dart';
+import '../widgets/library_notice_listener.dart';
 
 /// PDF Monograph & Clinical Brochure Viewer
 ///
@@ -146,6 +147,7 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
     final colors = context.rxColors;
     final textTheme = Theme.of(context).textTheme;
     final l10n = context.l10n;
+    listenForLibraryNotices(context, ref);
 
     return Scaffold(
       backgroundColor: colors.surfaceMuted,
@@ -196,6 +198,7 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
               size: 18.0,
               color: widget.material.isFavorite ? colors.primary : colors.textSecondary,
             ),
+            tooltip: l10n.pdfBookmarkTooltip,
             onPressed: () {
               ref.read(libraryControllerProvider.notifier).toggleFavorite(widget.material.id);
             },
@@ -347,7 +350,7 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
                 CircularProgressIndicator(value: progress, color: colors.primary),
                 const SizedBox(height: RxSpacing.s12),
                 Text(
-                  'Loading PDF document...',
+                  l10n.pdfLoading,
                   style: textTheme.bodySmall?.copyWith(color: colors.textSecondary),
                 ),
               ],
@@ -375,7 +378,7 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
                     Icon(LucideIcons.fileWarning, size: 28.0, color: colors.warning),
                     const SizedBox(height: RxSpacing.s8),
                     Text(
-                      'Unable to load the PDF file right now.',
+                      l10n.pdfLoadFailed,
                       style: textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.w700,
                         color: colors.textPrimary,
@@ -542,7 +545,7 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
               const SizedBox(width: RxSpacing.s10),
               Expanded(
                 child: Text(
-                  'No PDF document file is attached to this material yet; summary details are displayed above.',
+                  l10n.pdfNoFileAttached,
                   style: textTheme.bodySmall?.copyWith(
                     color: colors.textSecondary,
                     height: 1.4,

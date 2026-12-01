@@ -152,7 +152,7 @@ class _ImageViewerScreenState extends ConsumerState<ImageViewerScreen> {
                           ),
                         ),
                         Text(
-                          'CLINICAL TRIAL VISUAL AID',
+                          context.l10n.libraryTrialVisualAid,
                           style: textTheme.labelSmall?.copyWith(
                             color: colors.textSecondary,
                             fontWeight: FontWeight.w600,
@@ -221,7 +221,7 @@ class _ImageViewerScreenState extends ConsumerState<ImageViewerScreen> {
                             ),
                             const SizedBox(height: RxSpacing.s12),
                             Text(
-                              'No visual media file is attached to this material yet.',
+                              context.l10n.libraryNoImageAttached,
                               textAlign: TextAlign.center,
                               style: textTheme.bodySmall?.copyWith(
                                 color: colors.textSecondary,

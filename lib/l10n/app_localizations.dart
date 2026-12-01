@@ -2440,18 +2440,6 @@ abstract class AppLocalizations {
   /// **'Incorrect'**
   String get statusIncorrect;
 
-  /// No description provided for @quizAnswerAllQuestions.
-  ///
-  /// In en, this message translates to:
-  /// **'Answer every question before finishing the quiz.'**
-  String get quizAnswerAllQuestions;
-
-  /// No description provided for @photoTooLargeMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'That photo is too large. Choose one under 10 MB.'**
-  String get photoTooLargeMessage;
-
   /// No description provided for @notAnsweredLabel.
   ///
   /// In en, this message translates to:
@@ -2709,6 +2697,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Submission failed'**
   String get submissionFailedFallback;
+
+  /// No description provided for @quizAnswerAllQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer every question before finishing the quiz.'**
+  String get quizAnswerAllQuestions;
+
+  /// No description provided for @photoTooLargeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'That photo is too large. Choose one under 10 MB.'**
+  String get photoTooLargeMessage;
 
   /// No description provided for @feedbackSentExtraNote.
   ///
@@ -4047,6 +4047,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Take photo with camera'**
   String get repVoiceTakePhoto;
+
+  /// No description provided for @libraryDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The download failed. Check your connection and try again.'**
+  String get libraryDownloadFailed;
+
+  /// No description provided for @libraryDownloadNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be saved on this device. Free some space and try again.'**
+  String get libraryDownloadNotSaved;
+
+  /// No description provided for @libraryDownloadOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Connect to the internet to download this file.'**
+  String get libraryDownloadOffline;
+
+  /// No description provided for @libraryFavoriteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update your bookmark. Please try again.'**
+  String get libraryFavoriteFailed;
+
+  /// No description provided for @pdfLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading PDF document...'**
+  String get pdfLoading;
+
+  /// No description provided for @pdfLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load the PDF file right now.'**
+  String get pdfLoadFailed;
+
+  /// No description provided for @pdfNoFileAttached.
+  ///
+  /// In en, this message translates to:
+  /// **'No PDF document file is attached to this material yet; summary details are displayed above.'**
+  String get pdfNoFileAttached;
+
+  /// No description provided for @pdfBookmarkTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmark'**
+  String get pdfBookmarkTooltip;
+
+  /// No description provided for @libraryFilterByProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by Pharmaceutical Product'**
+  String get libraryFilterByProduct;
+
+  /// No description provided for @librarySortMaterialsBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort Materials By'**
+  String get librarySortMaterialsBy;
+
+  /// No description provided for @libraryLayoutSortOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Layout & Sort Options'**
+  String get libraryLayoutSortOptions;
+
+  /// No description provided for @librarySortOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort Order'**
+  String get librarySortOrder;
+
+  /// No description provided for @libraryChipFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites'**
+  String get libraryChipFavorites;
+
+  /// No description provided for @libraryChipDownloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded'**
+  String get libraryChipDownloaded;
+
+  /// No description provided for @libraryChipAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get libraryChipAll;
+
+  /// No description provided for @libraryChipBrochures.
+  ///
+  /// In en, this message translates to:
+  /// **'Brochures'**
+  String get libraryChipBrochures;
+
+  /// No description provided for @libraryChipVisualAids.
+  ///
+  /// In en, this message translates to:
+  /// **'Visual Aids'**
+  String get libraryChipVisualAids;
+
+  /// No description provided for @libraryChipEDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'E-Detail'**
+  String get libraryChipEDetail;
+
+  /// No description provided for @libraryFilterOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter options'**
+  String get libraryFilterOptions;
+
+  /// No description provided for @libraryNoImageAttached.
+  ///
+  /// In en, this message translates to:
+  /// **'No visual media file is attached to this material yet.'**
+  String get libraryNoImageAttached;
+
+  /// No description provided for @libraryTrialVisualAid.
+  ///
+  /// In en, this message translates to:
+  /// **'CLINICAL TRIAL VISUAL AID'**
+  String get libraryTrialVisualAid;
+
+  /// No description provided for @librarySwitchToList.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to List View'**
+  String get librarySwitchToList;
+
+  /// No description provided for @librarySwitchToGrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to Grid View'**
+  String get librarySwitchToGrid;
+
+  /// No description provided for @libraryFreesStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Frees {size} of local storage'**
+  String libraryFreesStorage(String size);
 }
 
 class _AppLocalizationsDelegate

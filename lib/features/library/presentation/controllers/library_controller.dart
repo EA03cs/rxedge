@@ -4,6 +4,12 @@ import '../../../../core/storage/local_file_helper.dart';
 import '../../data/repositories/library_repository_impl.dart';
 import '../../domain/entities/material_item_entity.dart';
 
+/// One-shot message the library controller wants the user to see.
+enum LibraryNotice { offlineDownload, downloadFailed, downloadNotSaved, favoriteFailed }
+
+/// Set by the controller, shown and cleared by whichever library screen is on top.
+final libraryNoticeProvider = StateProvider<LibraryNotice?>((ref) => null);
+
 /// State object for Resource Library
 class LibraryState {
   final List<MaterialItemEntity> allMaterials;
@@ -225,15 +231,20 @@ class LibraryController extends AutoDisposeAsyncNotifier<LibraryState> {
         state = AsyncData(latest.copyWith(allMaterials: confirmedList));
       },
       failure: (_) {
-        // Rollback on failure
+        // Rollback on failure and tell the user
         state = AsyncData(current);
+        _notify(LibraryNotice.favoriteFailed);
       },
     );
   }
 
   Future<void> startDownload(String materialId) async {
     final current = state.valueOrNull;
-    if (current == null || current.isOffline) return;
+    if (current == null) return;
+    if (current.isOffline) {
+      _notify(LibraryNotice.offlineDownload);
+      return;
+    }
 
     final matches = current.allMaterials.where((item) => item.id == materialId);
     if (matches.isEmpty) return;
@@ -294,6 +305,7 @@ class LibraryController extends AutoDisposeAsyncNotifier<LibraryState> {
       // Only mark Downloaded when the real file actually exists on disk.
       if (localPath.trim().isEmpty || !localFileExists(localPath)) {
         cancelDownload(materialId);
+        _notify(LibraryNotice.downloadNotSaved);
         return;
       }
 
@@ -304,6 +316,7 @@ class LibraryController extends AutoDisposeAsyncNotifier<LibraryState> {
       );
       if (markResult.isFailure) {
         cancelDownload(materialId);
+        _notify(LibraryNotice.downloadNotSaved);
         return;
       }
 
@@ -326,7 +339,12 @@ class LibraryController extends AutoDisposeAsyncNotifier<LibraryState> {
       ));
     } catch (_) {
       cancelDownload(materialId);
+      _notify(LibraryNotice.downloadFailed);
     }
+  }
+
+  void _notify(LibraryNotice notice) {
+    ref.read(libraryNoticeProvider.notifier).state = notice;
   }
 
   String _resolveExtension(MaterialItemEntity item, String fileUrl) {

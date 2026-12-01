@@ -1315,14 +1315,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusIncorrect => 'Incorrect';
 
   @override
-  @override
-  String get quizAnswerAllQuestions =>
-      'Answer every question before finishing the quiz.';
-
-  @override
-  String get photoTooLargeMessage =>
-      'That photo is too large. Choose one under 10 MB.';
-
   String get notAnsweredLabel => 'Not answered';
 
   @override
@@ -1471,6 +1463,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get submissionFailedFallback => 'Submission failed';
+
+  @override
+  String get quizAnswerAllQuestions =>
+      'Answer every question before finishing the quiz.';
+
+  @override
+  String get photoTooLargeMessage =>
+      'That photo is too large. Choose one under 10 MB.';
 
   @override
   String get feedbackSentExtraNote =>
@@ -2258,4 +2258,84 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get repVoiceTakePhoto => 'Take photo with camera';
+
+  @override
+  String get libraryDownloadFailed =>
+      'The download failed. Check your connection and try again.';
+
+  @override
+  String get libraryDownloadNotSaved =>
+      'The file could not be saved on this device. Free some space and try again.';
+
+  @override
+  String get libraryDownloadOffline =>
+      'You are offline. Connect to the internet to download this file.';
+
+  @override
+  String get libraryFavoriteFailed =>
+      'Could not update your bookmark. Please try again.';
+
+  @override
+  String get pdfLoading => 'Loading PDF document...';
+
+  @override
+  String get pdfLoadFailed => 'Unable to load the PDF file right now.';
+
+  @override
+  String get pdfNoFileAttached =>
+      'No PDF document file is attached to this material yet; summary details are displayed above.';
+
+  @override
+  String get pdfBookmarkTooltip => 'Bookmark';
+
+  @override
+  String get libraryFilterByProduct => 'Filter by Pharmaceutical Product';
+
+  @override
+  String get librarySortMaterialsBy => 'Sort Materials By';
+
+  @override
+  String get libraryLayoutSortOptions => 'Layout & Sort Options';
+
+  @override
+  String get librarySortOrder => 'Sort Order';
+
+  @override
+  String get libraryChipFavorites => 'Favorites';
+
+  @override
+  String get libraryChipDownloaded => 'Downloaded';
+
+  @override
+  String get libraryChipAll => 'All';
+
+  @override
+  String get libraryChipBrochures => 'Brochures';
+
+  @override
+  String get libraryChipVisualAids => 'Visual Aids';
+
+  @override
+  String get libraryChipEDetail => 'E-Detail';
+
+  @override
+  String get libraryFilterOptions => 'Filter options';
+
+  @override
+  String get libraryNoImageAttached =>
+      'No visual media file is attached to this material yet.';
+
+  @override
+  String get libraryTrialVisualAid => 'CLINICAL TRIAL VISUAL AID';
+
+  @override
+  String get librarySwitchToList => 'Switch to List View';
+
+  @override
+  String get librarySwitchToGrid => 'Switch to Grid View';
+
+  @override
+  String libraryFreesStorage(String size) {
+    return 'Frees $size of local storage';
+  }
 }

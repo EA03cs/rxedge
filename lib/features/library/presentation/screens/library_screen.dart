@@ -8,6 +8,7 @@ import '../../../../core/widgets/widgets.dart';
 import '../../domain/entities/material_item_entity.dart';
 import '../../../learn/presentation/controllers/learn_controller.dart';
 import '../controllers/library_controller.dart';
+import '../widgets/library_notice_listener.dart';
 import '../widgets/library_empty_state.dart';
 import '../widgets/library_skeleton_loader.dart';
 import '../widgets/library_v2_widgets.dart';
@@ -100,7 +101,7 @@ class LibraryScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 16.0),
                 Text(
-                  'Layout & Sort Options',
+                  ctx.l10n.libraryLayoutSortOptions,
                   style: TextStyle(
                     fontSize: 17.0,
                     fontWeight: FontWeight.w800,
@@ -113,7 +114,7 @@ class LibraryScreen extends ConsumerWidget {
                     state.isGridView ? LucideIcons.list : LucideIcons.layoutGrid,
                     color: colors.primary,
                   ),
-                  title: Text(state.isGridView ? 'Switch to List View' : 'Switch to Grid View'),
+                  title: Text(state.isGridView ? ctx.l10n.librarySwitchToList : ctx.l10n.librarySwitchToGrid),
                   onTap: () {
                     controller.toggleGridView();
                     Navigator.of(ctx).pop();
@@ -121,7 +122,7 @@ class LibraryScreen extends ConsumerWidget {
                 ),
                 const Divider(height: 20.0),
                 Text(
-                  'Sort Order',
+                  ctx.l10n.librarySortOrder,
                   style: TextStyle(
                     fontSize: 14.0,
                     fontWeight: FontWeight.w700,
@@ -160,6 +161,7 @@ class LibraryScreen extends ConsumerWidget {
     final colors = context.rxColors;
     final l10n = context.l10n;
     final stateAsync = ref.watch(libraryControllerProvider);
+    listenForLibraryNotices(context, ref);
 
     return Scaffold(
       backgroundColor: Colors.transparent,
