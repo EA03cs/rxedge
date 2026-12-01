@@ -3505,6 +3505,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A new monthly challenge will appear here when it starts.'**
   String get challengeNoneDesc;
+
+  /// No description provided for @quizBackButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get quizBackButton;
+
+  /// No description provided for @quizFinishButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get quizFinishButton;
+
+  /// No description provided for @quizPassMark.
+  ///
+  /// In en, this message translates to:
+  /// **'Pass mark {mark}%'**
+  String quizPassMark(int mark);
+
+  /// No description provided for @quizPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'You passed!'**
+  String get quizPassed;
+
+  /// No description provided for @quizNotPassedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not passed yet'**
+  String get quizNotPassedYet;
+
+  /// No description provided for @quizScoreSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{score} of {total} right · your score is saved'**
+  String quizScoreSummary(int score, int total);
+
+  /// No description provided for @quizCreditsEarned.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} credits'**
+  String quizCreditsEarned(int count);
+
+  /// No description provided for @quizCreditsClaimed.
+  ///
+  /// In en, this message translates to:
+  /// **'Claimed'**
+  String get quizCreditsClaimed;
+
+  /// No description provided for @quizCreditsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'+0 credits'**
+  String get quizCreditsNone;
+
+  /// No description provided for @quizYourAnswersHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'YOUR ANSWERS'**
+  String get quizYourAnswersHeader;
+
+  /// No description provided for @quizReviewIncorrectAnswers.
+  ///
+  /// In en, this message translates to:
+  /// **'Review incorrect answers'**
+  String get quizReviewIncorrectAnswers;
+
+  /// No description provided for @quizReviewAnswers.
+  ///
+  /// In en, this message translates to:
+  /// **'Review answers'**
+  String get quizReviewAnswers;
+
+  /// No description provided for @quizBackToDashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to dashboard'**
+  String get quizBackToDashboard;
+
+  /// No description provided for @quizTabIncorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect ({count})'**
+  String quizTabIncorrect(int count);
+
+  /// No description provided for @quizTabCorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct ({count})'**
+  String quizTabCorrect(int count);
+
+  /// No description provided for @quizTabAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All {count}'**
+  String quizTabAll(int count);
+
+  /// No description provided for @quizYourAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer'**
+  String get quizYourAnswer;
+
+  /// No description provided for @quizCorrectAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct answer'**
+  String get quizCorrectAnswer;
+
+  /// No description provided for @quizReviewFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Score {score}% · pass mark {mark}% · one attempt, no retakes'**
+  String quizReviewFooter(int score, int mark);
+
+  /// No description provided for @libraryV2Subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Brochures, visual aids and e-detailed slides. Updated quarterly.'**
+  String get libraryV2Subtitle;
+
+  /// No description provided for @libraryV2SelectProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'1 · Select a product'**
+  String get libraryV2SelectProduct;
+
+  /// No description provided for @libraryV2BrochuresStep.
+  ///
+  /// In en, this message translates to:
+  /// **'2 · Brochures'**
+  String get libraryV2BrochuresStep;
+
+  /// No description provided for @libraryV2Soon.
+  ///
+  /// In en, this message translates to:
+  /// **'Soon'**
+  String get libraryV2Soon;
+
+  /// No description provided for @libraryV2NotAvailableYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available yet'**
+  String get libraryV2NotAvailableYet;
+
+  /// No description provided for @libraryV2TypeImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get libraryV2TypeImage;
+
+  /// No description provided for @libraryV2TypeSupportingStudies.
+  ///
+  /// In en, this message translates to:
+  /// **'Supporting studies'**
+  String get libraryV2TypeSupportingStudies;
+
+  /// No description provided for @libraryV2FooterNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Materials are updated every quarter.'**
+  String get libraryV2FooterNote;
+
+  /// No description provided for @libraryV2FooterNoteWithDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Materials are updated every quarter. Last update: {month}.'**
+  String libraryV2FooterNoteWithDate(String month);
 }
 
 class _AppLocalizationsDelegate
