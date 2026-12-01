@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../app/l10n/l10n.dart';
+import '../../../../core/widgets/v2_sky_background.dart';
 import '../../../../app/theme/theme.dart';
 import '../../../../core/localization/app_locale_provider.dart';
 import '../../../../core/utils/extensions.dart';
@@ -32,29 +33,11 @@ class ProfileScreen extends ConsumerWidget {
     final profileAsync = ref.watch(profileControllerProvider);
 
     return AppScaffold(
+      safeAreaTop: false,
       body: Stack(
         clipBehavior: Clip.none,
         children: [
-          Positioned(
-            left: 0,
-            right: 0,
-            top: -100,
-            height: 400,
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      const Color(0xFFB4DAF5),
-                      const Color(0xFFB4DAF5).withValues(alpha: 0.0),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
+          const Positioned.fill(child: V2SkyBackground()),
           SafeArea(
             bottom: false,
             child: profileAsync.when(
@@ -83,11 +66,11 @@ class ProfileScreen extends ConsumerWidget {
                     child: Column(
                       children: [
                         _buildHeader(context, profile),
-                        const SizedBox(height: 16.0),
-                        _buildStats(profile, rankData),
+                        const SizedBox(height: 12.0),
+                        _buildStats(context, profile, rankData),
                         if (rankData != null) ...[
                           const SizedBox(height: 14.0),
-                          _buildRanking(rankData),
+                          _buildRanking(context, rankData),
                         ],
                         const SizedBox(height: 14.0),
                         _buildSettings(context, ref, profile),
@@ -134,9 +117,13 @@ class ProfileScreen extends ConsumerWidget {
             ),
             boxShadow: [
               BoxShadow(
-                color: _P.blue.withValues(alpha: 0.25),
-                blurRadius: 18.0,
-                offset: const Offset(0, 6),
+                color: Colors.white.withValues(alpha: 0.65),
+                spreadRadius: 4.0,
+              ),
+              BoxShadow(
+                color: _P.blue.withValues(alpha: 0.22),
+                blurRadius: 24.0,
+                spreadRadius: 2.0,
               ),
             ],
           ),
@@ -175,7 +162,11 @@ class ProfileScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildStats(UserProfileEntity profile, CompanyRankingEntity? rank) {
+  Widget _buildStats(
+    BuildContext context,
+    UserProfileEntity profile,
+    CompanyRankingEntity? rank,
+  ) {
     Widget card(String value, String label) => Expanded(
       child: Container(
         constraints: const BoxConstraints(minHeight: 62.0),
@@ -218,16 +209,16 @@ class ProfileScreen extends ConsumerWidget {
 
     return Row(
       children: [
-        card('${profile.points}', 'Credits'),
+        card('${profile.points}', context.l10n.profileCredits),
         const SizedBox(width: 12.0),
-        card(rank != null ? '#${rank.myRank}' : '-', 'Rank'),
+        card(rank != null ? '#${rank.myRank}' : '-', context.l10n.profileRank),
         const SizedBox(width: 12.0),
-        card('${profile.badges.length}', 'Badges'),
+        card('${profile.badges.length}', context.l10n.profileBadges),
       ],
     );
   }
 
-  Widget _buildRanking(CompanyRankingEntity ranking) {
+  Widget _buildRanking(BuildContext context, CompanyRankingEntity ranking) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(16.0, 14.0, 16.0, 8.0),
@@ -235,9 +226,9 @@ class ProfileScreen extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'COMPANY RANKING',
-            style: TextStyle(
+          Text(
+            context.l10n.profileCompanyRanking,
+            style: const TextStyle(
               fontFamily: RxTypography.fontInter,
               fontSize: 9.5,
               fontWeight: FontWeight.w600,
@@ -246,14 +237,23 @@ class ProfileScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 4.0),
-          for (final row in ranking.rows) _rankRow(row),
+          for (final row in ranking.rows)
+            _rankRow(
+              context,
+              row,
+              isAfterMe: ranking.rows.any((r) => r.isMe && r.rank < row.rank),
+            ),
         ],
       ),
     );
   }
 
-  Widget _rankRow(RankingEntryEntity row) {
-    final name = row.isMe ? 'You' : row.name;
+  Widget _rankRow(
+    BuildContext context,
+    RankingEntryEntity row, {
+    bool isAfterMe = false,
+  }) {
+    final name = row.isMe ? context.l10n.profileYou : row.name;
     return Container(
       constraints: const BoxConstraints(minHeight: 44.0),
       margin: const EdgeInsets.only(bottom: 2.0),
@@ -287,7 +287,7 @@ class ProfileScreen extends ConsumerWidget {
               shape: BoxShape.circle,
               color: row.isMe
                   ? _P.blue
-                  : (row.rank.isEven ? const Color(0xFF6F86A6) : _P.cyan),
+                  : (isAfterMe ? const Color(0xFF6F86A6) : _P.cyan),
             ),
             alignment: Alignment.center,
             child: Text(
@@ -347,7 +347,7 @@ class ProfileScreen extends ConsumerWidget {
           _settingRow(
             icon: LucideIcons.globe,
             color: const Color(0xFF1E7FD0),
-            title: 'Language',
+            title: context.l10n.profileLanguage,
             trailing: _chip(
               ref.watch(localeProvider).languageCode == 'ar'
                   ? '\u0627\u0644\u0639\u0631\u0628\u064a\u0629'
@@ -358,8 +358,11 @@ class ProfileScreen extends ConsumerWidget {
           _settingRow(
             icon: LucideIcons.bell,
             color: _P.cyan,
-            title: 'Notifications',
-            trailing: _chip(anyOn ? 'On' : 'Off', filled: anyOn),
+            title: context.l10n.profileNotifications,
+            trailing: _chip(
+              anyOn ? context.l10n.profileOn : context.l10n.profileOff,
+              filled: anyOn,
+            ),
             onTap: () => _showNotificationsSheet(context),
           ),
           // Dark mode: disabled until the dark theme and its persistence
@@ -370,8 +373,8 @@ class ProfileScreen extends ConsumerWidget {
               child: _settingRow(
                 icon: LucideIcons.moon,
                 color: const Color(0xFF5D7390),
-                title: 'Dark mode',
-                trailing: _chip('Auto'),
+                title: context.l10n.profileDarkMode,
+                trailing: _chip(context.l10n.profileAuto),
                 onTap: () {},
               ),
             ),
@@ -379,7 +382,7 @@ class ProfileScreen extends ConsumerWidget {
           _settingRow(
             icon: LucideIcons.lifeBuoy,
             color: _P.red,
-            title: 'Contact Marketing',
+            title: context.l10n.profileContactMarketing,
             trailing: const Icon(
               LucideIcons.chevronRight,
               size: 16.0,
@@ -534,7 +537,7 @@ class ProfileScreen extends ConsumerWidget {
 
     _pickOption(
       context,
-      title: 'Language',
+      title: context.l10n.profileLanguage,
       options: [
         ('English', current == 'en', () => choose('en')),
         (
