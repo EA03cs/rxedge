@@ -60,6 +60,7 @@ Future<void> renderAt(
   required String name,
   required double width,
   double height = 844,
+  Future<void> Function(WidgetTester tester)? beforeCapture,
 }) async {
   tester.view.physicalSize = Size(width * 2, height * 2);
   tester.view.devicePixelRatio = 2.0;
@@ -67,6 +68,7 @@ Future<void> renderAt(
   addTearDown(tester.view.resetDevicePixelRatio);
   await tester.pumpWidget(app);
   await tester.pump(const Duration(milliseconds: 100));
+  if (beforeCapture != null) await beforeCapture(tester);
   await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
   await tester.pump(const Duration(milliseconds: 600));
   await tester.runAsync(() async {
