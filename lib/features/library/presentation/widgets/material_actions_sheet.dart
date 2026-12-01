@@ -62,20 +62,6 @@ class MaterialActionsSheet extends StatelessWidget {
     );
   }
 
-  void _shareMaterial(BuildContext context) {
-    final colors = context.rxColors;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Approved sharing link copied to clipboard for: ${item.title}',
-          style: TextStyle(color: colors.surface),
-        ),
-        backgroundColor: colors.textPrimary,
-        duration: const Duration(seconds: 2),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final colors = context.rxColors;
@@ -167,7 +153,8 @@ class MaterialActionsSheet extends StatelessWidget {
               onTap: onToggleFavorite,
             ),
 
-            // Action 3: Download / Remove Download (only for real downloadable files)
+            // Files are never downloaded or shared outside the app. Only clears a
+            // copy that an older version may have stored.
             if (item.isDownloaded)
               ListTile(
                 leading: Icon(LucideIcons.trash2, color: colors.error),
@@ -181,32 +168,6 @@ class MaterialActionsSheet extends StatelessWidget {
                 ),
                 onTap: onRemoveDownload,
               )
-            else if (item.hasDirectDownloadUrl && !isOffline)
-              ListTile(
-                leading: Icon(LucideIcons.downloadCloud, color: colors.textPrimary),
-                title: Text(
-                  l10n.actionDownload,
-                  style: TextStyle(color: colors.textPrimary),
-                ),
-                subtitle: Text(
-                  'Store ${item.formattedSize} on device for offline detailing',
-                  style: textTheme.bodySmall?.copyWith(color: colors.textSecondary),
-                ),
-                onTap: onDownload,
-              ),
-
-            // Action 4: Share
-            ListTile(
-              leading: Icon(LucideIcons.share2, color: colors.textPrimary),
-              title: Text(
-                l10n.actionShare,
-                style: TextStyle(color: colors.textPrimary),
-              ),
-              onTap: () {
-                Navigator.of(context).pop();
-                _shareMaterial(context);
-              },
-            ),
           ],
         ),
       ),
