@@ -21,6 +21,7 @@ class SearchRepositoryImpl implements SearchRepository {
   final LearnRepository? _learnRepository;
   final LibraryRepository? _libraryRepository;
   final ChallengesRepository? _challengesRepository;
+  CancelToken? _inflight;
   static const String _recentSearchesKey = 'rxedge_recent_searches';
 
   SearchRepositoryImpl({
@@ -46,9 +47,13 @@ class SearchRepositoryImpl implements SearchRepository {
 
     if (_dio != null) {
       try {
+        // Cancel any stale in-flight search before starting a new one.
+        _inflight?.cancel();
+        final token = _inflight = CancelToken();
         final response = await _dio.get<dynamic>(
           ApiEndpoints.search,
           queryParameters: {'q': trimmedQuery},
+          cancelToken: token,
         );
         final payload = ApiResponseParser.unwrapMap(response.data);
         final grouped = _mapServerSearchPayload(payload);
