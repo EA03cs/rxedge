@@ -37,7 +37,7 @@ class HomeToolsRow extends StatelessWidget {
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                         colors: [
-                          const Color(0xFF005CA8).withValues(alpha: 0.2),
+                          context.rxColors.primary.withValues(alpha: 0.2),
                           const Color(0xFF00305A).withValues(alpha: 0.88),
                         ],
                       ),

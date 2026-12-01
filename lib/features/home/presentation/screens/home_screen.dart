@@ -110,7 +110,7 @@ class HomeScreen extends ConsumerWidget {
                                 text: 'start',
                                 style: RxTypography.display(
                                   22,
-                                  color: const Color(0xFF5B7388),
+                                  color: context.rxColors.textSecondary,
                                   weight: FontWeight.w400,
                                 ),
                               ),

@@ -25,6 +25,7 @@ class SlimStatsStrip extends StatelessWidget {
     final colors = context.rxColors;
     final textTheme = Theme.of(context).textTheme;
     final l10n = context.l10n;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Padding(
       padding: const EdgeInsetsDirectional.symmetric(horizontal: RxSpacing.s16),
@@ -35,12 +36,12 @@ class SlimStatsStrip extends StatelessWidget {
             child: _buildStatCard(
               context,
               icon: LucideIcons.flame,
-              badgeBg: const Color(0xFFFEE2E2),
-              iconColor: const Color(0xFFE11D48),
+              badgeBg: context.rxColors.errorSoft,
+              iconColor: context.rxColors.error,
               value: '${stats.streakDays}',
               label: 'Day Streak',
-              waveLineColor: const Color(0xFFF43F5E),
-              waveFillColor: const Color(0xFFFEE2E2),
+              waveLineColor: context.rxColors.error,
+              waveFillColor: context.rxColors.errorSoft,
               colors: colors,
               textTheme: textTheme,
               onTap: () {
@@ -59,12 +60,12 @@ class SlimStatsStrip extends StatelessWidget {
             child: _buildStatCard(
               context,
               icon: LucideIcons.award,
-              badgeBg: const Color(0xFFFEF3C7),
+              badgeBg: isDark ? const Color(0xFFD97706).withValues(alpha: 0.18) : const Color(0xFFFEF3C7),
               iconColor: const Color(0xFFD97706),
               value: '${stats.challengeMarks}',
               label: l10n.statPointsLabel,
               waveLineColor: const Color(0xFFF59E0B),
-              waveFillColor: const Color(0xFFFEF3C7),
+              waveFillColor: isDark ? const Color(0xFFD97706).withValues(alpha: 0.14) : const Color(0xFFFEF3C7),
               colors: colors,
               textTheme: textTheme,
               onTap: () {
@@ -83,12 +84,12 @@ class SlimStatsStrip extends StatelessWidget {
             child: _buildStatCard(
               context,
               icon: LucideIcons.shieldCheck,
-              badgeBg: const Color(0xFFEDE9FE),
+              badgeBg: isDark ? const Color(0xFF7C3AED).withValues(alpha: 0.18) : const Color(0xFFEDE9FE),
               iconColor: const Color(0xFF7C3AED),
               value: '${stats.quizzesCompleted}',
               label: 'Quizzes',
               waveLineColor: const Color(0xFF8B5CF6),
-              waveFillColor: const Color(0xFFEDE9FE),
+              waveFillColor: isDark ? const Color(0xFF7C3AED).withValues(alpha: 0.14) : const Color(0xFFEDE9FE),
               colors: colors,
               textTheme: textTheme,
               onTap: () {
@@ -119,7 +120,7 @@ class SlimStatsStrip extends StatelessWidget {
     required VoidCallback onTap,
   }) {
     return Material(
-      color: Colors.white,
+      color: colors.surface,
       borderRadius: BorderRadius.circular(18.0),
       child: InkWell(
         onTap: onTap,
@@ -129,12 +130,12 @@ class SlimStatsStrip extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18.0),
             border: Border.all(
-              color: const Color(0xFFE2E8F0).withValues(alpha: 0.8),
+              color: context.rxColors.border.withValues(alpha: 0.8),
               width: 1.0,
             ),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF0F172A).withValues(alpha: 0.04),
+                color: context.rxColors.textPrimary.withValues(alpha: 0.04),
                 blurRadius: 10.0,
                 offset: const Offset(0, 3),
               ),
@@ -198,7 +199,7 @@ class SlimStatsStrip extends StatelessWidget {
                               value,
                               style: textTheme.titleMedium?.copyWith(
                                 fontWeight: FontWeight.w800,
-                                color: const Color(0xFF0F172A),
+                                color: context.rxColors.textPrimary,
                                 fontSize: 17.0,
                                 height: 1.15,
                               ),
@@ -212,7 +213,7 @@ class SlimStatsStrip extends StatelessWidget {
                             child: Text(
                               label,
                               style: textTheme.bodySmall?.copyWith(
-                                color: const Color(0xFF64748B),
+                                color: context.rxColors.textSecondary,
                                 fontSize: 11.0,
                                 fontWeight: FontWeight.w600,
                               ),

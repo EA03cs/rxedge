@@ -260,8 +260,8 @@ class ContinueLearningCard extends ConsumerWidget {
                         Container(
                           width: 18.0,
                           height: 18.0,
-                          decoration: const BoxDecoration(
-                            color: Color(0xFF005CA8),
+                          decoration: BoxDecoration(
+                            color: context.rxColors.primary,
                             shape: BoxShape.circle,
                           ),
                           alignment: Alignment.center,

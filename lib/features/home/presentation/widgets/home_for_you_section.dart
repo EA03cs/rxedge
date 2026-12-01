@@ -72,7 +72,7 @@ class HomeForYouSection extends ConsumerWidget {
         imageUrl: q.imageUrl,
         asset: _quizAsset,
         badge: q.endDate != null ? '${q.daysUntilClose} days left' : 'Quiz',
-        badgeColor: const Color(0xFFE62134),
+        badgeColor: context.rxColors.accent,
         stats: [
           ('${q.displayQuestionCount}', 'Questions'),
           if (q.passingScore != null)
@@ -92,7 +92,7 @@ class HomeForYouSection extends ConsumerWidget {
         imageUrl: m.thumbnailUrl,
         asset: _materialAssets[i % _materialAssets.length],
         badge: isNew ? 'New' : 'Updated',
-        badgeColor: const Color(0xFF005CA8),
+        badgeColor: context.rxColors.primary,
         stats: [
           (url.endsWith('.pdf') ? 'PDF' : 'Aid', 'Type'),
           ('${m.updatedAt.day}/${m.updatedAt.month}', 'Updated'),
@@ -105,7 +105,7 @@ class HomeForYouSection extends ConsumerWidget {
         title: p.name,
         product: p,
         badge: 'Product',
-        badgeColor: parseColor(p.brandColor) ?? const Color(0xFF005CA8),
+        badgeColor: parseColor(p.brandColor) ?? context.rxColors.primary,
         stats: [(p.therapeuticArea, '')],
         onTap: () => _push(context, ProductLearningScreen(product: p)),
       ));
@@ -116,7 +116,7 @@ class HomeForYouSection extends ConsumerWidget {
         productName: recommendedProduct!.productName,
         productImage: recommendedProduct!.boxImageUrl,
         badge: 'Product',
-        badgeColor: const Color(0xFF005CA8),
+        badgeColor: context.rxColors.primary,
         stats: [(recommendedProduct!.therapeuticArea, '')],
         onTap: null,
       ));
@@ -136,19 +136,19 @@ class HomeForYouSection extends ConsumerWidget {
                   TextSpan(
                     text: 'you',
                     style: RxTypography.display(22,
-                        color: const Color(0xFF5B7388), weight: FontWeight.w400),
+                        color: context.rxColors.textSecondary, weight: FontWeight.w400),
                   ),
                 ])),
               ),
               Material(
-                color: Colors.white,
+                color: context.rxColors.surface,
                 shape: const CircleBorder(),
                 child: InkWell(
                   customBorder: const CircleBorder(),
                   onTap: () => _push(context, const LibraryScreen()),
-                  child: const Padding(
-                    padding: EdgeInsets.all(8),
-                    child: Icon(Icons.arrow_forward, size: 18, color: Color(0xFF142433)),
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Icon(Icons.arrow_forward, size: 18, color: context.rxColors.textPrimary),
                   ),
                 ),
               ),
@@ -200,18 +200,18 @@ class _CardView extends StatelessWidget {
   final _ForYouCard card;
   const _CardView({required this.card});
 
-  Widget _photo() {
+  Widget _photo(BuildContext context) {
     final p = card.product;
     if (p != null || card.productName != null) {
-      final base = HomeForYouSection.parseColor(p?.brandColor) ?? const Color(0xFF005CA8);
+      final base = HomeForYouSection.parseColor(p?.brandColor) ?? context.rxColors.primary;
       return DecoratedBox(
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              Color.lerp(base, Colors.white, 0.8)!,
-              Color.lerp(base, Colors.white, 0.55)!,
+              Color.lerp(base, context.rxColors.surface, 0.8)!,
+              Color.lerp(base, context.rxColors.surface, 0.55)!,
             ],
           ),
         ),
@@ -237,7 +237,7 @@ class _CardView extends StatelessWidget {
     return SizedBox(
       width: 172,
       child: Material(
-        color: Colors.white,
+        color: context.rxColors.surface,
         borderRadius: BorderRadius.circular(RxRadii.card),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -254,7 +254,7 @@ class _CardView extends StatelessWidget {
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        _photo(),
+                        _photo(context),
                         PositionedDirectional(
                           top: 8,
                           start: 8,
@@ -283,8 +283,8 @@ class _CardView extends StatelessWidget {
                   card.title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Color(0xFF142433),
+                  style: TextStyle(
+                    color: context.rxColors.textPrimary,
                     fontSize: 14.5,
                     fontWeight: FontWeight.w700,
                     height: 1.2,
@@ -302,8 +302,8 @@ class _CardView extends StatelessWidget {
                               s.$1,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Color(0xFF142433),
+                              style: TextStyle(
+                                color: context.rxColors.textPrimary,
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -312,8 +312,8 @@ class _CardView extends StatelessWidget {
                               Text(
                                 s.$2,
                                 maxLines: 1,
-                                style: const TextStyle(
-                                  color: Color(0xFF3F566B),
+                                style: TextStyle(
+                                  color: context.rxColors.textSecondary,
                                   fontSize: 11,
                                 ),
                               ),

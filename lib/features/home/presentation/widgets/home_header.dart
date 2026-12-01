@@ -87,14 +87,14 @@ class HomeHeader extends ConsumerWidget {
     final salutation = _getSalutation(context);
 
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: RadialGradient(
-          center: Alignment(0.8, -0.9),
+          center: const Alignment(0.8, -0.9),
           radius: 1.5,
-          colors: [Color(0xFF2F8FD6), Color(0xFF0A6FBC), Color(0xFF005CA8), Color(0xFF00467F)],
-          stops: [0.0, 0.38, 0.62, 1.0],
+          colors: [const Color(0xFF2F8FD6), const Color(0xFF0A6FBC), context.rxColors.primary, const Color(0xFF00467F)],
+          stops: const [0.0, 0.38, 0.62, 1.0],
         ),
-        borderRadius: BorderRadiusDirectional.only(
+        borderRadius: const BorderRadiusDirectional.only(
           bottomStart: Radius.circular(RxRadii.hero),
           bottomEnd: Radius.circular(RxRadii.hero),
         ),
@@ -112,7 +112,7 @@ class HomeHeader extends ConsumerWidget {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    const Color(0xFF005CA8).withValues(alpha: 0.55),
+                    context.rxColors.primary.withValues(alpha: 0.55),
                     const Color(0xFF00467F).withValues(alpha: 0.9),
                   ],
                 ),

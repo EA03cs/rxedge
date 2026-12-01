@@ -101,10 +101,10 @@ class HomeBento extends ConsumerWidget {
 
     final continueTile = _tile(
       onTap: () => cardLesson.openLearning(context, ref),
-      gradient: const LinearGradient(
+      gradient: LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [Color(0xFF2F8FD6), Color(0xFF005CA8), Color(0xFF00467F)],
+        colors: [const Color(0xFF2F8FD6), context.rxColors.primary, const Color(0xFF00467F)],
       ),
       child: Stack(
         children: [
@@ -118,7 +118,7 @@ class HomeBento extends ConsumerWidget {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    const Color(0xFF005CA8).withValues(alpha: 0.15),
+                    context.rxColors.primary.withValues(alpha: 0.15),
                     const Color(0xFF00305A).withValues(alpha: 0.92),
                   ],
                 ),
@@ -170,8 +170,8 @@ class HomeBento extends ConsumerWidget {
                   ),
                   child: Text(
                     hasContinue ? 'Continue' : 'Start lesson',
-                    style: const TextStyle(
-                      color: Color(0xFF005CA8),
+                    style: TextStyle(
+                      color: context.rxColors.primary,
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                     ),
@@ -187,7 +187,7 @@ class HomeBento extends ConsumerWidget {
               width: 30,
               height: 30,
               decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-              child: const Icon(LucideIcons.arrowUpRight, size: 16, color: Color(0xFF005CA8)),
+              child: Icon(LucideIcons.arrowUpRight, size: 16, color: context.rxColors.primary),
             ),
           ),
         ],
@@ -215,7 +215,7 @@ class HomeBento extends ConsumerWidget {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    const Color(0xFF005CA8).withValues(alpha: 0.2),
+                    context.rxColors.primary.withValues(alpha: 0.2),
                     const Color(0xFF00305A).withValues(alpha: 0.85),
                   ],
                 ),
