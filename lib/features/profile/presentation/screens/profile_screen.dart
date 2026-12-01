@@ -15,10 +15,6 @@ import '../controllers/company_ranking_provider.dart';
 import '../controllers/profile_controller.dart';
 
 abstract final class _P {
-  static const ink = Color(0xFF12263D);
-  static const muted = Color(0xFF52677D);
-  static const label = Color(0xFF8499AE);
-  static const blue = Color(0xFF0A5AA8);
   static const cyan = Color(0xFF2FB8D0);
   static const red = Color(0xFFE8444F);
 }
@@ -54,7 +50,7 @@ class ProfileScreen extends ConsumerWidget {
                 final ranking = ref.watch(companyRankingProvider(profile.id));
                 final rankData = ranking.valueOrNull;
                 return RefreshIndicator(
-                  color: _P.blue,
+                  color: context.rxColors.primary,
                   onRefresh: () async {
                     ref.invalidate(companyRankingProvider(profile.id));
                     await ref
@@ -83,7 +79,7 @@ class ProfileScreen extends ConsumerWidget {
                           icon: const Icon(LucideIcons.logOut, size: 15.0),
                           label: Text(l10n.logoutTitle),
                           style: TextButton.styleFrom(
-                            foregroundColor: _P.muted,
+                            foregroundColor: context.rxColors.textSecondary,
                             textStyle: Theme.of(context).textTheme.labelLarge
                                 ?.copyWith(fontSize: 12.5),
                           ),
@@ -101,6 +97,8 @@ class ProfileScreen extends ConsumerWidget {
   }
 
   Widget _buildHeader(BuildContext context, UserProfileEntity profile) {
+    final colors = context.rxColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Column(
       children: [
         Container(
@@ -115,11 +113,13 @@ class ProfileScreen extends ConsumerWidget {
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.white.withValues(alpha: 0.65),
+                color: isDark
+                    ? Colors.black.withValues(alpha: 0.45)
+                    : Colors.white.withValues(alpha: 0.65),
                 spreadRadius: 4.0,
               ),
               BoxShadow(
-                color: _P.blue.withValues(alpha: 0.22),
+                color: colors.primary.withValues(alpha: 0.22),
                 blurRadius: 24.0,
                 spreadRadius: 2.0,
               ),
@@ -141,7 +141,7 @@ class ProfileScreen extends ConsumerWidget {
           textAlign: TextAlign.center,
           style: RxTypography.display(
             19.0,
-            color: _P.ink,
+            color: colors.textPrimary,
             weight: FontWeight.w700,
           ),
         ),
@@ -149,9 +149,9 @@ class ProfileScreen extends ConsumerWidget {
           const SizedBox(height: 3.0),
           Text(
             profile.role,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12.0,
-              color: _P.muted,
+              color: colors.textSecondary,
             ),
           ),
         ],
@@ -164,16 +164,22 @@ class ProfileScreen extends ConsumerWidget {
     UserProfileEntity profile,
     CompanyRankingEntity? rank,
   ) {
+    final colors = context.rxColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     Widget card(String value, String label) => Expanded(
       child: Container(
         constraints: const BoxConstraints(minHeight: 62.0),
         padding: const EdgeInsets.symmetric(vertical: 6.0),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.92),
+          color: isDark
+              ? colors.surface
+              : Colors.white.withValues(alpha: 0.92),
           borderRadius: BorderRadius.circular(18.0),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF0A3A6B).withValues(alpha: 0.08),
+              color: isDark
+                  ? Colors.black.withValues(alpha: 0.24)
+                  : const Color(0xFF0A3A6B).withValues(alpha: 0.08),
               blurRadius: 16.0,
               offset: const Offset(0, 5),
             ),
@@ -186,16 +192,16 @@ class ProfileScreen extends ConsumerWidget {
               value,
               style: RxTypography.display(
                 20.0,
-                color: _P.ink,
+                color: colors.textPrimary,
                 weight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: 1.0),
             Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11.0,
-                color: _P.label,
+                color: colors.textTertiary,
               ),
             ),
           ],
@@ -218,17 +224,17 @@ class ProfileScreen extends ConsumerWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(16.0, 14.0, 16.0, 8.0),
-      decoration: _cardDecoration(),
+      decoration: _cardDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             context.l10n.profileCompanyRanking,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 9.5,
               fontWeight: FontWeight.w600,
               letterSpacing: 1.2,
-              color: _P.label,
+              color: context.rxColors.textTertiary,
             ),
           ),
           const SizedBox(height: 4.0),
@@ -249,6 +255,8 @@ class ProfileScreen extends ConsumerWidget {
     bool isAfterMe = false,
   }) {
     final name = row.isMe ? context.l10n.profileYou : row.name;
+    final colors = context.rxColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       constraints: const BoxConstraints(minHeight: 44.0),
       margin: const EdgeInsets.only(bottom: 2.0),
@@ -256,8 +264,13 @@ class ProfileScreen extends ConsumerWidget {
       decoration: row.isMe
           ? BoxDecoration(
               borderRadius: BorderRadius.circular(14.0),
-              gradient: const LinearGradient(
-                colors: [Color(0xFFDCEBF8), Color(0x00DCEBF8)],
+              gradient: LinearGradient(
+                colors: isDark
+                    ? [
+                        colors.primarySoft,
+                        colors.primarySoft.withValues(alpha: 0.0),
+                      ]
+                    : const [Color(0xFFDCEBF8), Color(0x00DCEBF8)],
               ),
             )
           : null,
@@ -269,7 +282,7 @@ class ProfileScreen extends ConsumerWidget {
               '${row.rank}',
               style: RxTypography.display(
                 14.0,
-                color: row.isMe ? _P.blue : _P.label,
+                color: row.isMe ? colors.primary : colors.textTertiary,
                 weight: FontWeight.w600,
               ),
             ),
@@ -281,7 +294,7 @@ class ProfileScreen extends ConsumerWidget {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: row.isMe
-                  ? _P.blue
+                  ? colors.primary
                   : (isAfterMe ? const Color(0xFF6F86A6) : _P.cyan),
             ),
             alignment: Alignment.center,
@@ -300,10 +313,10 @@ class ProfileScreen extends ConsumerWidget {
               name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13.0,
                 fontWeight: FontWeight.w500,
-                color: _P.ink,
+                color: colors.textPrimary,
               ),
             ),
           ),
@@ -311,7 +324,7 @@ class ProfileScreen extends ConsumerWidget {
             '${row.points}',
             style: RxTypography.display(
               15.0,
-              color: _P.blue,
+              color: colors.primary,
               weight: FontWeight.w700,
             ),
           ),
@@ -334,41 +347,49 @@ class ProfileScreen extends ConsumerWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 6.0),
-      decoration: _cardDecoration(),
+      decoration: _cardDecoration(context),
       child: Column(
         children: [
           _settingRow(
+            context: context,
             icon: LucideIcons.globe,
             color: const Color(0xFF1E7FD0),
             title: context.l10n.profileLanguage,
-            trailing: _chip('English'),
+            trailing: _chip(context, 'English'),
             onTap: () {},
           ),
           _settingRow(
+            context: context,
             icon: LucideIcons.bell,
             color: _P.cyan,
             title: context.l10n.profileNotifications,
             trailing: _chip(
+              context,
               anyOn ? context.l10n.profileOn : context.l10n.profileOff,
               filled: anyOn,
             ),
             onTap: () => _showNotificationsSheet(context),
           ),
           _settingRow(
+            context: context,
             icon: LucideIcons.moon,
             color: const Color(0xFF5D7390),
             title: context.l10n.profileDarkMode,
-            trailing: _chip(_themeLabel(context, ref.watch(themeModeProvider))),
+            trailing: _chip(
+              context,
+              _themeLabel(context, ref.watch(themeModeProvider)),
+            ),
             onTap: () => _showThemeSheet(context, ref),
           ),
           _settingRow(
+            context: context,
             icon: LucideIcons.lifeBuoy,
             color: _P.red,
             title: context.l10n.profileContactMarketing,
-            trailing: const Icon(
+            trailing: Icon(
               LucideIcons.chevronRight,
               size: 16.0,
-              color: _P.label,
+              color: context.rxColors.textTertiary,
             ),
             onTap: () => _showContactMarketingModal(context, ref),
           ),
@@ -377,11 +398,15 @@ class ProfileScreen extends ConsumerWidget {
     );
   }
 
-  Widget _chip(String text, {bool filled = false}) {
+  Widget _chip(BuildContext context, String text, {bool filled = false}) {
+    final colors = context.rxColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 6.0),
       decoration: BoxDecoration(
-        color: filled ? _P.blue : const Color(0xFFE6EEF6),
+        color: filled
+            ? colors.primary
+            : (isDark ? colors.surfaceMuted : const Color(0xFFE6EEF6)),
         borderRadius: BorderRadius.circular(14.0),
       ),
       child: Text(
@@ -389,13 +414,14 @@ class ProfileScreen extends ConsumerWidget {
         style: TextStyle(
           fontSize: 11.0,
           fontWeight: FontWeight.w600,
-          color: filled ? Colors.white : _P.muted,
+          color: filled ? Colors.white : colors.textSecondary,
         ),
       ),
     );
   }
 
   Widget _settingRow({
+    required BuildContext context,
     required IconData icon,
     required Color color,
     required String title,
@@ -422,10 +448,10 @@ class ProfileScreen extends ConsumerWidget {
             Expanded(
               child: Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13.0,
                   fontWeight: FontWeight.w500,
-                  color: _P.ink,
+                  color: context.rxColors.textPrimary,
                 ),
               ),
             ),
@@ -436,17 +462,23 @@ class ProfileScreen extends ConsumerWidget {
     );
   }
 
-  BoxDecoration _cardDecoration() => BoxDecoration(
-    color: Colors.white.withValues(alpha: 0.92),
-    borderRadius: BorderRadius.circular(22.0),
-    boxShadow: [
-      BoxShadow(
-        color: const Color(0xFF0A3A6B).withValues(alpha: 0.08),
-        blurRadius: 18.0,
-        offset: const Offset(0, 6),
-      ),
-    ],
-  );
+  BoxDecoration _cardDecoration(BuildContext context) {
+    final colors = context.rxColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return BoxDecoration(
+      color: isDark ? colors.surface : Colors.white.withValues(alpha: 0.92),
+      borderRadius: BorderRadius.circular(22.0),
+      boxShadow: [
+        BoxShadow(
+          color: isDark
+              ? Colors.black.withValues(alpha: 0.24)
+              : const Color(0xFF0A3A6B).withValues(alpha: 0.08),
+          blurRadius: 18.0,
+          offset: const Offset(0, 6),
+        ),
+      ],
+    );
+  }
 
   Future<void> _pickOption(
     BuildContext context, {
@@ -467,7 +499,7 @@ class ProfileScreen extends ConsumerWidget {
                 title,
                 style: RxTypography.display(
                   18.0,
-                  color: _P.ink,
+                  color: ctx.rxColors.textPrimary,
                   weight: FontWeight.w700,
                 ),
               ),
@@ -477,17 +509,17 @@ class ProfileScreen extends ConsumerWidget {
                   contentPadding: EdgeInsets.zero,
                   title: Text(
                     o.$1,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14.0,
                       fontWeight: FontWeight.w600,
-                      color: _P.ink,
+                      color: ctx.rxColors.textPrimary,
                     ),
                   ),
                   trailing: o.$2
-                      ? const Icon(
+                      ? Icon(
                           LucideIcons.check,
                           size: 18.0,
-                          color: _P.blue,
+                          color: ctx.rxColors.primary,
                         )
                       : null,
                   onTap: () {
@@ -559,7 +591,7 @@ class ProfileScreen extends ConsumerWidget {
                     ctx.l10n.notificationPreferences,
                     style: RxTypography.display(
                       18.0,
-                      color: _P.ink,
+                      color: ctx.rxColors.textPrimary,
                       weight: FontWeight.w700,
                     ),
                   ),

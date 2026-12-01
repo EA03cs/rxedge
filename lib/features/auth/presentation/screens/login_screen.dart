@@ -184,7 +184,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 12.0,
-                        color: _LoginPalette.muted,
+                        color: context.rxColors.textSecondary,
                       ),
                     ),
                     const SizedBox(height: 92.0),
@@ -211,15 +211,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     required bool isLoading,
     required String? sessionExpiredNotice,
   }) {
+    final colors = context.rxColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(18.0, 18.0, 18.0, 12.0),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.92),
+        color: isDark
+            ? colors.surface
+            : Colors.white.withValues(alpha: 0.92),
         borderRadius: BorderRadius.circular(18.0),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0A3A6B).withValues(alpha: 0.10),
+            color: isDark
+                ? Colors.black.withValues(alpha: 0.28)
+                : const Color(0xFF0A3A6B).withValues(alpha: 0.10),
             blurRadius: 30.0,
             offset: const Offset(0, 10),
           ),
@@ -233,16 +239,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             l10n.loginWelcomeBack,
             style: RxTypography.display(
               22.0,
-              color: _LoginPalette.ink,
+              color: colors.textPrimary,
               weight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 4.0),
           Text(
             l10n.loginSubtitleV2,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11.5,
-              color: _LoginPalette.muted,
+              color: colors.textSecondary,
             ),
           ),
           const SizedBox(height: 12.0),
@@ -311,19 +317,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       LucideIcons.helpCircle,
                       size: 12.0,
-                      color: _LoginPalette.muted,
+                      color: context.rxColors.textSecondary,
                     ),
                     const SizedBox(width: 5.0),
                     Flexible(
                       child: Text(
                         l10n.loginForgotV2,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11.0,
-                          color: _LoginPalette.muted,
+                          color: context.rxColors.textSecondary,
                         ),
                       ),
                     ),
@@ -339,32 +345,34 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   Widget _fieldLabel(String text) => Text(
     text,
-    style: const TextStyle(
+    style: TextStyle(
       fontSize: 11.5,
       fontWeight: FontWeight.w600,
-      color: _LoginPalette.ink,
+      color: context.rxColors.textPrimary,
     ),
   );
 
   Widget _notice(String text, IconData icon) {
+    final colors = context.rxColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(10.0),
       decoration: BoxDecoration(
-        color: const Color(0xFFFDE9EB),
+        color: colors.errorSoft,
         borderRadius: BorderRadius.circular(12.0),
       ),
       child: Row(
         children: [
-          Icon(icon, size: 16.0, color: const Color(0xFFE62134)),
+          Icon(icon, size: 16.0, color: colors.error),
           const SizedBox(width: 8.0),
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12.0,
                 fontWeight: FontWeight.w500,
-                color: Color(0xFFB3141F),
+                color: isDark ? colors.error : const Color(0xFFB3141F),
               ),
             ),
           ),
@@ -375,8 +383,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 }
 
 abstract final class _LoginPalette {
-  static const ink = Color(0xFF12263D);
-  static const muted = Color(0xFF52677D);
   static const field = Color(0xFFEAF3FB);
 }
 
@@ -413,6 +419,8 @@ class _V2FieldState extends State<_V2Field> {
   @override
   Widget build(BuildContext context) {
     final hasError = widget.errorText != null;
+    final colors = context.rxColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -420,15 +428,19 @@ class _V2FieldState extends State<_V2Field> {
           height: 46.0,
           padding: const EdgeInsets.symmetric(horizontal: 14.0),
           decoration: BoxDecoration(
-            color: _LoginPalette.field,
+            color: isDark ? colors.surface : _LoginPalette.field,
             borderRadius: BorderRadius.circular(16.0),
             border: hasError
-                ? Border.all(color: const Color(0xFFE62134), width: 1.0)
-                : null,
+                ? Border.all(color: colors.error, width: 1.0)
+                : (isDark ? Border.all(color: colors.border, width: 1.0) : null),
           ),
           child: Row(
             children: [
-              Icon(widget.icon, size: 16.0, color: const Color(0xFF1F5E9C)),
+              Icon(
+                widget.icon,
+                size: 16.0,
+                color: isDark ? colors.primary : const Color(0xFF1F5E9C),
+              ),
               const SizedBox(width: 10.0),
               Expanded(
                 child: TextFormField(
@@ -438,10 +450,10 @@ class _V2FieldState extends State<_V2Field> {
                   textInputAction: widget.textInputAction,
                   onChanged: widget.onChanged,
                   onFieldSubmitted: widget.onSubmitted,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13.0,
                     fontWeight: FontWeight.w500,
-                    color: _LoginPalette.ink,
+                    color: colors.textPrimary,
                   ),
                   decoration: InputDecoration(
                     isCollapsed: true,
@@ -450,9 +462,9 @@ class _V2FieldState extends State<_V2Field> {
                     focusedBorder: InputBorder.none,
                     filled: false,
                     hintText: widget.hint,
-                    hintStyle: const TextStyle(
+                    hintStyle: TextStyle(
                       fontSize: 12.5,
-                      color: Color(0xFF859CB0),
+                      color: colors.textTertiary,
                     ),
                   ),
                 ),
@@ -466,7 +478,7 @@ class _V2FieldState extends State<_V2Field> {
                     child: Icon(
                       _hidden ? LucideIcons.eyeOff : LucideIcons.eye,
                       size: 15.0,
-                      color: const Color(0xFF859CB0),
+                      color: colors.textTertiary,
                     ),
                   ),
                 ),
@@ -478,9 +490,9 @@ class _V2FieldState extends State<_V2Field> {
             padding: const EdgeInsets.only(top: 4.0, left: 4.0),
             child: Text(
               widget.errorText!,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11.0,
-                color: Color(0xFFE62134),
+                color: colors.error,
               ),
             ),
           ),
@@ -576,7 +588,12 @@ class _LoginHeroGlow extends StatelessWidget {
               decoration: BoxDecoration(
                 gradient: RadialGradient(
                   colors: [
-                    const Color(0xFF8EDCEC).withValues(alpha: 1.0),
+                    // Cyan hero glow; softened on the dark navy canvas.
+                    const Color(0xFF8EDCEC).withValues(
+                      alpha: Theme.of(context).brightness == Brightness.dark
+                          ? 0.18
+                          : 1.0,
+                    ),
                     const Color(0xFF8EDCEC).withValues(alpha: 0.0),
                   ],
                 ),

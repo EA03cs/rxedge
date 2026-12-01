@@ -8,7 +8,13 @@ class V2SkyBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const sky = Color(0xFFBDE2F9);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    // Light: soft blue sky. Dark: deep navy sampled from the Figma v2 dark
+    // frames (gradient top #132A44 over the #0F1B2A canvas).
+    const skyLight = Color(0xFFBDE2F9);
+    const skyDark = Color(0xFF132A44);
+    final sky = isDark ? skyDark : skyLight;
+    final wash = isDark ? const Color(0xFF1B3A5C) : Colors.white;
     return IgnorePointer(
       child: Stack(
         children: [
@@ -50,16 +56,16 @@ class V2SkyBackground extends StatelessWidget {
                 ],
                 stops: [0.0, 0.45, 1.0],
               ).createShader(rect),
-              child: const DecoratedBox(
+              child: DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.centerLeft,
                     end: Alignment.centerRight,
                     stops: [0.1, 0.5, 0.8],
                     colors: [
-                      Color(0x00FFFFFF),
-                      Color(0x59FFFFFF),
-                      Color(0x70FFFFFF),
+                      wash.withValues(alpha: 0.0),
+                      wash.withValues(alpha: 0.35),
+                      wash.withValues(alpha: 0.44),
                     ],
                   ),
                 ),
