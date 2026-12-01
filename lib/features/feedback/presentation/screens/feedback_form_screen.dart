@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../app/l10n/l10n.dart';
 import '../../../../app/theme/theme.dart';
+import '../../../../core/error/failure_message_mapper.dart';
 import '../../../../core/storage/local_file_helper.dart';
 import '../../../../core/utils/uuid_v4.dart';
 import '../../../../core/widgets/v2_sky_background.dart';
@@ -176,6 +177,7 @@ class _FeedbackFormScreenState extends ConsumerState<FeedbackFormScreen> {
       });
 
   Future<void> _submit() async {
+    if (_isSubmitting) return;
     final text = _textController.text.trim();
     if (text.isEmpty) {
       setState(() => _showError = true);
@@ -216,8 +218,9 @@ class _FeedbackFormScreenState extends ConsumerState<FeedbackFormScreen> {
         );
       },
       failure: (failure) {
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(failure.debugMessage ?? context.l10n.submissionFailedFallback),
+          content: Text(FailureMessageMapper.map(context, failure)),
           backgroundColor: context.rxColors.error,
         ));
       },
@@ -244,6 +247,9 @@ class _FeedbackFormScreenState extends ConsumerState<FeedbackFormScreen> {
       body: Stack(
         children: [
           const Positioned.fill(child: V2SkyBackground()),
+          // While the report is in flight the system back gesture is held, so
+          // a half-sent submission is never abandoned by accident.
+          PopScope(canPop: !_isSubmitting, child: const SizedBox.shrink()),
           SafeArea(
             child: Column(
               children: [
@@ -258,7 +264,10 @@ class _FeedbackFormScreenState extends ConsumerState<FeedbackFormScreen> {
                         shadowColor: colors.primary.withValues(alpha: 0.2),
                         child: InkWell(
                           customBorder: const CircleBorder(),
-                          onTap: () => Navigator.of(context).maybePop(),
+                          onTap: () {
+                            if (_isSubmitting) return;
+                            Navigator.of(context).maybePop();
+                          },
                           child: SizedBox(
                             width: 30.0,
                             height: 30.0,
@@ -311,13 +320,30 @@ class _FeedbackFormScreenState extends ConsumerState<FeedbackFormScreen> {
                             ],
                             minLines: 6,
                             maxLines: 8,
+                            buildCounter: (
+                              BuildContext context, {
+                              required int currentLength,
+                              required bool isFocused,
+                              required int? maxLength,
+                            }) =>
+                                Text(
+                                  '$currentLength/$_maxTextLength',
+                                  style: TextStyle(
+                                    fontSize: 10.0,
+                                    color: colors.textTertiary,
+                                  ),
+                                ),
                             style: TextStyle(
                               fontSize: 12.0,
                               height: 1.35,
                               fontWeight: FontWeight.w600,
                               color: colors.textPrimary,
                             ),
+                            textCapitalization: TextCapitalization.sentences,
                             decoration: const InputDecoration(
+                              hintText:
+                                  'Describe what happened, who said it, and how you answered.',
+                              hintMaxLines: 2,
                               border: InputBorder.none,
                               enabledBorder: InputBorder.none,
                               focusedBorder: InputBorder.none,
