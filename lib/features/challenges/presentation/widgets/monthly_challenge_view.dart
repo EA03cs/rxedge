@@ -180,10 +180,10 @@ class MonthlyChallengeView extends StatelessWidget {
                               vertical: 2.0,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFE6F0FA),
+                              color: const Color(0xFFE6F0F8),
                               borderRadius: BorderRadius.circular(6.0),
                               border: Border.all(
-                                color: const Color(0xFFBFDBFE),
+                                color: const Color(0xFFD4E2EE),
                                 width: 0.8,
                               ),
                             ),
@@ -315,7 +315,7 @@ class MonthlyChallengeView extends StatelessWidget {
                   color: const Color(0xFFE6F0F8),
                   borderRadius: BorderRadius.circular(14.0),
                   border: Border.all(
-                    color: const Color(0xFFBFDBFE),
+                    color: const Color(0xFFD4E2EE),
                     width: 1.0,
                   ),
                 ),
@@ -536,8 +536,8 @@ class MonthlyChallengeView extends StatelessWidget {
         border = Border.all(color: const Color(0xFFD4E2EE), width: 1.0);
         break;
       case 3:
-        bg = const Color(0xFFFFFBEB);
-        fg = const Color(0xFF92400E);
+        bg = const Color(0xFFE6F0F8);
+        fg = const Color(0xFF005CA8);
         border = Border.all(color: const Color(0xFFD4E2EE), width: 1.0);
         break;
       default:
