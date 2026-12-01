@@ -31,10 +31,9 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
   }
 
   void _showGuide(BuildContext context, List<ProductLearningEntity> products) {
-    final l10n = context.l10n;
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: context.rxColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24.0)),
       ),
@@ -46,10 +45,10 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                l10n.learnGuideSubtitle(products.length),
+                'Quick guide to the three products',
                 style: RxTypography.display(
                   18.0,
-                  color: const Color(0xFF142433),
+                  color: context.rxColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 12.0),
@@ -61,10 +60,10 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
                     children: [
                       Text(
                         p.name,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w800,
-                          color: Color(0xFF142433),
+                          color: context.rxColors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 2.0),
@@ -72,10 +71,10 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
                         (p.positioning.targetPatient ?? '').isNotEmpty
                             ? p.positioning.targetPatient!
                             : p.therapeuticArea,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12.0,
                           height: 1.35,
-                          color: Color(0xFF455C72),
+                          color: context.rxColors.textSecondary,
                         ),
                       ),
                     ],
@@ -136,8 +135,8 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
             }).toList();
 
             return RefreshIndicator(
-              color: const Color(0xFF005CA8),
-              backgroundColor: Colors.white,
+              color: context.rxColors.primary,
+              backgroundColor: context.rxColors.surface,
               onRefresh: () =>
                   ref.read(learnControllerProvider.notifier).refresh(),
               child: ListView(
@@ -150,21 +149,18 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
                 ),
                 children: [
                   Text(
-                    l10n.learnNavTitle,
+                    'Product Navigator',
                     style: RxTypography.display(
-                      22.0,
-                      color: const Color(0xFF142433),
+                      26.0,
+                      color: context.rxColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 3.0),
                   Text(
-                    l10n.learnNavSubtitle,
-                    style: const TextStyle(
-                      fontSize: 10.0,
-                      color: Color(0xFF455C72),
-                    ),
+                    'Choose a product to see its page',
+                    style: TextStyle(fontSize: 12.0, color: context.rxColors.textSecondary),
                   ),
-                  const SizedBox(height: 12.0),
+                  const SizedBox(height: 14.0),
                   _SearchField(
                     controller: _searchController,
                     onChanged: (v) => setState(() => _searchQuery = v),
@@ -176,11 +172,11 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
                       child: Column(
                         children: [
                           Text(
-                            l10n.learnNoMatch(_searchQuery.trim()),
+                            'No products match "${_searchQuery.trim()}"',
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12.5,
-                              color: Color(0xFF455C72),
+                              color: context.rxColors.textSecondary,
                             ),
                           ),
                           TextButton(
@@ -188,16 +184,13 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
                               _searchController.clear();
                               setState(() => _searchQuery = '');
                             },
-                            child: Text(l10n.learnClearSearch),
+                            child: const Text('Clear search'),
                           ),
                         ],
                       ),
                     ),
                   for (final p in _v2Order(filtered)) _ProductCard(product: p),
-                  _GuideCard(
-                    productCount: products.length,
-                    onTap: () => _showGuide(context, products),
-                  ),
+                  _GuideCard(onTap: () => _showGuide(context, products)),
                 ],
               ),
             );
@@ -217,13 +210,13 @@ class _SearchField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 40.0,
+      height: 44.0,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.rxColors.surface,
         borderRadius: BorderRadius.circular(999.0),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF142433).withValues(alpha: 0.06),
+            color: context.rxColors.textPrimary.withValues(alpha: 0.06),
             blurRadius: 10.0,
             offset: const Offset(0, 3),
           ),
@@ -232,19 +225,16 @@ class _SearchField extends StatelessWidget {
       child: Row(
         children: [
           const SizedBox(width: 16.0),
-          const Icon(LucideIcons.search, size: 16.0, color: Color(0xFF859CB0)),
+          Icon(LucideIcons.search, size: 16.0, color: context.rxColors.textTertiary),
           const SizedBox(width: 10.0),
           Expanded(
             child: TextField(
               controller: controller,
               onChanged: onChanged,
-              style: const TextStyle(fontSize: 13.0, color: Color(0xFF142433)),
+              style: TextStyle(fontSize: 13.0, color: context.rxColors.textPrimary),
               decoration: InputDecoration(
-                hintText: context.l10n.learnSearchHint,
-                hintStyle: const TextStyle(
-                  fontSize: 12.0,
-                  color: Color(0xFF859CB0),
-                ),
+                hintText: 'Search products',
+                hintStyle: TextStyle(fontSize: 13.0, color: context.rxColors.textTertiary),
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,
@@ -267,19 +257,21 @@ class _ProductCard extends StatelessWidget {
 
   const _ProductCard({required this.product});
 
-  /// Brand colour from the product's own `brandColor` field (hex), so the
-  /// dashboard controls it; falls back to the app blue.
   Color get _brand {
-    final hex = (product.brandColor ?? '').replaceAll('#', '').trim();
-    final v = int.tryParse(hex.length == 6 ? 'FF$hex' : hex, radix: 16);
-    return v == null ? const Color(0xFF005CA8) : Color(v);
+    final lower = product.name.toLowerCase();
+    if (lower.contains('dry aid') || lower.contains('dry-aid')) {
+      return const Color(0xFF005CA8);
+    }
+    if (lower.contains('cool')) return const Color(0xFF0EA5E9);
+    if (lower.contains('aqua')) return const Color(0xFF10B981);
+    return const Color(0xFF38BDF8);
   }
 
   /// "Eye drops · 10 mL": the product's kind and pack size fields.
   String get _meta => [
-    (product.kind ?? '').trim(),
-    (product.packSize ?? '').trim(),
-  ].where((e) => e.isNotEmpty).join(' \u00b7 ');
+        (product.kind ?? '').trim(),
+        (product.packSize ?? '').trim(),
+      ].where((e) => e.isNotEmpty).join(' \u00b7 ');
 
   String get _blurb {
     final text = (product.productOverview ?? '').trim();
@@ -302,11 +294,11 @@ class _ProductCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsetsDirectional.fromSTEB(12.0, 12.0, 12.0, 10.0),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.rxColors.surface,
           borderRadius: BorderRadius.circular(18.0),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF142433).withValues(alpha: 0.07),
+              color: context.rxColors.textPrimary.withValues(alpha: 0.07),
               blurRadius: 14.0,
               offset: const Offset(0, 4),
             ),
@@ -324,13 +316,12 @@ class _ProductCard extends StatelessWidget {
                     width: 52.0,
                     height: 62.0,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE9F1F8),
+                      color: context.rxColors.surfaceMuted,
                       borderRadius: BorderRadius.circular(12.0),
                     ),
                     alignment: Alignment.center,
                     child: ProductVisual(
                       name: product.name,
-                      imageUrl: product.boxImageUrl,
                       brandColor: _brand,
                       height: 50.0,
                     ),
@@ -344,18 +335,18 @@ class _ProductCard extends StatelessWidget {
                           product.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14.5,
                             fontWeight: FontWeight.w800,
-                            color: Color(0xFF142433),
+                            color: context.rxColors.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 1.0),
                         Text(
                           _meta,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 10.5,
-                            color: Color(0xFF6B7F92),
+                            color: context.rxColors.textTertiary,
                           ),
                         ),
                         const SizedBox(height: 4.0),
@@ -363,22 +354,22 @@ class _ProductCard extends StatelessWidget {
                           _blurb,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11.5,
                             height: 1.3,
-                            color: Color(0xFF2B3E50),
+                            color: context.rxColors.textPrimary,
                           ),
                         ),
                       ],
                     ),
                   ),
                   const SizedBox(width: 6.0),
-                  const Padding(
-                    padding: EdgeInsets.only(top: 20.0),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 20.0),
                     child: Icon(
                       LucideIcons.chevronRight,
                       size: 16.0,
-                      color: Color(0xFF859CB0),
+                      color: context.rxColors.textTertiary,
                     ),
                   ),
                 ],
@@ -389,19 +380,19 @@ class _ProductCard extends StatelessWidget {
               children: [
                 _QuickLink(
                   icon: LucideIcons.eye,
-                  label: context.l10n.learnQuickOverview,
+                  label: 'Overview',
                   onTap: () => _open(context, 0),
                 ),
                 const SizedBox(width: 8.0),
                 _QuickLink(
                   icon: LucideIcons.messageSquare,
-                  label: context.l10n.learnQuickMessaging,
+                  label: 'Messaging',
                   onTap: () => _open(context, 2),
                 ),
                 const SizedBox(width: 8.0),
                 _QuickLink(
                   icon: LucideIcons.helpCircle,
-                  label: context.l10n.learnQuickFaq,
+                  label: 'FAQ',
                   onTap: () => _open(context, 5),
                 ),
               ],
@@ -428,29 +419,27 @@ class _QuickLink extends StatelessWidget {
   Widget build(BuildContext context) {
     return Expanded(
       child: Material(
-        color: Colors.white,
-        shape: const StadiumBorder(side: BorderSide(color: Color(0xFFDDE8F1))),
+        color: context.rxColors.surface,
+        shape: StadiumBorder(side: BorderSide(color: context.rxColors.border)),
         child: InkWell(
           customBorder: const StadiumBorder(),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 8.0),
+            padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 8.0),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(icon, size: 12.0, color: _teal),
-                const SizedBox(width: 4.0),
+                const SizedBox(width: 5.0),
                 Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      style: const TextStyle(
-                        fontSize: 11.0,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF142433),
-                      ),
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11.0,
+                      fontWeight: FontWeight.w700,
+                      color: context.rxColors.textPrimary,
                     ),
                   ),
                 ),
@@ -480,19 +469,18 @@ List<ProductLearningEntity> _v2Order(List<ProductLearningEntity> list) {
 
 class _GuideCard extends StatelessWidget {
   final VoidCallback onTap;
-  final int productCount;
 
-  const _GuideCard({required this.onTap, required this.productCount});
+  const _GuideCard({required this.onTap});
 
   @override
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.rxColors.surface,
         borderRadius: BorderRadius.circular(18.0),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF142433).withValues(alpha: 0.07),
+            color: context.rxColors.textPrimary.withValues(alpha: 0.07),
             blurRadius: 14.0,
             offset: const Offset(0, 4),
           ),
@@ -529,28 +517,28 @@ class _GuideCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        context.l10n.learnGuideTitle,
-                        style: const TextStyle(
+                        'Not sure which to suggest?',
+                        style: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w800,
-                          color: Color(0xFF142433),
+                          color: context.rxColors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 1.0),
                       Text(
-                        context.l10n.learnGuideSubtitle(productCount),
-                        style: const TextStyle(
+                        'Quick guide to the three products',
+                        style: TextStyle(
                           fontSize: 10.5,
-                          color: Color(0xFF6B7F92),
+                          color: context.rxColors.textTertiary,
                         ),
                       ),
                     ],
                   ),
                 ),
-                const Icon(
+                Icon(
                   LucideIcons.chevronRight,
                   size: 16.0,
-                  color: Color(0xFF859CB0),
+                  color: context.rxColors.textTertiary,
                 ),
               ],
             ),
