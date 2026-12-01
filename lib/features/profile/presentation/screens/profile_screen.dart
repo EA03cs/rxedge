@@ -10,7 +10,6 @@ import '../../../../core/settings/app_settings_provider.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
-import '../../data/repositories/profile_repository_impl.dart';
 import '../../domain/entities/profile_entities.dart';
 import '../controllers/company_ranking_provider.dart';
 import '../controllers/profile_controller.dart';
@@ -342,12 +341,8 @@ class ProfileScreen extends ConsumerWidget {
             icon: LucideIcons.globe,
             color: const Color(0xFF1E7FD0),
             title: context.l10n.profileLanguage,
-            trailing: _chip(
-              ref.watch(localeProvider).languageCode == 'ar'
-                  ? '\u0627\u0644\u0639\u0631\u0628\u064a\u0629'
-                  : 'English',
-            ),
-            onTap: () => _showLanguageSheet(context, ref),
+            trailing: _chip('English'),
+            onTap: () {},
           ),
           _settingRow(
             icon: LucideIcons.bell,
@@ -539,32 +534,6 @@ class ProfileScreen extends ConsumerWidget {
           context.l10n.profileDark,
           current == ThemeMode.dark,
           () => choose(ThemeMode.dark),
-        ),
-      ],
-    );
-  }
-
-  void _showLanguageSheet(BuildContext context, WidgetRef ref) {
-    final current = ref.read(localeProvider).languageCode;
-    Future<void> choose(String code) async {
-      if (code == current) return;
-      ref.read(localeProvider.notifier).state = Locale(code);
-      // Persist on the server (users.language) so it follows the rep.
-      final result = await ref
-          .read(profileRepositoryProvider)
-          .updateLanguagePreference(code);
-      result.when(success: (_) {}, failure: (_) {});
-    }
-
-    _pickOption(
-      context,
-      title: context.l10n.profileLanguage,
-      options: [
-        ('English', current == 'en', () => choose('en')),
-        (
-          '\u0627\u0644\u0639\u0631\u0628\u064a\u0629',
-          current == 'ar',
-          () => choose('ar'),
         ),
       ],
     );
