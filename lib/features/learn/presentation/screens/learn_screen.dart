@@ -45,7 +45,7 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Quick guide to the three products',
+                context.l10n.learnQuickGuide,
                 style: RxTypography.display(
                   18.0,
                   color: context.rxColors.textPrimary,
@@ -149,7 +149,7 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
                 ),
                 children: [
                   Text(
-                    'Product Navigator',
+                    context.l10n.learnProductNavigator,
                     style: RxTypography.display(
                       26.0,
                       color: context.rxColors.textPrimary,
@@ -157,7 +157,7 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
                   ),
                   const SizedBox(height: 3.0),
                   Text(
-                    'Choose a product to see its page',
+                    context.l10n.learnChooseProduct,
                     style: TextStyle(fontSize: 12.0, color: context.rxColors.textSecondary),
                   ),
                   const SizedBox(height: 14.0),
@@ -172,7 +172,7 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
                       child: Column(
                         children: [
                           Text(
-                            'No products match "${_searchQuery.trim()}"',
+                            context.l10n.learnNoProductsMatch(_searchQuery.trim()),
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 12.5,
@@ -184,7 +184,7 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
                               _searchController.clear();
                               setState(() => _searchQuery = '');
                             },
-                            child: const Text('Clear search'),
+                            child: Text(context.l10n.learnClearSearch),
                           ),
                         ],
                       ),
@@ -233,7 +233,7 @@ class _SearchField extends StatelessWidget {
               onChanged: onChanged,
               style: TextStyle(fontSize: 13.0, color: context.rxColors.textPrimary),
               decoration: InputDecoration(
-                hintText: 'Search products',
+                hintText: context.l10n.learnSearchProducts,
                 hintStyle: TextStyle(fontSize: 13.0, color: context.rxColors.textTertiary),
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
@@ -380,19 +380,19 @@ class _ProductCard extends StatelessWidget {
               children: [
                 _QuickLink(
                   icon: LucideIcons.eye,
-                  label: 'Overview',
+                  label: context.l10n.learnTabOverview,
                   onTap: () => _open(context, 0),
                 ),
                 const SizedBox(width: 8.0),
                 _QuickLink(
                   icon: LucideIcons.messageSquare,
-                  label: 'Messaging',
+                  label: context.l10n.learnTabMessaging,
                   onTap: () => _open(context, 2),
                 ),
                 const SizedBox(width: 8.0),
                 _QuickLink(
                   icon: LucideIcons.helpCircle,
-                  label: 'FAQ',
+                  label: context.l10n.learnTabFaq,
                   onTap: () => _open(context, 5),
                 ),
               ],
@@ -517,7 +517,7 @@ class _GuideCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Not sure which to suggest?',
+                        context.l10n.learnNotSure,
                         style: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w800,
@@ -526,7 +526,7 @@ class _GuideCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 1.0),
                       Text(
-                        'Quick guide to the three products',
+                        context.l10n.learnQuickGuide,
                         style: TextStyle(
                           fontSize: 10.5,
                           color: context.rxColors.textTertiary,
