@@ -161,7 +161,7 @@ class ContinueLearningCard extends ConsumerWidget {
                     width: 6.0,
                     height: 6.0,
                     decoration: const BoxDecoration(
-                      color: Color(0xFF2DD4BF), // Mint cyan
+                      color: Color(0xFF2F8FD6), // Mint cyan
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -170,7 +170,7 @@ class ContinueLearningCard extends ConsumerWidget {
                     child: Text(
                       l10n.continueLearningTitle.toUpperCase(),
                       style: textTheme.labelSmall?.copyWith(
-                        color: const Color(0xFF2DD4BF),
+                        color: const Color(0xFF2F8FD6),
                         fontWeight: FontWeight.w800,
                         letterSpacing: 0.8,
                         fontSize: 10.5,
@@ -244,7 +244,7 @@ class ContinueLearningCard extends ConsumerWidget {
                           width: 18.0,
                           height: 18.0,
                           decoration: const BoxDecoration(
-                            color: Color(0xFF0D9488),
+                            color: Color(0xFF005CA8),
                             shape: BoxShape.circle,
                           ),
                           alignment: Alignment.center,
@@ -291,7 +291,7 @@ class ContinueLearningCard extends ConsumerWidget {
                             value: item.progress,
                             minHeight: 5.5,
                             backgroundColor: Colors.white.withValues(alpha: 0.2),
-                            valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF2DD4BF)),
+                            valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF2F8FD6)),
                           ),
                         ),
                       ),
@@ -316,7 +316,7 @@ class ContinueLearningCard extends ConsumerWidget {
                     isFullWidth: false,
                     leadingIcon: LucideIcons.play,
                     customBackgroundColor: Colors.white,
-                    customForegroundColor: const Color(0xFF0F172A),
+                    customForegroundColor: const Color(0xFF142433),
                     customBorderRadius: BorderRadius.circular(24.0),
                     onPressed: () => _openLearning(context, ref),
                   ),
@@ -369,7 +369,7 @@ class ContinueLearningCard extends ConsumerWidget {
                     width: 6.0,
                     height: 6.0,
                     decoration: const BoxDecoration(
-                      color: Color(0xFF2DD4BF),
+                      color: Color(0xFF2F8FD6),
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -378,7 +378,7 @@ class ContinueLearningCard extends ConsumerWidget {
                     child: Text(
                       l10n.recommendedLabel,
                       style: textTheme.labelSmall?.copyWith(
-                        color: const Color(0xFF2DD4BF),
+                        color: const Color(0xFF2F8FD6),
                         fontWeight: FontWeight.w800,
                         letterSpacing: 0.8,
                         fontSize: 10.5,
@@ -461,7 +461,7 @@ class ContinueLearningCard extends ConsumerWidget {
                     isFullWidth: false,
                     leadingIcon: LucideIcons.play,
                     customBackgroundColor: Colors.white,
-                    customForegroundColor: const Color(0xFF0F172A),
+                    customForegroundColor: const Color(0xFF142433),
                     customBorderRadius: BorderRadius.circular(24.0),
                     onPressed: () => _openLearning(context, ref),
                   ),
@@ -501,7 +501,7 @@ class _LearningCardBackgroundPainter extends CustomPainter {
         radius: 0.75,
         colors: [
           const Color(0xFF38BDF8).withValues(alpha: 0.35), // Vibrant cyan highlight
-          const Color(0xFF0284C7).withValues(alpha: 0.16),
+          const Color(0xFF005CA8).withValues(alpha: 0.16),
           Colors.transparent,
         ],
         stops: const [0.0, 0.55, 1.0],
@@ -513,7 +513,7 @@ class _LearningCardBackgroundPainter extends CustomPainter {
 
     // 2. Decorative organic wave curves sweeping across the card
     final wavePaint1 = Paint()
-      ..color = const Color(0xFF0284C7).withValues(alpha: 0.10)
+      ..color = const Color(0xFF005CA8).withValues(alpha: 0.10)
       ..style = PaintingStyle.fill;
 
     final wavePath1 = Path();
