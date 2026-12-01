@@ -570,317 +570,158 @@ class _BookmarksPillButton extends ConsumerWidget {
   }
 }
 
-/// Redesigned Product Card matching the user's reference mockup
+/// Product card (Clear Sight v2): product tile, name, area, three quick
+/// links that open the product page on a given tab, and one progress line.
 class _ProductCard extends StatelessWidget {
   final ProductLearningEntity product;
 
   const _ProductCard({required this.product});
 
-  Color _getCategoryWaveColor(String name) {
+  Color _brandColor(String name) {
     final lower = name.toLowerCase();
     if (lower.contains('dry aid') || lower.contains('dry-aid')) {
-      return const Color(0xFF005CA8); // Mentholatum Cobalt for Dry Aid
+      return const Color(0xFF005CA8);
     }
-    if (lower.contains('cool')) {
-      return const Color(0xFF0EA5E9); // Crisp Icy Blue for Rohto Cool
-    }
-    if (lower.contains('aqua')) {
-      return const Color(0xFF10B981); // Gentle Emerald for Rohto Aqua
-    }
+    if (lower.contains('cool')) return const Color(0xFF0EA5E9);
+    if (lower.contains('aqua')) return const Color(0xFF10B981);
     return const Color(0xFF38BDF8);
+  }
+
+  void _open(BuildContext context, int tab) {
+    Navigator.of(context, rootNavigator: true).push<void>(
+      MaterialPageRoute(
+        builder: (_) =>
+            ProductLearningScreen(product: product, initialTab: tab),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final textTheme = Theme.of(context).textTheme;
-    final waveColor = _getCategoryWaveColor(product.name);
-    final percentage = (product.progress * 100).toInt();
+    final brand = _brandColor(product.name);
+    final progressLine = product.totalLessonsCount > 0
+        ? l10n.lessonsCompleted(
+            product.completedLessonsCount,
+            product.totalLessonsCount,
+          )
+        : 'Modules in prep';
 
     return Padding(
       padding: const EdgeInsetsDirectional.only(bottom: RxSpacing.s12),
       child: Container(
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(20.0),
+          borderRadius: BorderRadius.circular(16.0),
           border: Border.all(
             color: const Color(0xFFD4E2EE).withValues(alpha: 0.8),
-            width: 1.0,
           ),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF142433).withValues(alpha: 0.04),
-              blurRadius: 10.0,
-              offset: const Offset(0, 3),
+              color: const Color(0xFF142433).withValues(alpha: 0.05),
+              blurRadius: 12.0,
+              offset: const Offset(0, 4),
             ),
           ],
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(20.0),
-          child: CustomPaint(
-            painter: _CardWavePainter(waveColor: waveColor, isRtl: false),
-            child: Material(
-              color: Colors.transparent,
-              borderRadius: BorderRadius.circular(20.0),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(20.0),
-                onTap: () {
-                  Navigator.of(context, rootNavigator: true).push<void>(
-                    MaterialPageRoute(
-                      builder: (_) => ProductLearningScreen(product: product),
+        child: Padding(
+          padding: const EdgeInsetsDirectional.all(12.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              InkWell(
+                borderRadius: BorderRadius.circular(12.0),
+                onTap: () => _open(context, 0),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Container(
+                      width: 64.0,
+                      height: 64.0,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE6F0F8),
+                        borderRadius: BorderRadius.circular(12.0),
+                      ),
+                      alignment: Alignment.center,
+                      child: ProductVisual(
+                        name: product.name,
+                        imageUrl: product.boxImageUrl,
+                        brandColor: brand,
+                        height: 52.0,
+                      ),
                     ),
-                  );
-                },
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(12.0, 12.0, 12.0, 12.0),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      // 1. Product tile: image when available, generic fallback otherwise
-                      Container(
-                        width: 80.0,
-                        height: 76.0,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(RxRadii.hero * 0.6),
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              waveColor.withValues(alpha: 0.18),
-                              waveColor.withValues(alpha: 0.06),
-                            ],
+                    const SizedBox(width: RxSpacing.s12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            product.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: RxTypography.display(
+                              16.0,
+                              color: const Color(0xFF142433),
+                            ),
                           ),
-                        ),
-                        alignment: Alignment.center,
-                        child: ProductVisual(
-                          name: product.name,
-                          imageUrl: product.boxImageUrl,
-                          brandColor: waveColor,
-                          height: 62.0,
-                        ),
-                      ),
-                      const SizedBox(width: RxSpacing.s12),
-
-                      // 2. Middle Content Column
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // Status Badges (Recommended / Completed / In Progress)
-                            if (product.isRecommended || product.isCompleted || product.isInProgress) ...[
-                              Wrap(
-                                spacing: 6.0,
-                                runSpacing: 4.0,
-                                crossAxisAlignment: WrapCrossAlignment.center,
-                                children: [
-                                  if (product.isRecommended)
-                                    Container(
-                                      padding: const EdgeInsetsDirectional.symmetric(
-                                        horizontal: 8.0,
-                                        vertical: 2.0,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: const Color(0xFFE6F0F8),
-                                        borderRadius: BorderRadius.circular(999.0),
-                                        border: Border.all(
-                                          color: const Color(0xFFD4E2EE),
-                                          width: 0.8,
-                                        ),
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          const Icon(
-                                            Icons.star_rounded,
-                                            size: 11.0,
-                                            color: Color(0xFF005CA8),
-                                          ),
-                                          const SizedBox(width: 3.5),
-                                          Text(
-                                            l10n.recommendedTag,
-                                            style: const TextStyle(
-                                              color: Color(0xFF004987),
-                                              fontSize: 9.5,
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  if (product.isCompleted)
-                                    Container(
-                                      padding: const EdgeInsetsDirectional.symmetric(
-                                        horizontal: 8.0,
-                                        vertical: 2.0,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: const Color(0xFFDCFCE7),
-                                        borderRadius: BorderRadius.circular(999.0),
-                                        border: Border.all(
-                                          color: const Color(0xFF86EFAC),
-                                          width: 0.8,
-                                        ),
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          const Icon(
-                                            Icons.check_circle_rounded,
-                                            size: 10.0,
-                                            color: Color(0xFF166534),
-                                          ),
-                                          const SizedBox(width: 3.5),
-                                          Text(
-                                            l10n.completedBadge,
-                                            style: const TextStyle(
-                                              color: Color(0xFF166534),
-                                              fontSize: 9.5,
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    )
-                                  else if (product.isInProgress)
-                                    Container(
-                                      padding: const EdgeInsetsDirectional.symmetric(
-                                        horizontal: 7.0,
-                                        vertical: 2.0,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: const Color(0xFFE6F0F8),
-                                        borderRadius: BorderRadius.circular(999.0),
-                                        border: Border.all(
-                                          color: const Color(0xFFBAE6FD),
-                                          width: 0.8,
-                                        ),
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Container(
-                                            width: 4.5,
-                                            height: 4.5,
-                                            decoration: const BoxDecoration(
-                                              color: Color(0xFF005CA8),
-                                              shape: BoxShape.circle,
-                                            ),
-                                          ),
-                                          const SizedBox(width: 4.0),
-                                          Text(
-                                            l10n.inProgressTag,
-                                            style: const TextStyle(
-                                              color: Color(0xFF0369A1),
-                                              fontSize: 9.5,
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                ],
-                              ),
-                              const SizedBox(height: 3.0),
-                            ],
-
-                            // Product Name
-                            Text(
-                              product.name,
-                              style: textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w800,
-                                color: const Color(0xFF142433),
-                                fontSize: 15.0,
-                                letterSpacing: -0.2,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                          const SizedBox(height: 2.0),
+                          Text(
+                            product.therapeuticArea,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: textTheme.bodySmall?.copyWith(
+                              color: const Color(0xFF455C72),
+                              fontSize: 12.0,
+                              height: 1.3,
                             ),
-                            const SizedBox(height: 2.0),
-
-                            // Therapeutic Area
-                            Text(
-                              product.therapeuticArea,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: const Color(0xFF455C72),
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w500,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            const SizedBox(height: 5.0),
-
-                            // Play Pill + Lessons Completed Count
-                            Row(
-                              children: [
-                                Container(
-                                  width: 17.0,
-                                  height: 17.0,
-                                  decoration: const BoxDecoration(
-                                    color: Color(0xFFE6F0F8),
-                                    shape: BoxShape.circle,
-                                  ),
-                                  alignment: Alignment.center,
-                                  child: const Icon(
-                                    LucideIcons.play,
-                                    size: 8.5,
-                                    color: Color(0xFF2563EB),
-                                  ),
-                                ),
-                                const SizedBox(width: 5.0),
-                                Flexible(
-                                  child: Text(
-                                    product.totalLessonsCount > 0
-                                        ? l10n.lessonsCompleted(
-                                            product.completedLessonsCount,
-                                            product.totalLessonsCount,
-                                          )
-                                        : 'Modules in prep',
-                                    style: textTheme.labelSmall?.copyWith(
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 11.0,
-                                      color: const Color(0xFF142433),
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: RxSpacing.s10),
-
-                      // 3. Circular Progress Ring & Chevron
-                      ProgressRing(
-                        value: product.progress,
-                        size: 46.0,
-                        strokeWidth: 4.0,
-                        trackColor: const Color(0xFFEAF1F7),
-                        color: product.progress == 0.0
-                            ? const Color(0xFFD4E2EE)
-                            : const Color(0xFF059669), // Rich emerald green
-                        center: Text(
-                          '$percentage%',
-                          style: textTheme.labelSmall?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            fontSize: 11.0,
-                            color: const Color(0xFF142433),
                           ),
-                        ),
+                        ],
                       ),
-                      const SizedBox(width: 4.0),
-                      const Icon(
-                        LucideIcons.chevronRight,
-                        size: 16.0,
-                        color: Color(0xFF859CB0),
-                      ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: RxSpacing.s6),
+                    const Icon(
+                      LucideIcons.chevronRight,
+                      size: 18.0,
+                      color: Color(0xFF859CB0),
+                    ),
+                  ],
                 ),
               ),
-            ),
+              const SizedBox(height: RxSpacing.s12),
+              Row(
+                children: [
+                  _QuickLink(
+                    icon: LucideIcons.eye,
+                    label: 'Positioning',
+                    onTap: () => _open(context, 0),
+                  ),
+                  const SizedBox(width: RxSpacing.s8),
+                  _QuickLink(
+                    icon: LucideIcons.messageSquare,
+                    label: 'Competitive',
+                    onTap: () => _open(context, 1),
+                  ),
+                  const SizedBox(width: RxSpacing.s8),
+                  _QuickLink(
+                    icon: LucideIcons.helpCircle,
+                    label: 'FAQs',
+                    onTap: () => _open(context, 2),
+                  ),
+                ],
+              ),
+              const SizedBox(height: RxSpacing.s8),
+              Text(
+                progressLine,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.labelSmall?.copyWith(
+                  color: const Color(0xFF455C72),
+                  fontSize: 11.0,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -888,72 +729,55 @@ class _ProductCard extends StatelessWidget {
   }
 }
 
-/// Subtle Organic Wave Curve in Bottom-Right Corner of Product Card
-class _CardWavePainter extends CustomPainter {
-  final Color waveColor;
-  final bool isRtl;
+class _QuickLink extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
 
-  const _CardWavePainter({required this.waveColor, this.isRtl = false});
+  const _QuickLink({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-
-    final paint1 = Paint()
-      ..color = waveColor.withValues(alpha: 0.16)
-      ..style = PaintingStyle.fill;
-
-    final path1 = Path();
-    if (!isRtl) {
-      path1.moveTo(w * 0.72, h);
-      path1.cubicTo(
-        w * 0.80, h * 0.76,
-        w * 0.88, h * 0.52,
-        w, h * 0.45,
-      );
-      path1.lineTo(w, h);
-      path1.close();
-    } else {
-      path1.moveTo(w * 0.28, h);
-      path1.cubicTo(
-        w * 0.20, h * 0.76,
-        w * 0.12, h * 0.52,
-        0, h * 0.45,
-      );
-      path1.lineTo(0, h);
-      path1.close();
-    }
-    canvas.drawPath(path1, paint1);
-
-    final paint2 = Paint()
-      ..color = waveColor.withValues(alpha: 0.08)
-      ..style = PaintingStyle.fill;
-
-    final path2 = Path();
-    if (!isRtl) {
-      path2.moveTo(w * 0.60, h);
-      path2.cubicTo(
-        w * 0.72, h * 0.68,
-        w * 0.84, h * 0.38,
-        w, h * 0.30,
-      );
-      path2.lineTo(w, h);
-      path2.close();
-    } else {
-      path2.moveTo(w * 0.40, h);
-      path2.cubicTo(
-        w * 0.28, h * 0.68,
-        w * 0.16, h * 0.38,
-        0, h * 0.30,
-      );
-      path2.lineTo(0, h);
-      path2.close();
-    }
-    canvas.drawPath(path2, paint2);
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Material(
+        color: Colors.white,
+        shape: const StadiumBorder(
+          side: BorderSide(color: Color(0xFFD4E2EE)),
+        ),
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.symmetric(
+              horizontal: 6.0,
+              vertical: 8.0,
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, size: 13.0, color: const Color(0xFF005CA8)),
+                const SizedBox(width: 4.0),
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF142433),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
-
-  @override
-  bool shouldRepaint(covariant _CardWavePainter oldDelegate) =>
-      oldDelegate.waveColor != waveColor || oldDelegate.isRtl != isRtl;
 }
