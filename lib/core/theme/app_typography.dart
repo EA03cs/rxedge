@@ -15,6 +15,23 @@ abstract final class RxTypography {
   static const String fontInter = 'Inter';
   static const String fontArabic = 'IBMPlexSansArabic';
 
+  /// Serif display face (Fraunces) for screen titles and big numbers only.
+  /// Body text and Arabic keep Inter / IBM Plex Sans Arabic.
+  static TextStyle display(
+    double size, {
+    Color color = const Color(0xFF142433),
+    FontWeight weight = FontWeight.w600,
+    double? height,
+  }) {
+    return GoogleFonts.fraunces(
+      fontSize: size,
+      fontWeight: weight,
+      color: color,
+      height: height ?? 1.15,
+      letterSpacing: -0.3,
+    );
+  }
+
   static TextTheme createTextTheme(Color primaryColor, Color secondaryColor, {bool isArabic = false}) {
     TextStyle base(double size, FontWeight weight, double height, {double? letterSpacing}) {
       if (isArabic) {
