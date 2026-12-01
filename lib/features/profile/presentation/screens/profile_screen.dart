@@ -234,7 +234,7 @@ class ProfileScreen extends ConsumerWidget {
           const SizedBox(height: RxSpacing.s12),
           Row(
             children: [
-              Icon(LucideIcons.award, size: 28.0, color: colors.accent),
+              Icon(LucideIcons.award, size: 28.0, color: colors.primary),
               const SizedBox(width: RxSpacing.s10),
               Expanded(
                 child: Column(
