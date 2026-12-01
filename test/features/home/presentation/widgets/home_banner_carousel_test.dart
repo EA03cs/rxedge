@@ -17,9 +17,10 @@ void main() {
     HomeBannerEntity(imageUrl: 'y', title: 'Two', placement: 'carousel'),
   ];
 
-  testWidgets('shows default banner when there is no data', (tester) async {
+  testWidgets('shows nothing when there are no banners', (tester) async {
     await tester.pumpWidget(_wrap(const HomeBannerCarousel(banners: [])));
-    expect(find.text('Welcome to Mentholatum'), findsOneWidget);
+    expect(find.byType(PageView), findsNothing);
+    expect(find.text('Welcome to Mentholatum'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
