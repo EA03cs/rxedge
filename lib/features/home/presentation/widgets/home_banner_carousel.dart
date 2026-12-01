@@ -157,7 +157,6 @@ class _BannerCard extends StatelessWidget {
         children: [
           HomePhoto(
             url: banner.imageUrl.isEmpty ? null : banner.imageUrl,
-            asset: 'assets/images/1-home_header.jpg',
           ),
           DecoratedBox(
             decoration: BoxDecoration(
