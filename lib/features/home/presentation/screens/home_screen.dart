@@ -35,9 +35,9 @@ class HomeScreen extends ConsumerWidget {
     final dashboardAsync = ref.watch(homeControllerProvider);
 
     return Scaffold(
-      backgroundColor: context.rxColors.background,
+      backgroundColor: Colors.transparent,
       body: ColoredBox(
-        color: context.rxColors.background,
+        color: Colors.transparent,
         child: SafeArea(
           top: false,
           bottom: false,
