@@ -130,14 +130,7 @@ class HomeHeader extends ConsumerWidget {
                 children: [
                   Row(
                     children: [
-                      Container(
-                        padding: const EdgeInsetsDirectional.symmetric(horizontal: 10, vertical: 5),
-                        decoration: const BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: RxRadii.borderPill,
-                        ),
-                        child: const MentholatumLogo(height: 20.0),
-                      ),
+                      const MentholatumLogo(height: 26.0, light: true),
                       const Spacer(),
                       Consumer(
                         builder: (context, ref, _) {
