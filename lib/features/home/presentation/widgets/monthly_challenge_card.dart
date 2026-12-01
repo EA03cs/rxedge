@@ -242,10 +242,12 @@ class MonthlyChallengeCard extends StatelessWidget {
                                         builder: (context) {
                                           final rawScope =
                                               challenge.scopeName.trim();
-                                          final scope = rawScope.isNotEmpty
-                                              ? rawScope
-                                              : 'Company';
-                                          final rankLabel = challenge.currentRank > 0 ? 'Rank #${challenge.currentRank} of ${challenge.totalParticipants} in $scope' : 'Unranked in $scope';
+                                          final inScope = rawScope.isNotEmpty
+                                              ? ' in $rawScope'
+                                              : '';
+                                          final rankLabel = challenge.currentRank > 0
+                                              ? 'Rank #${challenge.currentRank} of ${challenge.totalParticipants}$inScope'
+                                              : 'Unranked$inScope';
                                           return Text(
                                             rankLabel,
                                             style: textTheme.bodySmall?.copyWith(
