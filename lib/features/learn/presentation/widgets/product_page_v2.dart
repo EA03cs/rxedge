@@ -7,10 +7,10 @@ import '../../../library/domain/entities/material_item_entity.dart';
 import '../../../library/presentation/screens/pdf_viewer_screen.dart';
 import '../../domain/entities/learning_entities.dart';
 
-const _blue = Color(0xFF005CA8);
-const _ink = Color(0xFF142433);
-const _muted = Color(0xFF6B8196);
-const _body = Color(0xFF2B3F52);
+Color _blue(BuildContext context) => context.rxColors.primary;
+Color _ink(BuildContext context) => context.rxColors.textPrimary;
+Color _muted(BuildContext context) => context.rxColors.textTertiary;
+Color _body(BuildContext context) => context.rxColors.textPrimary;
 
 /// Section chips, in the order of the Product Navigator sheet.
 const productPageSections = <String>[
@@ -225,17 +225,17 @@ class _ProductPageV2State extends State<ProductPageV2> {
           width: 36,
           height: 36,
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.rxColors.surface,
             shape: BoxShape.circle,
             boxShadow: [
               BoxShadow(
-                color: _ink.withValues(alpha: 0.08),
+                color: _ink(context).withValues(alpha: 0.08),
                 blurRadius: 8,
                 offset: const Offset(0, 2),
               ),
             ],
           ),
-          child: Icon(icon, size: 18, color: _ink),
+          child: Icon(icon, size: 18, color: _ink(context)),
         ),
       ),
     );
@@ -251,14 +251,14 @@ class _ProductPageV2State extends State<ProductPageV2> {
             () => Navigator.of(context).maybePop(),
             tooltip: 'Back',
           ),
-          const Expanded(
+          Expanded(
             child: Text(
               'Product Navigator',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
-                color: _ink,
+                color: _ink(context),
               ),
             ),
           ),
@@ -277,8 +277,8 @@ class _ProductPageV2State extends State<ProductPageV2> {
     final brand = n.contains('cool')
         ? const Color(0xFF0EA5E9)
         : n.contains('aqua')
-        ? const Color(0xFF10B981)
-        : _blue;
+        ? context.rxColors.success
+        : _blue(context);
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: _cardDeco(),
@@ -288,7 +288,7 @@ class _ProductPageV2State extends State<ProductPageV2> {
             width: 52,
             height: 62,
             decoration: BoxDecoration(
-              color: const Color(0xFFE9F1F8),
+              color: context.rxColors.surfaceMuted,
               borderRadius: BorderRadius.circular(12),
             ),
             alignment: Alignment.center,
@@ -303,12 +303,12 @@ class _ProductPageV2State extends State<ProductPageV2> {
                   p.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: RxTypography.display(19, color: _ink),
+                  style: RxTypography.display(19, color: _ink(context)),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   _meta,
-                  style: const TextStyle(fontSize: 11.5, color: _muted),
+                  style: TextStyle(fontSize: 11.5, color: _muted(context)),
                 ),
                 if (_tech.isNotEmpty) ...[
                   const SizedBox(height: 6),
@@ -318,15 +318,15 @@ class _ProductPageV2State extends State<ProductPageV2> {
                       vertical: 3,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE9F1F8),
+                      color: context.rxColors.surfaceMuted,
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
                       _tech,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF455C72),
+                        color: context.rxColors.textSecondary,
                       ),
                     ),
                   ),
@@ -355,13 +355,13 @@ class _ProductPageV2State extends State<ProductPageV2> {
               padding: const EdgeInsets.symmetric(horizontal: 14),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: on ? _blue : Colors.white,
+                color: on ? _blue(context) : context.rxColors.surface,
                 borderRadius: BorderRadius.circular(999),
                 boxShadow: on
                     ? null
                     : [
                         BoxShadow(
-                          color: _ink.withValues(alpha: 0.06),
+                          color: _ink(context).withValues(alpha: 0.06),
                           blurRadius: 6,
                           offset: const Offset(0, 2),
                         ),
@@ -372,7 +372,7 @@ class _ProductPageV2State extends State<ProductPageV2> {
                 style: TextStyle(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w600,
-                  color: on ? Colors.white : _body,
+                  color: on ? Colors.white : _body(context),
                 ),
               ),
             ),
@@ -383,11 +383,11 @@ class _ProductPageV2State extends State<ProductPageV2> {
   }
 
   BoxDecoration _cardDeco() => BoxDecoration(
-    color: Colors.white,
+    color: context.rxColors.surface,
     borderRadius: BorderRadius.circular(16),
     boxShadow: [
       BoxShadow(
-        color: _ink.withValues(alpha: 0.07),
+        color: _ink(context).withValues(alpha: 0.07),
         blurRadius: 14,
         offset: const Offset(0, 4),
       ),
@@ -409,11 +409,11 @@ class _ProductPageV2State extends State<ProductPageV2> {
           children: [
             Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 9.5,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.8,
-                color: _muted,
+                color: _muted(context),
               ),
             ),
             const SizedBox(height: 8),
@@ -425,7 +425,7 @@ class _ProductPageV2State extends State<ProductPageV2> {
   }
 
   Widget _text(String t) =>
-      Text(t, style: const TextStyle(fontSize: 12, height: 1.45, color: _body));
+      Text(t, style: TextStyle(fontSize: 12, height: 1.45, color: _body(context)));
 
   Widget _bullets(List<String> items) {
     return Column(
@@ -437,17 +437,17 @@ class _ProductPageV2State extends State<ProductPageV2> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Padding(
-                  padding: EdgeInsets.only(top: 6, right: 8),
-                  child: CircleAvatar(radius: 2.5, backgroundColor: _blue),
+                Padding(
+                  padding: const EdgeInsets.only(top: 6, right: 8),
+                  child: CircleAvatar(radius: 2.5, backgroundColor: _blue(context)),
                 ),
                 Expanded(
                   child: Text(
                     t,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       height: 1.4,
-                      color: _body,
+                      color: _body(context),
                     ),
                   ),
                 ),
@@ -468,7 +468,7 @@ class _ProductPageV2State extends State<ProductPageV2> {
           Container(
             height: 64,
             decoration: BoxDecoration(
-              color: const Color(0xFFE9F1F8),
+              color: context.rxColors.surfaceMuted,
               borderRadius: BorderRadius.circular(10),
             ),
             clipBehavior: Clip.antiAlias,
@@ -483,7 +483,7 @@ class _ProductPageV2State extends State<ProductPageV2> {
                   ),
           ),
           const SizedBox(height: 4),
-          Text(label, style: const TextStyle(fontSize: 9.5, color: _muted)),
+          Text(label, style: TextStyle(fontSize: 9.5, color: _muted(context))),
         ],
       ),
     );
@@ -513,8 +513,8 @@ class _ProductPageV2State extends State<ProductPageV2> {
                   height: 28,
                   decoration: BoxDecoration(
                     color: studies[i].studyType.contains('slide')
-                        ? _blue
-                        : const Color(0xFF52667A),
+                        ? _blue(context)
+                        : context.rxColors.textSecondary,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Icon(
@@ -532,25 +532,25 @@ class _ProductPageV2State extends State<ProductPageV2> {
                     children: [
                       Text(
                         studies[i].title,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: _ink,
+                          color: _ink(context),
                         ),
                       ),
                       Text(
                         studies[i].studyType.contains('slide')
                             ? 'Slides'
                             : 'PDF',
-                        style: const TextStyle(fontSize: 10, color: _muted),
+                        style: TextStyle(fontSize: 10, color: _muted(context)),
                       ),
                     ],
                   ),
                 ),
                 if (studies[i].fileUrl.trim().isNotEmpty)
-                  const Tooltip(
+                  Tooltip(
                     message: 'Open Study',
-                    child: Icon(LucideIcons.download, size: 14, color: _muted),
+                    child: Icon(LucideIcons.download, size: 14, color: _muted(context)),
                   ),
               ],
             ),
@@ -575,10 +575,10 @@ class _ProductPageV2State extends State<ProductPageV2> {
                     Expanded(
                       child: Text(
                         '${i + 1}. ${faqs[i].question}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: _ink,
+                          color: _ink(context),
                         ),
                       ),
                     ),
@@ -587,7 +587,7 @@ class _ProductPageV2State extends State<ProductPageV2> {
                           ? LucideIcons.chevronDown
                           : LucideIcons.chevronRight,
                       size: 14,
-                      color: _muted,
+                      color: _muted(context),
                     ),
                   ],
                 ),
@@ -595,10 +595,10 @@ class _ProductPageV2State extends State<ProductPageV2> {
                   const SizedBox(height: 4),
                   Text(
                     faqs[i].answer,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
                       height: 1.4,
-                      color: _muted,
+                      color: _muted(context),
                     ),
                   ),
                 ],
@@ -622,24 +622,24 @@ class _ProductPageV2State extends State<ProductPageV2> {
               children: [
                 Text(
                   c.competitorName,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: _ink,
+                    color: _ink(context),
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   'They say: ${c.theirClaim}',
-                  style: const TextStyle(fontSize: 11, color: _muted),
+                  style: TextStyle(fontSize: 11, color: _muted(context)),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   c.howToRespond,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11.5,
                     height: 1.4,
-                    color: _body,
+                    color: _body(context),
                   ),
                 ),
               ],
