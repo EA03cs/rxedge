@@ -152,7 +152,7 @@ abstract final class RxTheme {
       colorScheme: ColorScheme(
         brightness: Brightness.dark,
         primary: colors.primary,
-        onPrimary: const Color(0xFF0C1117),
+        onPrimary: Colors.white,
         primaryContainer: colors.primarySoft,
         onPrimaryContainer: colors.primary,
         secondary: colors.textSecondary,
@@ -160,7 +160,7 @@ abstract final class RxTheme {
         secondaryContainer: colors.surfaceMuted,
         onSecondaryContainer: colors.textPrimary,
         tertiary: colors.accent,
-        onTertiary: const Color(0xFF0C1117),
+        onTertiary: Colors.white,
         tertiaryContainer: colors.accentSoft,
         onTertiaryContainer: colors.accent,
         error: colors.error,
@@ -177,7 +177,8 @@ abstract final class RxTheme {
       textTheme: textTheme,
 
       appBarTheme: AppBarTheme(
-        backgroundColor: colors.background,
+        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
         foregroundColor: colors.textPrimary,
         elevation: 0,
         scrolledUnderElevation: 0,
