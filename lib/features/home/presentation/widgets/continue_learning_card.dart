@@ -29,7 +29,7 @@ class ContinueLearningCard extends ConsumerWidget {
     this.recommendedProduct,
   });
 
-  void _openLearning(BuildContext context, WidgetRef ref) {
+  void openLearning(BuildContext context, WidgetRef ref) {
     final products = ref.read(learnControllerProvider).valueOrNull ?? [];
     if (products.isEmpty) {
       Navigator.of(context, rootNavigator: true).push<void>(
@@ -92,7 +92,7 @@ class ContinueLearningCard extends ConsumerWidget {
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(22.0),
         child: InkWell(
-          onTap: () => _openLearning(context, ref),
+          onTap: () => openLearning(context, ref),
           borderRadius: BorderRadius.circular(22.0),
           child: Container(
             width: double.infinity,
@@ -335,7 +335,7 @@ class ContinueLearningCard extends ConsumerWidget {
                     customBackgroundColor: Colors.white,
                     customForegroundColor: const Color(0xFF142433),
                     customBorderRadius: BorderRadius.circular(24.0),
-                    onPressed: () => _openLearning(context, ref),
+                    onPressed: () => openLearning(context, ref),
                   ),
                 ],
               ),
@@ -480,7 +480,7 @@ class ContinueLearningCard extends ConsumerWidget {
                     customBackgroundColor: Colors.white,
                     customForegroundColor: const Color(0xFF142433),
                     customBorderRadius: BorderRadius.circular(24.0),
-                    onPressed: () => _openLearning(context, ref),
+                    onPressed: () => openLearning(context, ref),
                   ),
                 ],
               ),
