@@ -6,294 +6,443 @@ import '../../../../app/theme/theme.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
-import '../../../home/presentation/controllers/home_controller.dart';
-import '../../../home/presentation/widgets/personal_dashboard_card.dart';
-import '../../../home/presentation/widgets/slim_stats_strip.dart';
 import '../../domain/entities/profile_entities.dart';
+import '../controllers/company_ranking_provider.dart';
 import '../controllers/profile_controller.dart';
 
-/// Comprehensive Profile & Settings Screen
+abstract final class _P {
+  static const ink = Color(0xFF12263D);
+  static const muted = Color(0xFF52677D);
+  static const label = Color(0xFF8499AE);
+  static const blue = Color(0xFF0A5AA8);
+  static const cyan = Color(0xFF2FB8D0);
+  static const red = Color(0xFFE8444F);
+}
+
+/// Profile screen (Clear Sight v2): avatar, credits / rank / badges, company
+/// ranking around the rep, and settings. Everything is driven by the server.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = context.rxColors;
-    final textTheme = Theme.of(context).textTheme;
     final l10n = context.l10n;
-
     final profileAsync = ref.watch(profileControllerProvider);
-    // Rep stats moved here from Home (Home v3). Shown once the dashboard has loaded.
-    final repStats = ref.watch(homeControllerProvider).valueOrNull?.stats;
 
     return AppScaffold(
-      appBar: AppBar(
-        title: Text(
-          l10n.profileTitle,
-          style: textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-            color: colors.textPrimary,
+      body: SafeArea(
+        bottom: false,
+        child: profileAsync.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (err, _) => ErrorState(
+            title: l10n.unableLoadProfile,
+            description: err.toString().replaceAll('Exception: ', ''),
+            retryText: l10n.retry,
+            onRetry: () =>
+                ref.read(profileControllerProvider.notifier).refresh(),
           ),
+          data: (profile) {
+            final ranking = ref.watch(companyRankingProvider(profile.id));
+            final rankData = ranking.valueOrNull;
+            return RefreshIndicator(
+              color: _P.blue,
+              onRefresh: () async {
+                ref.invalidate(companyRankingProvider(profile.id));
+                await ref.read(profileControllerProvider.notifier).refresh();
+              },
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(20.0, 0.0, 20.0, 24.0),
+                child: Column(
+                  children: [
+                    _buildHeader(context, profile),
+                    const SizedBox(height: 16.0),
+                    _buildStats(profile, rankData),
+                    if (rankData != null) ...[
+                      const SizedBox(height: 14.0),
+                      _buildRanking(rankData),
+                    ],
+                    const SizedBox(height: 14.0),
+                    _buildSettings(context, ref, profile),
+                    const SizedBox(height: 22.0),
+                    const MentholatumLogo(height: 24.0),
+                    const SizedBox(height: 10.0),
+                    TextButton.icon(
+                      onPressed: () => _confirmLogout(context, ref),
+                      icon: const Icon(LucideIcons.logOut, size: 15.0),
+                      label: Text(l10n.logoutTitle),
+                      style: TextButton.styleFrom(
+                        foregroundColor: _P.muted,
+                        textStyle: const TextStyle(
+                          fontFamily: RxTypography.fontInter,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
         ),
       ),
-      body: profileAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, _) => ErrorState(
-          title: l10n.unableLoadProfile,
-          description: err.toString().replaceAll('Exception: ', ''),
-          retryText: l10n.retry,
-          onRetry: () => ref.read(profileControllerProvider.notifier).refresh(),
+    );
+  }
+
+  Widget _buildHeader(BuildContext context, UserProfileEntity profile) {
+    return Column(
+      children: [
+        Container(
+          width: 86.0,
+          height: 86.0,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFF1E7FD0), Color(0xFF0A5AA8)],
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: _P.blue.withValues(alpha: 0.25),
+                blurRadius: 18.0,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            _initials(profile.displayName),
+            style: RxTypography.display(
+              28.0,
+              color: Colors.white,
+              weight: FontWeight.w700,
+            ),
+          ),
         ),
-        data: (profile) {
-          return RefreshIndicator(
-            color: colors.primary,
-            onRefresh: () => ref.read(profileControllerProvider.notifier).refresh(),
-            child: SingleChildScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsetsDirectional.all(RxSpacing.s16),
-              child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // 1. Rep Profile Card
-                _buildRepCard(context, profile),
-                const SizedBox(height: RxSpacing.s16),
+        const SizedBox(height: 14.0),
+        Text(
+          profile.displayName,
+          textAlign: TextAlign.center,
+          style: RxTypography.display(
+            19.0,
+            color: _P.ink,
+            weight: FontWeight.w700,
+          ),
+        ),
+        if (profile.role.isNotEmpty) ...[
+          const SizedBox(height: 3.0),
+          Text(
+            profile.role,
+            style: const TextStyle(
+              fontFamily: RxTypography.fontInter,
+              fontSize: 12.0,
+              color: _P.muted,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
 
-                if (repStats != null) ...[
-                  SlimStatsStrip(stats: repStats),
-                  const SizedBox(height: RxSpacing.s12),
-                  PersonalDashboardCard(stats: repStats),
-                  const SizedBox(height: RxSpacing.s16),
-                ],
-
-                // 2. Points, Streak & Badges (Amber Accent Strictly Here)
-                _buildPointsAndBadgesCard(context, profile),
-                const SizedBox(height: RxSpacing.s24),
-
-                // 3. Notification Preferences
-                SectionHeader(title: l10n.notificationPreferences),
-                _buildNotificationPrefsCard(context, ref, profile.notificationPreferences),
-                const SizedBox(height: RxSpacing.s24),
-
-                // 5. Storage & Downloads
-                SectionHeader(title: l10n.storageAndDownloads),
-                _buildStorageCard(context, ref, profile),
-                const SizedBox(height: RxSpacing.s24),
-
-                // 6. Security & Company Support
-                SectionHeader(title: l10n.supportAndSecurity),
-                _buildSecurityCard(context),
-                const SizedBox(height: RxSpacing.s24),
-
-                // 7. Logout Button
-                AppButton(
-                  text: l10n.logoutTitle,
-                  leadingIcon: LucideIcons.logOut,
-                  variant: AppButtonVariant.secondary,
-                  onPressed: () => _confirmLogout(context, ref),
+  Widget _buildStats(UserProfileEntity profile, CompanyRankingEntity? rank) {
+    Widget card(String value, String label) => Expanded(
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 62.0),
+            padding: const EdgeInsets.symmetric(vertical: 6.0),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.92),
+              borderRadius: BorderRadius.circular(18.0),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF0A3A6B).withValues(alpha: 0.08),
+                  blurRadius: 16.0,
+                  offset: const Offset(0, 5),
                 ),
-                const SizedBox(height: RxSpacing.s16),
-
-                // 8. App Version Footer
-                Center(
-                  child: Text(
-                    l10n.appVersionLabel,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: colors.textTertiary,
-                      fontSize: 11.5,
-                    ),
+              ],
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  value,
+                  style: RxTypography.display(
+                    20.0,
+                    color: _P.ink,
+                    weight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(height: RxSpacing.s16),
+                const SizedBox(height: 1.0),
+                Text(
+                  label,
+                  style: const TextStyle(
+                    fontFamily: RxTypography.fontInter,
+                    fontSize: 11.0,
+                    color: _P.label,
+                  ),
+                ),
               ],
             ),
           ),
         );
-        },
-      ),
+
+    return Row(
+      children: [
+        card('${profile.points}', 'Credits'),
+        const SizedBox(width: 12.0),
+        card(rank != null ? '#${rank.myRank}' : '-', 'Rank'),
+        const SizedBox(width: 12.0),
+        card('${profile.badges.length}', 'Badges'),
+      ],
     );
   }
 
-  Widget _buildRepCard(BuildContext context, UserProfileEntity profile) {
-    final colors = context.rxColors;
-    final textTheme = Theme.of(context).textTheme;
-    final l10n = context.l10n;
-
-    return AppCard(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Container(
-            width: 56.0,
-            height: 56.0,
-            decoration: BoxDecoration(
-              color: colors.primarySoft,
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: colors.primary.withValues(alpha: 0.25),
-                width: RxShadows.hairlineBorderWidth,
-              ),
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              _initials(profile.displayName),
-              style: textTheme.titleMedium?.copyWith(
-                color: colors.primary,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          const SizedBox(width: RxSpacing.s16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  profile.displayName,
-                  style: textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: colors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: RxSpacing.s2),
-                Text(
-                  profile.role,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: colors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: RxSpacing.s6),
-                Wrap(
-                  spacing: RxSpacing.s8,
-                  runSpacing: RxSpacing.s6,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    StatusBadge(
-                      label: '${l10n.employeeIdLabel}: ${profile.employeeId}',
-                      variant: StatusBadgeVariant.neutral,
-                    ),
-                    if (profile.territory.isNotEmpty)
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(LucideIcons.mapPin, size: 12.0, color: colors.textTertiary),
-                          const SizedBox(width: 4.0),
-                          Flexible(
-                            child: Text(
-                              profile.territory,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: textTheme.bodySmall?.copyWith(
-                                color: colors.textTertiary,
-                                fontSize: 11.5,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPointsAndBadgesCard(BuildContext context, UserProfileEntity profile) {
-    final colors = context.rxColors;
-    final textTheme = Theme.of(context).textTheme;
-    final l10n = context.l10n;
-
-    return AppCard(
+  Widget _buildRanking(CompanyRankingEntity ranking) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(16.0, 14.0, 16.0, 10.0),
+      decoration: _cardDecoration(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.pointsAndBadges,
-                  style: textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: colors.textPrimary,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              const SizedBox(width: RxSpacing.s8),
-              StatusBadge(
-                label: l10n.streakDaysLabel(profile.streakDays),
-                variant: StatusBadgeVariant.accent,
-                icon: LucideIcons.flame,
-              ),
-            ],
-          ),
-          const SizedBox(height: RxSpacing.s12),
-          Row(
-            children: [
-              Icon(LucideIcons.award, size: 28.0, color: colors.primary),
-              const SizedBox(width: RxSpacing.s10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.statPoints(profile.points),
-                      style: RxTypography.display(22.0, color: colors.textPrimary),
-                    ),
-                    Text(
-                      l10n.topTenTerritoryBadge,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: colors.textSecondary,
-                        fontSize: 12.0,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: RxSpacing.s12),
-          const Divider(height: 1.0),
-          const SizedBox(height: RxSpacing.s12),
-          if (profile.badges.isEmpty)
-            Row(
-              children: [
-                Icon(
-                  LucideIcons.award,
-                  size: 16.0,
-                  color: colors.textTertiary,
-                ),
-                const SizedBox(width: RxSpacing.s8),
-                Expanded(
-                  child: Text(
-                    l10n.quarterlyBadgesEmpty,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: colors.textSecondary,
-                    ),
-                  ),
-                ),
-              ],
-            )
-          else
-            Wrap(
-              spacing: RxSpacing.s8,
-              runSpacing: RxSpacing.s8,
-              children: profile.badges.map((badge) {
-                final quarterLabel = badge.quarter != null && badge.year != null
-                    ? ' (Q${badge.quarter} ${badge.year})'
-                    : '';
-                return StatusBadge(
-                  label: '${badge.name}$quarterLabel',
-                  variant: StatusBadgeVariant.accent,
-                  icon: LucideIcons.checkCircle2,
-                );
-              }).toList(),
+          const Text(
+            'COMPANY RANKING',
+            style: TextStyle(
+              fontFamily: RxTypography.fontInter,
+              fontSize: 9.5,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 1.2,
+              color: _P.label,
             ),
+          ),
+          const SizedBox(height: 8.0),
+          for (final row in ranking.rows) _rankRow(row),
         ],
+      ),
+    );
+  }
+
+  Widget _rankRow(RankingEntryEntity row) {
+    final name = row.isMe ? 'You' : row.name;
+    return Container(
+      constraints: const BoxConstraints(minHeight: 44.0),
+      margin: const EdgeInsets.only(bottom: 2.0),
+      padding: const EdgeInsets.symmetric(horizontal: 8.0),
+      decoration: row.isMe
+          ? BoxDecoration(
+              borderRadius: BorderRadius.circular(14.0),
+              gradient: const LinearGradient(
+                colors: [Color(0xFFDCEBF8), Color(0x00DCEBF8)],
+              ),
+            )
+          : null,
+      child: Row(
+        children: [
+          SizedBox(
+            width: 22.0,
+            child: Text(
+              '${row.rank}',
+              style: RxTypography.display(
+                14.0,
+                color: row.isMe ? _P.blue : _P.label,
+                weight: FontWeight.w600,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8.0),
+          Container(
+            width: 30.0,
+            height: 30.0,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: row.isMe ? _P.blue : _P.cyan,
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              row.isMe ? 'Y' : row.initials.substring(0, 1),
+              style: const TextStyle(
+                fontFamily: RxTypography.fontInter,
+                fontSize: 12.0,
+                fontWeight: FontWeight.w700,
+                color: Colors.white,
+              ),
+            ),
+          ),
+          const SizedBox(width: 10.0),
+          Expanded(
+            child: Text(
+              name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontFamily: RxTypography.fontInter,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w600,
+                color: _P.ink,
+              ),
+            ),
+          ),
+          Text(
+            '${row.points}',
+            style: RxTypography.display(
+              15.0,
+              color: _P.blue,
+              weight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSettings(
+    BuildContext context,
+    WidgetRef ref,
+    UserProfileEntity profile,
+  ) {
+    final prefs = profile.notificationPreferences;
+    final anyOn = prefs.newMaterials ||
+        prefs.monthlyChallenges ||
+        prefs.feedbackReplies ||
+        prefs.quizReminders;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 6.0),
+      decoration: _cardDecoration(),
+      child: Column(
+        children: [
+          _settingRow(
+            icon: LucideIcons.bell,
+            color: _P.cyan,
+            title: 'Notifications',
+            trailing: _chip(anyOn ? 'On' : 'Off', filled: anyOn),
+            onTap: () => _showNotificationsSheet(context),
+          ),
+          _settingRow(
+            icon: LucideIcons.lifeBuoy,
+            color: _P.red,
+            title: 'Contact Marketing',
+            trailing: const Icon(
+              LucideIcons.chevronRight,
+              size: 16.0,
+              color: _P.label,
+            ),
+            onTap: () => _showContactMarketingModal(context),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _chip(String text, {bool filled = false}) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 6.0),
+      decoration: BoxDecoration(
+        color: filled ? _P.blue : const Color(0xFFE6EEF6),
+        borderRadius: BorderRadius.circular(14.0),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontFamily: RxTypography.fontInter,
+          fontSize: 11.0,
+          fontWeight: FontWeight.w600,
+          color: filled ? Colors.white : _P.muted,
+        ),
+      ),
+    );
+  }
+
+  Widget _settingRow({
+    required IconData icon,
+    required Color color,
+    required String title,
+    required Widget trailing,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14.0),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 53.0),
+        child: Row(
+          children: [
+            Container(
+              width: 34.0,
+              height: 34.0,
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: BorderRadius.circular(11.0),
+              ),
+              child: Icon(icon, size: 16.0, color: Colors.white),
+            ),
+            const SizedBox(width: 12.0),
+            Expanded(
+              child: Text(
+                title,
+                style: const TextStyle(
+                  fontFamily: RxTypography.fontInter,
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w600,
+                  color: _P.ink,
+                ),
+              ),
+            ),
+            trailing,
+          ],
+        ),
+      ),
+    );
+  }
+
+  BoxDecoration _cardDecoration() => BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.92),
+        borderRadius: BorderRadius.circular(22.0),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF0A3A6B).withValues(alpha: 0.08),
+            blurRadius: 18.0,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      );
+
+  void _showNotificationsSheet(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(borderRadius: RxRadii.borderSheet),
+      builder: (ctx) => Consumer(
+        builder: (ctx, ref, _) {
+          final profile = ref.watch(profileControllerProvider).valueOrNull;
+          if (profile == null) return const SizedBox.shrink();
+          return SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 12.0),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    ctx.l10n.notificationPreferences,
+                    style: RxTypography.display(
+                      18.0,
+                      color: _P.ink,
+                      weight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 10.0),
+                  _buildNotificationPrefsCard(
+                    ctx,
+                    ref,
+                    profile.notificationPreferences,
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
       ),
     );
   }
@@ -404,166 +553,6 @@ class ProfileScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildStorageCard(
-    BuildContext context,
-    WidgetRef ref,
-    UserProfileEntity profile,
-  ) {
-    final colors = context.rxColors;
-    final textTheme = Theme.of(context).textTheme;
-    final l10n = context.l10n;
-
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Row(
-                  children: [
-                    Icon(LucideIcons.hardDrive, size: 18.0, color: colors.textSecondary),
-                    const SizedBox(width: RxSpacing.s10),
-                    Expanded(
-                      child: Text(
-                        l10n.offlineStorageUsed(profile.formattedStorageSize),
-                        style: textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: colors.textPrimary,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: RxSpacing.s8),
-              StatusBadge(
-                label: profile.storageUsageBytes > 0
-                    ? l10n.storageStatusDownloaded
-                    : l10n.storageStatusEmpty,
-                variant: profile.storageUsageBytes > 0
-                    ? StatusBadgeVariant.info
-                    : StatusBadgeVariant.neutral,
-              ),
-            ],
-          ),
-          const SizedBox(height: RxSpacing.s12),
-          Text(
-            l10n.offlineStorageDesc,
-            style: textTheme.bodySmall?.copyWith(
-              color: colors.textSecondary,
-              height: 1.35,
-            ),
-          ),
-          const SizedBox(height: RxSpacing.s16),
-          AppButton(
-            text: l10n.btnClearDownloads,
-            variant: AppButtonVariant.secondary,
-            leadingIcon: LucideIcons.trash2,
-            isFullWidth: false,
-            onPressed: profile.storageUsageBytes <= 0
-                ? null
-                : () => _confirmClearDownloads(context, ref),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSecurityCard(BuildContext context) {
-    final colors = context.rxColors;
-    final textTheme = Theme.of(context).textTheme;
-    final l10n = context.l10n;
-
-    return AppCard(
-      child: Column(
-        children: [
-          // Change password
-          InkWell(
-            onTap: () => _showChangePasswordModal(context),
-            borderRadius: RxRadii.borderButton,
-            child: Padding(
-              padding: const EdgeInsetsDirectional.symmetric(vertical: RxSpacing.s8),
-              child: Row(
-                children: [
-                  Icon(LucideIcons.keyRound, size: 18.0, color: colors.textSecondary),
-                  const SizedBox(width: RxSpacing.s12),
-                  Expanded(
-                    child: Text(
-                      l10n.changePasswordTitle,
-                      style: textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: colors.textPrimary,
-                      ),
-                    ),
-                  ),
-                  Icon(context.chevronForward, size: 18.0, color: colors.textTertiary),
-                ],
-              ),
-            ),
-          ),
-          const Divider(height: 1.0),
-          // Contact Marketing
-          InkWell(
-            onTap: () => _showContactMarketingModal(context),
-            borderRadius: RxRadii.borderButton,
-            child: Padding(
-              padding: const EdgeInsetsDirectional.symmetric(vertical: RxSpacing.s8),
-              child: Row(
-                children: [
-                  Icon(LucideIcons.helpCircle, size: 18.0, color: colors.textSecondary),
-                  const SizedBox(width: RxSpacing.s12),
-                  Expanded(
-                    child: Text(
-                      l10n.contactMarketingTitle,
-                      style: textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: colors.textPrimary,
-                      ),
-                    ),
-                  ),
-                  Icon(context.chevronForward, size: 18.0, color: colors.textTertiary),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _confirmClearDownloads(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.btnClearDownloads),
-        content: Text(l10n.clearDownloadsConfirm),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(l10n.cancel),
-          ),
-          TextButton(
-            onPressed: () async {
-              Navigator.of(ctx).pop();
-              await ref.read(profileControllerProvider.notifier).clearDownloads();
-              if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(l10n.downloadsClearedToast)),
-                );
-              }
-            },
-            child: Text(l10n.btnClear),
-          ),
-        ],
-      ),
-    );
-  }
-
   void _confirmLogout(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     showDialog<void>(
@@ -584,48 +573,6 @@ class ProfileScreen extends ConsumerWidget {
             child: Text(l10n.logoutTitle),
           ),
         ],
-      ),
-    );
-  }
-
-  void _showChangePasswordModal(BuildContext context) {
-    final l10n = context.l10n;
-    final textTheme = Theme.of(context).textTheme;
-    final colors = context.rxColors;
-
-    showModalBottomSheet<void>(
-      context: context,
-      shape: const RoundedRectangleBorder(borderRadius: RxRadii.borderSheet),
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsetsDirectional.all(RxSpacing.s20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l10n.changePasswordTitle,
-                style: textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: colors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: RxSpacing.s8),
-              Text(
-                l10n.changePasswordDesc,
-                style: textTheme.bodyMedium?.copyWith(
-                  color: colors.textSecondary,
-                  height: 1.45,
-                ),
-              ),
-              const SizedBox(height: RxSpacing.s16),
-              AppButton(
-                text: l10n.btnClose,
-                onPressed: () => Navigator.of(ctx).pop(),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }
