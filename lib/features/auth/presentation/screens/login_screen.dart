@@ -183,7 +183,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       l10n.loginTagline,
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontFamily: RxTypography.fontInter,
                         fontSize: 12.0,
                         color: _LoginPalette.muted,
                       ),
@@ -242,7 +241,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           Text(
             l10n.loginSubtitleV2,
             style: const TextStyle(
-              fontFamily: RxTypography.fontInter,
               fontSize: 11.5,
               color: _LoginPalette.muted,
             ),
@@ -324,7 +322,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         l10n.loginForgotV2,
                         textAlign: TextAlign.center,
                         style: const TextStyle(
-                          fontFamily: RxTypography.fontInter,
                           fontSize: 11.0,
                           color: _LoginPalette.muted,
                         ),
@@ -343,7 +340,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget _fieldLabel(String text) => Text(
     text,
     style: const TextStyle(
-      fontFamily: RxTypography.fontInter,
       fontSize: 11.5,
       fontWeight: FontWeight.w600,
       color: _LoginPalette.ink,
@@ -366,7 +362,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             child: Text(
               text,
               style: const TextStyle(
-                fontFamily: RxTypography.fontInter,
                 fontSize: 12.0,
                 fontWeight: FontWeight.w500,
                 color: Color(0xFFB3141F),
@@ -444,7 +439,6 @@ class _V2FieldState extends State<_V2Field> {
                   onChanged: widget.onChanged,
                   onFieldSubmitted: widget.onSubmitted,
                   style: const TextStyle(
-                    fontFamily: RxTypography.fontInter,
                     fontSize: 13.0,
                     fontWeight: FontWeight.w500,
                     color: _LoginPalette.ink,
@@ -457,7 +451,6 @@ class _V2FieldState extends State<_V2Field> {
                     filled: false,
                     hintText: widget.hint,
                     hintStyle: const TextStyle(
-                      fontFamily: RxTypography.fontInter,
                       fontSize: 12.5,
                       color: Color(0xFF859CB0),
                     ),
@@ -486,7 +479,6 @@ class _V2FieldState extends State<_V2Field> {
             child: Text(
               widget.errorText!,
               style: const TextStyle(
-                fontFamily: RxTypography.fontInter,
                 fontSize: 11.0,
                 color: Color(0xFFE62134),
               ),
@@ -546,7 +538,6 @@ class _SignInButton extends StatelessWidget {
                     Text(
                       label,
                       style: const TextStyle(
-                        fontFamily: RxTypography.fontInter,
                         fontSize: 12.5,
                         fontWeight: FontWeight.w700,
                         color: Colors.white,

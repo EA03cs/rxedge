@@ -33,6 +33,16 @@ Future<void> loadRenderFonts() async {
     await load('Inter_$v', 'inter.ttf');
   }
   await load('Inter', 'inter.ttf');
+  const poppins = {
+    'regular': 'Poppins-Regular.ttf',
+    '500': 'Poppins-Medium.ttf',
+    '600': 'Poppins-SemiBold.ttf',
+    '700': 'Poppins-Bold.ttf',
+    '800': 'Poppins-Bold.ttf',
+  };
+  for (final e in poppins.entries) {
+    await load('Poppins_${e.key}', e.value);
+  }
   await load('packages/lucide_icons/Lucide', 'lucide.ttf');
   await load('MaterialIcons', 'MaterialIcons-Regular.otf');
 }
