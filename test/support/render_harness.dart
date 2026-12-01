@@ -59,12 +59,26 @@ Widget renderApp(
       theme: dark ? RxTheme.dark() : RxTheme.light(),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: RepaintBoundary(key: _boundaryKey, child: RxBackdrop(child: child)),
+      builder: (context, w) => MediaQuery(
+        data: MediaQuery.of(
+          context,
+        ).copyWith(textScaler: TextScaler.linear(_textScale)),
+        child: w!,
+      ),
+      home: RepaintBoundary(
+        key: _boundaryKey,
+        child: RxBackdrop(child: child),
+      ),
     ),
   );
 }
 
 final _boundaryKey = GlobalKey();
+
+/// Text scale for renders: `--dart-define=RX_TEXT_SCALE=1.3`.
+final double _textScale = double.parse(
+  const String.fromEnvironment('RX_TEXT_SCALE', defaultValue: '1.0'),
+);
 
 /// Pumps [app] at [width] x [height] logical px and saves
 /// `<renderDir>/<name>_<width>.png`.
@@ -83,16 +97,20 @@ Future<void> renderAt(
   await tester.pumpWidget(app);
   await tester.pump(const Duration(milliseconds: 100));
   if (beforeCapture != null) await beforeCapture(tester);
-  await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+  await tester.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 300)),
+  );
   await tester.pump(const Duration(milliseconds: 600));
   await tester.runAsync(() async {
-    final boundary = _boundaryKey.currentContext!.findRenderObject()!
-        as RenderRepaintBoundary;
+    final boundary =
+        _boundaryKey.currentContext!.findRenderObject()!
+            as RenderRepaintBoundary;
     final image = await boundary.toImage(pixelRatio: 1.0);
     final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
     Directory(renderDir).createSync(recursive: true);
-    File('$renderDir/${name}_${width.toInt()}.png')
-        .writeAsBytesSync(bytes!.buffer.asUint8List());
+    File(
+      '$renderDir/${name}_${width.toInt()}.png',
+    ).writeAsBytesSync(bytes!.buffer.asUint8List());
   });
   await tester.pumpWidget(const SizedBox.shrink());
   await tester.pump(const Duration(seconds: 2));
