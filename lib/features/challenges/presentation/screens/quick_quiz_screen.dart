@@ -86,8 +86,8 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
 
   QuizBreakdownFilter _defaultFilter(QuizSubmissionResultEntity r) =>
       r.answers.any((a) => !a.isCorrect)
-          ? QuizBreakdownFilter.incorrectOnly
-          : QuizBreakdownFilter.all;
+      ? QuizBreakdownFilter.incorrectOnly
+      : QuizBreakdownFilter.all;
 
   @override
   void initState() {
@@ -146,7 +146,9 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
       _loadError = null;
     });
 
-    final result = await ref.read(challengesRepositoryProvider).getQuizById(_quiz.id);
+    final result = await ref
+        .read(challengesRepositoryProvider)
+        .getQuizById(_quiz.id);
     if (!mounted) return;
 
     result.when(
@@ -262,7 +264,8 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
     setState(() {
       _currentIndex--;
       _selectedOptionIndex = _userAnswers[_currentIndex];
-      _isAnswerSubmitted = _selectedOptionIndex != null &&
+      _isAnswerSubmitted =
+          _selectedOptionIndex != null &&
           !_quiz.questions[_currentIndex].isServerEvaluated;
     });
   }
@@ -281,12 +284,9 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
       final selectedOptionId = selectedIdx < q.optionIds.length
           ? q.optionIds[selectedIdx]
           : (selectedIdx < q.options.length
-              ? q.options[selectedIdx]
-              : '$selectedIdx');
-      payload.add({
-        'questionId': q.id,
-        'selectedOptionId': selectedOptionId,
-      });
+                ? q.options[selectedIdx]
+                : '$selectedIdx');
+      payload.add({'questionId': q.id, 'selectedOptionId': selectedOptionId});
     }
 
     setState(() {
@@ -423,6 +423,7 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
       },
     );
   }
+
   @override
   Widget build(BuildContext context) {
     if (_isFinished && _serverResult != null) {
@@ -517,24 +518,36 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
             // v2 Clear Sight: round close pill, thick progress, n/N counter
             InkWell(
               onTap: () => Navigator.of(context).pop(),
-              customBorder: const CircleBorder(),
+              customBorder: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14.0),
+              ),
               child: Container(
-                width: 36.0,
-                height: 36.0,
+                width: 38.0,
+                height: 38.0,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: colors.surface,
-                  shape: BoxShape.circle,
+                  borderRadius: BorderRadius.circular(14.0),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.08),
+                      blurRadius: 10.0,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
                 ),
-                child: Icon(LucideIcons.x,
-                    size: 18.0, color: colors.primaryPressed),
+                child: Icon(
+                  LucideIcons.x,
+                  size: 18.0,
+                  color: colors.primaryPressed,
+                ),
               ),
             ),
             const SizedBox(width: RxSpacing.s12),
             Expanded(
               child: ProgressBar(
                 value: progress,
-                height: 4.0,
+                height: 7.0,
                 color: colors.primary,
               ),
             ),
@@ -601,7 +614,10 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                   const SizedBox(height: RxSpacing.s12),
                   Text(
                     currentQuestion.question,
-                    style: RxTypography.display(19.0, color: colors.textPrimary),
+                    style: RxTypography.display(
+                      19.0,
+                      color: colors.textPrimary,
+                    ),
                   ),
                   const SizedBox(height: RxSpacing.s24),
 
@@ -631,7 +647,12 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
           ),
           // v2 Clear Sight sticky footer: Back + Next
           Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(16.0, 8.0, 16.0, 16.0),
+            padding: const EdgeInsetsDirectional.fromSTEB(
+              16.0,
+              8.0,
+              16.0,
+              16.0,
+            ),
             child: Row(
               children: [
                 SizedBox(
@@ -648,18 +669,20 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                 const SizedBox(width: 12.0),
                 Expanded(
                   child: Opacity(
-                    opacity: (_isAnswerSubmitted ||
+                    opacity:
+                        (_isAnswerSubmitted ||
                             (currentQuestion.isServerEvaluated &&
                                 _selectedOptionIndex != null))
                         ? 1.0
                         : 0.45,
                     child: _pillButton(
-                    context,
+                      context,
                       text: _currentIndex < totalQuestions - 1
                           ? context.l10n.next
                           : context.l10n.quizFinishButton,
                       primary: true,
-                      onPressed: (_isSubmitting ||
+                      onPressed:
+                          (_isSubmitting ||
                               !(_isAnswerSubmitted ||
                                   (currentQuestion.isServerEvaluated &&
                                       _selectedOptionIndex != null)))
@@ -699,12 +722,20 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
         bg = colors.successSoft;
         border = colors.success;
         text = colors.textPrimary;
-        trailingIcon = Icon(LucideIcons.checkCircle2, size: 18.0, color: colors.success);
+        trailingIcon = Icon(
+          LucideIcons.checkCircle2,
+          size: 18.0,
+          color: colors.success,
+        );
       } else if (isSelected && !isCorrect) {
         bg = colors.errorSoft;
         border = colors.error;
         text = colors.textPrimary;
-        trailingIcon = Icon(LucideIcons.xCircle, size: 18.0, color: colors.error);
+        trailingIcon = Icon(
+          LucideIcons.xCircle,
+          size: 18.0,
+          color: colors.error,
+        );
       } else {
         bg = colors.surfaceMuted;
         text = colors.textTertiary;
@@ -745,8 +776,7 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                       : Border.all(color: colors.border, width: 1.5),
                 ),
                 child: selectedPending
-                    ? Icon(LucideIcons.check,
-                        size: 14.0, color: colors.primary)
+                    ? Icon(LucideIcons.check, size: 14.0, color: colors.primary)
                     : null,
               ),
               const SizedBox(width: RxSpacing.s12),
@@ -754,7 +784,8 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                 child: Text(
                   optionText,
                   style: textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
                     color: text,
                     height: 1.4,
                   ),
@@ -785,7 +816,9 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
         color: isCorrect ? colors.successSoft : colors.primarySoft,
         borderRadius: RxRadii.borderCard,
         border: Border.all(
-          color: isCorrect ? colors.success.withValues(alpha: 0.3) : colors.primary.withValues(alpha: 0.3),
+          color: isCorrect
+              ? colors.success.withValues(alpha: 0.3)
+              : colors.primary.withValues(alpha: 0.3),
           width: RxShadows.hairlineBorderWidth,
         ),
       ),
@@ -803,7 +836,9 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  isCorrect ? l10n.correctRecallLabel : l10n.clinicalRationaleLabel,
+                  isCorrect
+                      ? l10n.correctRecallLabel
+                      : l10n.clinicalRationaleLabel,
                   style: textTheme.labelSmall?.copyWith(
                     fontWeight: FontWeight.w700,
                     color: isCorrect ? colors.success : colors.primary,
@@ -847,9 +882,7 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
               : null,
           color: primary ? null : colors.surface.withValues(alpha: 0.7),
           borderRadius: BorderRadius.circular(24.0),
-          border: primary
-              ? null
-              : Border.all(color: colors.border, width: 1.0),
+          border: primary ? null : Border.all(color: colors.border, width: 1.0),
           boxShadow: primary
               ? [
                   BoxShadow(
@@ -902,7 +935,11 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
     );
   }
 
-  Widget _resultStatusSquare(BuildContext context, bool ok, {double size = 33.0}) {
+  Widget _resultStatusSquare(
+    BuildContext context,
+    bool ok, {
+    double size = 33.0,
+  }) {
     final colors = context.rxColors;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final greenOk = isDark ? colors.success : _green;
@@ -938,8 +975,8 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
     final score = hasEvaluatedAnswers
         ? serverResult.answers.where((a) => a.isCorrect).length
         : (total > 0
-            ? ((serverResult.scorePercentage / 100.0) * total).round()
-            : 0);
+              ? ((serverResult.scorePercentage / 100.0) * total).round()
+              : 0);
     final percent = (serverResult.scorePercentage / 100.0).clamp(0.0, 1.0);
     final passed = serverResult.isPassed;
     final pointsEarned = serverResult.pointsAwarded;
@@ -952,7 +989,12 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
           SliverFillRemaining(
             hasScrollBody: false,
             child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(16.0, 24.0, 16.0, 20.0),
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                16.0,
+                24.0,
+                16.0,
+                20.0,
+              ),
               child: Column(
                 children: [
                   // Badge, score and headline
@@ -960,12 +1002,20 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                   const SizedBox(height: 10.0),
                   Text(
                     '${(percent * 100).toInt()}%',
-                    style: RxTypography.display(44.0, color: colors.textPrimary),
+                    style: RxTypography.display(
+                      44.0,
+                      color: colors.textPrimary,
+                    ),
                   ),
                   const SizedBox(height: 2.0),
                   Text(
-                    passed ? context.l10n.quizPassed : context.l10n.quizNotPassedYet,
-                    style: RxTypography.display(26.0, color: colors.textPrimary),
+                    passed
+                        ? context.l10n.quizPassed
+                        : context.l10n.quizNotPassedYet,
+                    style: RxTypography.display(
+                      26.0,
+                      color: colors.textPrimary,
+                    ),
                   ),
                   const SizedBox(height: 6.0),
                   Text(
@@ -986,12 +1036,14 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                       _scoreChip(
                         pointsEarned > 0
                             ? context.l10n.quizCreditsEarned(pointsEarned)
-                            : (passed ? context.l10n.quizCreditsClaimed : context.l10n.quizCreditsNone),
+                            : (passed
+                                  ? context.l10n.quizCreditsClaimed
+                                  : context.l10n.quizCreditsNone),
                         pointsEarned > 0 ? greenOk : colors.textSecondary,
                         background: isDark
                             ? (pointsEarned > 0
-                                ? colors.successSoft
-                                : Colors.white.withValues(alpha: 0.08))
+                                  ? colors.successSoft
+                                  : Colors.white.withValues(alpha: 0.08))
                             : null,
                       ),
                       _scoreChip(
@@ -1008,7 +1060,12 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                   // Your answers
                   Container(
                     width: double.infinity,
-                    padding: const EdgeInsetsDirectional.fromSTEB(16.0, 14.0, 16.0, 6.0),
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                      16.0,
+                      14.0,
+                      16.0,
+                      6.0,
+                    ),
                     decoration: BoxDecoration(
                       color: colors.surface,
                       borderRadius: BorderRadius.circular(20.0),
@@ -1038,7 +1095,9 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                             Divider(
                               height: 1.0,
                               thickness: 1.0,
-                              color: isDark ? colors.border : const Color(0xFFE6EEF5),
+                              color: isDark
+                                  ? colors.border
+                                  : const Color(0xFFE6EEF5),
                             ),
                           InkWell(
                             onTap: () => setState(() {
@@ -1051,7 +1110,10 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                               ),
                               child: Row(
                                 children: [
-                                  _resultStatusSquare(context, evaluations[i].isCorrect),
+                                  _resultStatusSquare(
+                                    context,
+                                    evaluations[i].isCorrect,
+                                  ),
                                   const SizedBox(width: 14.0),
                                   Expanded(
                                     child: Text(
@@ -1059,14 +1121,15 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
-                                        fontSize: 16.0,
+                                        fontSize: 13.5,
                                         fontWeight: FontWeight.w600,
                                         color: colors.textPrimary,
                                       ),
                                     ),
                                   ),
                                   Icon(
-                                    Directionality.of(context) == TextDirection.rtl
+                                    Directionality.of(context) ==
+                                            TextDirection.rtl
                                         ? LucideIcons.chevronLeft
                                         : LucideIcons.chevronRight,
                                     size: 18.0,
@@ -1125,8 +1188,8 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
 
     final selectedAnswerText =
         (chosenIndex >= 0 && chosenIndex < q.options.length)
-            ? q.options[chosenIndex]
-            : evalMatch?.selectedOptionText;
+        ? q.options[chosenIndex]
+        : evalMatch?.selectedOptionText;
 
     final bool isCorrect = evalMatch?.isCorrect ?? false;
 
@@ -1166,17 +1229,18 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
 
   List<_QuestionEvaluationData> _allEvaluations(AppLocalizations l10n) {
     return _quiz.questions.isNotEmpty
-        ? List.generate(
-            _quiz.questions.length,
-            (i) => _evaluateQuestion(i),
-          )
+        ? List.generate(_quiz.questions.length, (i) => _evaluateQuestion(i))
         : [
             for (int i = 0; i < (_serverResult?.answers.length ?? 0); i++)
               _QuestionEvaluationData(
                 index: i,
                 question: QuizQuestionEntity(
                   id: _serverResult!.answers[i].questionId,
-                  question: _serverResult!.answers[i].questionText?.trim().isNotEmpty == true
+                  question:
+                      _serverResult!.answers[i].questionText
+                              ?.trim()
+                              .isNotEmpty ==
+                          true
                       ? _serverResult!.answers[i].questionText!
                       : l10n.questionNumber(i + 1),
                   options: const [],
@@ -1184,7 +1248,8 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                   explanation: _serverResult!.answers[i].explanation ?? '',
                 ),
                 chosenIndex: -1,
-                selectedAnswerText: _serverResult!.answers[i].selectedOptionText,
+                selectedAnswerText:
+                    _serverResult!.answers[i].selectedOptionText,
                 correctIndex: -1,
                 correctAnswerText: _serverResult!.answers[i].correctOptionText,
                 isCorrect: _serverResult!.answers[i].isCorrect,
@@ -1225,7 +1290,9 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
               vertical: 5.5,
             ),
             decoration: BoxDecoration(
-              color: selected ? colors.primary : (isDark ? colors.surfaceMuted : const Color(0xFFE5EEF4)),
+              color: selected
+                  ? colors.primary
+                  : (isDark ? colors.surfaceMuted : const Color(0xFFE5EEF4)),
               borderRadius: BorderRadius.circular(999.0),
             ),
             child: Text(
@@ -1264,7 +1331,11 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                     color: colors.surface,
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(context.arrowBack, size: 18.0, color: colors.textPrimary),
+                  child: Icon(
+                    context.arrowBack,
+                    size: 18.0,
+                    color: colors.textPrimary,
+                  ),
                 ),
               ),
               const SizedBox(width: 12.0),
@@ -1283,9 +1354,18 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
-                tab(context.l10n.quizTabIncorrect(incorrectCount), QuizBreakdownFilter.incorrectOnly),
-                tab(context.l10n.quizTabCorrect(correctCount), QuizBreakdownFilter.correctOnly),
-                tab(context.l10n.quizTabAll(totalCount), QuizBreakdownFilter.all),
+                tab(
+                  context.l10n.quizTabIncorrect(incorrectCount),
+                  QuizBreakdownFilter.incorrectOnly,
+                ),
+                tab(
+                  context.l10n.quizTabCorrect(correctCount),
+                  QuizBreakdownFilter.correctOnly,
+                ),
+                tab(
+                  context.l10n.quizTabAll(totalCount),
+                  QuizBreakdownFilter.all,
+                ),
               ],
             ),
           ),
@@ -1324,7 +1404,10 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
               ),
           const SizedBox(height: 4.0),
           Text(
-            context.l10n.quizReviewFooter(serverResult.scorePercentage.round(), passMark),
+            context.l10n.quizReviewFooter(
+              serverResult.scorePercentage.round(),
+              passMark,
+            ),
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 11.0,
@@ -1450,28 +1533,6 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                     greenOk,
                     greenOkSoft,
                   ),
-                if (data.explanation.trim().isNotEmpty)
-                  Container(
-                    width: double.infinity,
-                    margin: const EdgeInsetsDirectional.only(top: 7.0),
-                    padding: const EdgeInsetsDirectional.symmetric(
-                      horizontal: 10.0,
-                      vertical: 7.0,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isDark ? colors.surfaceMuted : const Color(0xFFEEF5FB),
-                      borderRadius: BorderRadius.circular(8.0),
-                    ),
-                    child: Text(
-                      data.explanation.trim(),
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w500,
-                        color: colors.textSecondary,
-                        height: 1.35,
-                      ),
-                    ),
-                  ),
               ],
             ),
           ),
@@ -1479,7 +1540,6 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
       ),
     );
   }
-
 }
 
 /// Hexagon badge used on the quiz result hero (stands in for the v2 3D badge).
