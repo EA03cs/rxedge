@@ -395,9 +395,7 @@ class _OptionCard extends StatelessWidget {
             ),
           ),
           Icon(
-            Directionality.of(context) == TextDirection.rtl
-                ? LucideIcons.chevronLeft
-                : LucideIcons.chevronRight,
+            LucideIcons.chevronRight,
             size: 16.0,
             color: colors.textTertiary,
           ),
