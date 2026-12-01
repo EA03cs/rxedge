@@ -166,7 +166,9 @@ class ChallengesRepositoryImpl implements ChallengesRepository {
         _memoryObjection = stale.toDomain();
         return Result.success(_memoryObjection!);
       }
-      return Result.success(ChallengesRemoteDatasourceImpl.defaultRohtoObjection.toDomain());
+      return const Result.failure(
+        NotFoundFailure(debugMessage: 'No objection of the month published'),
+      );
     }
   }
 
