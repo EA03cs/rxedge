@@ -2440,6 +2440,18 @@ abstract class AppLocalizations {
   /// **'Incorrect'**
   String get statusIncorrect;
 
+  /// No description provided for @quizAnswerAllQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer every question before finishing the quiz.'**
+  String get quizAnswerAllQuestions;
+
+  /// No description provided for @photoTooLargeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'That photo is too large. Choose one under 10 MB.'**
+  String get photoTooLargeMessage;
+
   /// No description provided for @notAnsweredLabel.
   ///
   /// In en, this message translates to:
