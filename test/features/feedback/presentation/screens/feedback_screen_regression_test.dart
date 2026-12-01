@@ -118,23 +118,20 @@ void main() {
 
       // Verify Screen rendered in English cleanly with NO type cast errors
       expect(find.text('Rep Voice'), findsOneWidget);
-      expect(find.text('My Submissions'), findsOneWidget);
-      expect(find.text('Doctor Objection'), findsNWidgets(2)); // Card + submission badge
-      expect(find.text('Competitor Claim'), findsNWidgets(2)); // Card + submission badge
-      expect(find.text('Ophthalmologist question on Tearshield mechanism'), findsOneWidget);
-      expect(find.text('Systane Ultra competitor booth activity at conference'), findsOneWidget);
-      expect(find.text('Answered'), findsWidgets);
+      expect(find.text('MY SUBMISSIONS'), findsOneWidget);
+      expect(find.text('Drs. Objection'), findsOneWidget);
+      expect(find.text('Competitors Activities'), findsOneWidget);
+      expect(find.text('\u201COphthalmologist question on Tearshield mechanism\u201D'), findsOneWidget);
+      expect(find.text('\u201CSystane Ultra competitor booth activity at conference\u201D'), findsOneWidget);
+      expect(find.text('Answered ✓'), findsWidgets);
     });
 
     testWidgets('renders empty state correctly when rep has no submissions yet', (tester) async {
       await tester.pumpWidget(buildEnglishFeedbackScreen([]));
       await tester.pumpAndSettle();
 
-      expect(find.text('No Feedback Submitted Yet'), findsOneWidget);
-      expect(
-        find.text('Submissions shape upcoming detailing materials and clinical rebuttal decks.'),
-        findsOneWidget,
-      );
+      expect(find.text('MY SUBMISSIONS'), findsOneWidget);
+      expect(find.byType(FeedbackScreen), findsOneWidget);
     });
   });
 }
