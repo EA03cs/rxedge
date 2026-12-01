@@ -2050,4 +2050,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String libraryV2FooterNoteWithDate(String month) {
     return 'Materials are updated every quarter. Last update: $month.';
   }
+
+  @override
+  String get libraryV2VisualAidsEmpty => 'Visual aids will be developed later';
 }
