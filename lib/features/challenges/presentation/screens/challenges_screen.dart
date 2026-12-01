@@ -84,12 +84,38 @@ class _ChallengesScreenState extends ConsumerState<ChallengesScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // 1. Top Bar: History Button (Elevated circular button)
+                    // 1. v2 Clear Sight header: serif title + subtitle, history button at the end
                     Padding(
-                      padding: const EdgeInsetsDirectional.fromSTEB(20.0, 10.0, 20.0, 2.0),
+                      padding: const EdgeInsetsDirectional.fromSTEB(20.0, 10.0, 20.0, 14.0),
                       child: Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  l10n.challengesTitle,
+                                  style: RxTypography.display(
+                                    28.0,
+                                    color: const Color(0xFF00467F),
+                                  ),
+                                ),
+                                const SizedBox(height: 4.0),
+                                const Text(
+                                  'Compete in monthly sprints, test clinical recall, and climb district ranks',
+                                  style: TextStyle(
+                                    fontSize: 13.0,
+                                    color: Color(0xFF455C72),
+                                    height: 1.35,
+                                    fontWeight: FontWeight.w400,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 12.0),
                           Container(
                             width: 38.0,
                             height: 38.0,
@@ -102,8 +128,8 @@ class _ChallengesScreenState extends ConsumerState<ChallengesScreen> {
                               ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.04),
-                                  blurRadius: 6.0,
+                                  color: const Color(0xFF005CA8).withValues(alpha: 0.10),
+                                  blurRadius: 8.0,
                                   offset: const Offset(0, 2),
                                 ),
                               ],
@@ -119,46 +145,6 @@ class _ChallengesScreenState extends ConsumerState<ChallengesScreen> {
                                 );
                               },
                             ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    // 2. Hero Header Banner: Title + Subtitle + 3D Trophy Asset
-                    Padding(
-                      padding: const EdgeInsetsDirectional.fromSTEB(20.0, 4.0, 20.0, 14.0),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  l10n.challengesTitle,
-                                  style: RxTypography.display(27.0),
-                                ),
-                                const SizedBox(height: 5.0),
-                                const Text(
-                                  'Compete in monthly sprints, test clinical recall, and climb district ranks',
-                                  style: TextStyle(
-                                    fontSize: 13.0,
-                                    color: Color(0xFF455C72),
-                                    height: 1.35,
-                                    fontWeight: FontWeight.w400,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 8.0),
-                          Image.asset(
-                            'assets/images/home_trophy_3d.png',
-                            width: 105.0,
-                            height: 92.0,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, _, _) => const SizedBox.shrink(),
                           ),
                         ],
                       ),
