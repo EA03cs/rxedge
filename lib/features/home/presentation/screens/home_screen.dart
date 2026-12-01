@@ -4,12 +4,10 @@ import '../../../../app/l10n/l10n.dart';
 import '../../../../app/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../controllers/home_controller.dart';
-import '../widgets/continue_learning_card.dart';
+import '../widgets/home_bento.dart';
 import '../widgets/home_header.dart';
-import '../widgets/home_quick_actions.dart';
 import '../widgets/home_search_bar.dart';
 import '../widgets/home_skeleton_loader.dart';
-import '../widgets/monthly_challenge_card.dart';
 import '../widgets/objection_quote_card.dart';
 import '../widgets/whats_new_section.dart';
 
@@ -72,9 +70,11 @@ class HomeScreen extends ConsumerWidget {
                         children: [
                           HomeHeader(
                             productName: dashboard.recommendedProduct?.productName,
-                            productImageUrl: dashboard.banners.isNotEmpty
+                            productImageUrl: dashboard.recommendedProduct?.boxImageUrl,
+                            bannerImageUrl: dashboard.banners.isNotEmpty
                                 ? dashboard.banners.first.imageUrl
-                                : dashboard.recommendedProduct?.boxImageUrl,
+                                : null,
+                            stats: dashboard.stats,
                           ),
                           const PositionedDirectional(
                             start: 0,
@@ -86,20 +86,46 @@ class HomeScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: RxSpacing.s40),
 
-                      // 2. Continue Learning
-                      ContinueLearningCard(
-                        lesson: dashboard.continueLesson,
-                        recommendedProduct: dashboard.recommendedProduct,
+                      // 2. Quick start bento
+                      Padding(
+                        padding: const EdgeInsetsDirectional.symmetric(
+                          horizontal: RxSpacing.s16,
+                        ),
+                        child: Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(
+                                text: 'Quick ',
+                                style: RxTypography.display(22),
+                              ),
+                              TextSpan(
+                                text: 'start',
+                                style: RxTypography.display(
+                                  22,
+                                  color: const Color(0xFF5B7388),
+                                  weight: FontWeight.w400,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                       const SizedBox(height: RxSpacing.s12),
-
-                      // 4. Quick Field Tools
-                      const HomeQuickActions(),
-                      const SizedBox(height: RxSpacing.s14),
-
-                      // 5. Monthly Challenge
-                      MonthlyChallengeCard(challenge: dashboard.challenge),
-                      const SizedBox(height: RxSpacing.s14),
+                      HomeBento(
+                        lesson: dashboard.continueLesson,
+                        recommendedProduct: dashboard.recommendedProduct,
+                        challenge: dashboard.challenge,
+                        continueImageUrl: dashboard.banners.length > 1
+                            ? dashboard.banners[1].imageUrl
+                            : null,
+                        libraryImageUrl: dashboard.banners.length > 2
+                            ? dashboard.banners[2].imageUrl
+                            : null,
+                        challengeImageUrl: dashboard.banners.length > 3
+                            ? dashboard.banners[3].imageUrl
+                            : null,
+                      ),
+                      const SizedBox(height: RxSpacing.s16),
 
                       // 6. Objection of the Month
                       ObjectionQuoteCard(objection: dashboard.objection),
