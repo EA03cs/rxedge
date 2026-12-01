@@ -2051,6 +2051,46 @@ class AppLocalizationsAr extends AppLocalizations {
   String get libraryV2VisualAidsEmpty => 'سيتم تطوير الوسائل البصرية لاحقاً';
 
   @override
+  String get learnNavTitle => 'مستكشف المنتجات';
+
+  @override
+  String get learnNavSubtitle => 'اختر منتجاً لعرض صفحته';
+
+  @override
+  String get learnSearchHint => 'ابحث عن المنتجات';
+
+  @override
+  String get learnQuickOverview => 'نظرة عامة';
+
+  @override
+  String get learnQuickMessaging => 'الرسائل';
+
+  @override
+  String get learnQuickFaq => 'الأسئلة الشائعة';
+
+  @override
+  String learnNoMatch(String query) {
+    return 'لا توجد منتجات تطابق \"$query\"';
+  }
+
+  @override
+  String get learnClearSearch => 'مسح البحث';
+
+  @override
+  String get learnGuideTitle => 'لست متأكداً ماذا تقترح؟';
+
+  @override
+  String learnGuideSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'دليل سريع لـ $count منتجات',
+      one: 'دليل سريع للمنتج',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get loginWelcomeBack => 'مرحبًا بعودتك';
 
   @override
