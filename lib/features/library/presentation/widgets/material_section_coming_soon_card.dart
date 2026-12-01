@@ -92,7 +92,7 @@ class MaterialSectionComingSoonCard extends StatelessWidget {
                               style: const TextStyle(
                                 fontSize: 14.0,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF1E293B),
+                                color: Color(0xFF142433),
                               ),
                             ),
                           ),
@@ -104,7 +104,7 @@ class MaterialSectionComingSoonCard extends StatelessWidget {
                               vertical: 3.0,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFE6F0F8), // Amber 100
+                              color: const Color(0xFFE6F0F8), 
                               borderRadius: BorderRadius.circular(6.0),
                               border: Border.all(
                                 color: const Color(0xFFD4E2EE),
@@ -116,7 +116,7 @@ class MaterialSectionComingSoonCard extends StatelessWidget {
                               style: const TextStyle(
                                 fontSize: 10.5,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF92400E), // Amber 800
+                                color: Color(0xFF005CA8)
                               ),
                             ),
                           ),
