@@ -44,7 +44,7 @@ abstract final class RxTypography {
           fontFeatures: const [FontFeature.tabularFigures()],
         );
       }
-      return GoogleFonts.inter(
+      return GoogleFonts.plusJakartaSans(
         fontSize: size,
         fontWeight: weight,
         height: height,
