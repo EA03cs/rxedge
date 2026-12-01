@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/v2_sky_background.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
@@ -179,7 +180,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     const Center(child: MentholatumLogo(height: 40.0)),
                     const SizedBox(height: 56.0),
                     Text(
-                      _tagline,
+                      l10n.loginTagline,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontFamily: RxTypography.fontInter,
@@ -204,8 +205,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     );
   }
 
-  static const String _tagline = 'Your edge in every doctor visit';
-
+  
   Widget _buildCard(
     BuildContext context,
     AppLocalizations l10n, {
@@ -231,7 +231,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            'Welcome back',
+            l10n.loginWelcomeBack,
             style: RxTypography.display(
               22.0,
               color: _LoginPalette.ink,
@@ -240,7 +240,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           ),
           const SizedBox(height: 4.0),
           Text(
-            'Sign in with the account Marketing created for you.',
+            l10n.loginSubtitleV2,
             style: const TextStyle(
               fontFamily: RxTypography.fontInter,
               fontSize: 11.5,
@@ -256,11 +256,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             _notice(_generalError!, LucideIcons.alertCircle),
             const SizedBox(height: 12.0),
           ],
-          _fieldLabel('Work email'),
+          _fieldLabel(l10n.loginWorkEmail),
           const SizedBox(height: 6.0),
           _V2Field(
             controller: _usernameController,
-            hint: 'name@company.com',
+            hint: l10n.loginEmailHint,
             icon: LucideIcons.user,
             errorText: _usernameError,
             keyboardType: TextInputType.emailAddress,
@@ -279,7 +279,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           const SizedBox(height: 6.0),
           _V2Field(
             controller: _passwordController,
-            hint: 'Your password',
+            hint: l10n.loginPasswordHintV2,
             icon: LucideIcons.lock,
             errorText: _passwordError,
             obscure: true,
@@ -321,7 +321,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     const SizedBox(width: 5.0),
                     Flexible(
                       child: Text(
-                        'Forgot it? Ask your supervisor to reset it.',
+                        l10n.loginForgotV2,
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                           fontFamily: RxTypography.fontInter,
@@ -575,34 +575,17 @@ class _LoginHeroGlow extends StatelessWidget {
     return IgnorePointer(
       child: Stack(
         children: [
+          const Positioned.fill(child: V2SkyBackground()),
           Positioned(
-            left: 0,
-            right: 0,
-            top: 0,
-            height: 300,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    const Color(0xFFB4DAF5),
-                    const Color(0xFFB4DAF5).withValues(alpha: 0.0),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            right: -90,
-            top: 120,
+            right: -110,
+            top: 62,
             width: 300,
             height: 300,
             child: DecoratedBox(
               decoration: BoxDecoration(
                 gradient: RadialGradient(
                   colors: [
-                    const Color(0xFF8EDCEC).withValues(alpha: 0.95),
+                    const Color(0xFF8EDCEC).withValues(alpha: 1.0),
                     const Color(0xFF8EDCEC).withValues(alpha: 0.0),
                   ],
                 ),
