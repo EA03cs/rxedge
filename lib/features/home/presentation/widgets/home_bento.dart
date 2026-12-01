@@ -109,7 +109,7 @@ class HomeBento extends ConsumerWidget {
       child: Stack(
         children: [
           Positioned.fill(
-            child: HomePhoto(url: continueImageUrl, asset: 'assets/images/home_continue.jpg'),
+            child: HomePhoto(url: continueImageUrl, asset: 'assets/images/2-home_continue.jpg'),
           ),
           Positioned.fill(
             child: DecoratedBox(
@@ -206,7 +206,7 @@ class HomeBento extends ConsumerWidget {
       child: Stack(
         children: [
           Positioned.fill(
-            child: HomePhoto(url: libraryImageUrl, asset: 'assets/images/home_library.jpg'),
+            child: HomePhoto(url: libraryImageUrl, asset: 'assets/images/3-home_library.jpg'),
           ),
           Positioned.fill(
             child: DecoratedBox(
@@ -246,7 +246,7 @@ class HomeBento extends ConsumerWidget {
       child: Stack(
         children: [
           Positioned.fill(
-            child: HomePhoto(url: challengeImageUrl, asset: 'assets/images/home_challenge.jpg'),
+            child: HomePhoto(url: challengeImageUrl, asset: 'assets/images/4-home_challenge.jpg'),
           ),
           Positioned.fill(
             child: ColoredBox(color: const Color(0xFF0B2A4A).withValues(alpha: 0.82)),
