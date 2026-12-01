@@ -43,8 +43,8 @@ class FeedbackScreen extends ConsumerWidget {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xFFEEF2FF), // Soft collaborative lavender / indigo
-              Color(0xFFF0FDF4), // Fresh medical mint glow
+              Color(0xFFE6F2FB),
+              Color(0xFFF4F9FD),
               Color(0xFFF4F7FA),
               Color(0xFFFFFFFF),
             ],
@@ -466,8 +466,8 @@ class FeedbackScreen extends ConsumerWidget {
         iconColor = const Color(0xFF005CA8);
         break;
       case FeedbackType.fieldFeedback:
-        badgeBg = const Color(0xFFEDE9FE);
-        iconColor = const Color(0xFF7C3AED);
+        badgeBg = const Color(0xFFE6F0F8);
+        iconColor = const Color(0xFF005CA8);
         break;
     }
 
