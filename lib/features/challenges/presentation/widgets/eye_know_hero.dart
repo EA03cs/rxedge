@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../app/l10n/l10n.dart';
 import '../../../../app/theme/theme.dart';
+import '../../../../core/widgets/rx_network_image.dart';
 import '../../domain/entities/challenges_entities.dart';
 import '../controllers/eye_know_hero_provider.dart';
 import '../screens/quick_quiz_screen.dart';
@@ -446,11 +447,9 @@ class _BadgeCard extends StatelessWidget {
                               1,
                               0,
                             ]),
-                      child: Image.network(
-                        b.iconUrl!,
+                      child: RxNetworkImage(
+                        imageUrl: b.iconUrl,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) =>
-                            const _HexIcon(earned: false),
                       ),
                     ),
                   )
