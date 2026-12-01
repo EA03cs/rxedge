@@ -18,8 +18,8 @@ class ForgotPasswordScreen extends StatelessWidget {
     final l10n = context.l10n;
     final textTheme = Theme.of(context).textTheme;
 
-    return Scaffold(
-      backgroundColor: colors.background,
+    return RxBackdrop(child: Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         leading: IconButton(
           icon: Icon(context.arrowBack, size: 20.0, color: colors.textPrimary),
@@ -128,6 +128,6 @@ class ForgotPasswordScreen extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ));
   }
 }

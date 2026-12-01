@@ -24,7 +24,10 @@ class WhatsNewSection extends StatelessWidget {
     required this.materials,
   });
 
-  void _openItemViewer(BuildContext context, MaterialUpdateEntity item) {
+  static void openItem(BuildContext context, MaterialUpdateEntity item) =>
+      _openItemViewer(context, item);
+
+  static void _openItemViewer(BuildContext context, MaterialUpdateEntity item) {
     final fileUrl = item.fileUrl?.toLowerCase() ?? '';
     final MaterialFileType fileType;
     if (fileUrl.endsWith('.pdf')) {

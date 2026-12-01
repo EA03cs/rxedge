@@ -31,7 +31,7 @@ class MaterialSectionComingSoonCard extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(12.0),
         border: Border.all(
-          color: const Color(0xFFE2E8F0),
+          color: const Color(0xFFD4E2EE),
           width: 1.0,
         ),
       ),
@@ -63,17 +63,17 @@ class MaterialSectionComingSoonCard extends StatelessWidget {
                   width: 38.0,
                   height: 38.0,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF1F5F9), // Slate 100
+                    color: const Color(0xFFEAF1F7), // Slate 100
                     borderRadius: BorderRadius.circular(10.0),
                     border: Border.all(
-                      color: const Color(0xFFE2E8F0),
+                      color: const Color(0xFFD4E2EE),
                       width: 1.0,
                     ),
                   ),
                   child: Icon(
                     icon,
                     size: 18.0,
-                    color: const Color(0xFF64748B), // Slate 500
+                    color: const Color(0xFF455C72), // Slate 500
                   ),
                 ),
                 const SizedBox(width: 12.0),
@@ -104,10 +104,10 @@ class MaterialSectionComingSoonCard extends StatelessWidget {
                               vertical: 3.0,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFFEF3C7), // Amber 100
+                              color: const Color(0xFFE6F0F8), // Amber 100
                               borderRadius: BorderRadius.circular(6.0),
                               border: Border.all(
-                                color: const Color(0xFFFDE68A),
+                                color: const Color(0xFFD4E2EE),
                                 width: 1.0,
                               ),
                             ),
@@ -127,7 +127,7 @@ class MaterialSectionComingSoonCard extends StatelessWidget {
                         message,
                         style: const TextStyle(
                           fontSize: 12.5,
-                          color: Color(0xFF64748B),
+                          color: Color(0xFF455C72),
                           height: 1.35,
                           fontWeight: FontWeight.w400,
                         ),

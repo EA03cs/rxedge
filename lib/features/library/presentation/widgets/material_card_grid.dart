@@ -80,12 +80,12 @@ class MaterialCardGrid extends StatelessWidget {
           color: Colors.white,
           borderRadius: BorderRadius.circular(18.0),
           border: Border.all(
-            color: const Color(0xFFE2E8F0).withValues(alpha: 0.6),
+            color: const Color(0xFFD4E2EE).withValues(alpha: 0.6),
             width: 1.0,
           ),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF0F172A).withValues(alpha: 0.05),
+              color: const Color(0xFF142433).withValues(alpha: 0.05),
               blurRadius: 10.0,
               offset: const Offset(0, 3),
             ),
@@ -131,12 +131,12 @@ class MaterialCardGrid extends StatelessWidget {
                                   fallbackIcon: _getTypeIcon(item.fileType),
                                 )
                               : Container(
-                                  color: const Color(0xFFE0F2FE),
+                                  color: const Color(0xFFE6F0F8),
                                   alignment: Alignment.center,
                                   child: Icon(
                                     _getTypeIcon(item.fileType),
                                     size: 32.0,
-                                    color: const Color(0xFF0284C7),
+                                    color: const Color(0xFF005CA8),
                                   ),
                                 ),
                         ),
@@ -152,7 +152,7 @@ class MaterialCardGrid extends StatelessWidget {
                             vertical: 2.5,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFE0F2FE),
+                            color: const Color(0xFFE6F0F8),
                             borderRadius: BorderRadius.circular(6.0),
                             boxShadow: [
                               BoxShadow(
@@ -173,7 +173,7 @@ class MaterialCardGrid extends StatelessWidget {
                                             ? 'Q${item.quarter} ${item.year ?? ''}'.trim()
                                             : 'NEW'))),
                             style: const TextStyle(
-                              color: Color(0xFF0284C7),
+                              color: Color(0xFF005CA8),
                               fontSize: 9.5,
                               fontWeight: FontWeight.w800,
                               letterSpacing: 0.4,
@@ -207,8 +207,8 @@ class MaterialCardGrid extends StatelessWidget {
                               item.isFavorite ? Icons.bookmark : Icons.bookmark_border,
                               size: 17.0,
                               color: item.isFavorite
-                                  ? const Color(0xFF0284C7)
-                                  : const Color(0xFF334155),
+                                  ? const Color(0xFF005CA8)
+                                  : const Color(0xFF142433),
                             ),
                           ),
                         ),
@@ -264,7 +264,7 @@ class MaterialCardGrid extends StatelessWidget {
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(4.0),
                               border: Border.all(
-                                color: const Color(0xFFE2E8F0),
+                                color: const Color(0xFFD4E2EE),
                                 width: 1.0,
                               ),
                             ),
@@ -274,13 +274,13 @@ class MaterialCardGrid extends StatelessWidget {
                                 const Icon(
                                   LucideIcons.cloudOff,
                                   size: 10.0,
-                                  color: Color(0xFF64748B),
+                                  color: Color(0xFF455C72),
                                 ),
                                 const SizedBox(width: 3.0),
                                 Text(
                                   l10n.onlineOnlyStatusBadge,
                                   style: const TextStyle(
-                                    color: Color(0xFF64748B),
+                                    color: Color(0xFF455C72),
                                     fontSize: 9.0,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -306,7 +306,7 @@ class MaterialCardGrid extends StatelessWidget {
                           style: const TextStyle(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w800,
-                            color: Color(0xFF0F172A),
+                            color: Color(0xFF142433),
                             letterSpacing: -0.2,
                           ),
                           maxLines: 1,
@@ -320,7 +320,7 @@ class MaterialCardGrid extends StatelessWidget {
                             item.description,
                             style: const TextStyle(
                               fontSize: 11.0,
-                              color: Color(0xFF64748B),
+                              color: Color(0xFF455C72),
                               height: 1.25,
                             ),
                             maxLines: 2,
@@ -334,21 +334,21 @@ class MaterialCardGrid extends StatelessWidget {
                             const Icon(
                               LucideIcons.fileText,
                               size: 13.0,
-                              color: Color(0xFF0284C7),
+                              color: Color(0xFF005CA8),
                             ),
                             const SizedBox(width: 4.0),
                             Text(
                               item.formattedSize,
                               style: const TextStyle(
                                 fontSize: 10.5,
-                                color: Color(0xFF64748B),
+                                color: Color(0xFF455C72),
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
                             const Text(
                               ' • ',
                               style: TextStyle(
-                                color: Color(0xFF94A3B8),
+                                color: Color(0xFF859CB0),
                                 fontSize: 10.0,
                               ),
                             ),
@@ -357,7 +357,7 @@ class MaterialCardGrid extends StatelessWidget {
                                 _formatDate(context, item.updatedAt),
                                 style: const TextStyle(
                                   fontSize: 10.5,
-                                  color: Color(0xFF64748B),
+                                  color: Color(0xFF455C72),
                                 ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -369,7 +369,7 @@ class MaterialCardGrid extends StatelessWidget {
                               child: const Icon(
                                 LucideIcons.moreHorizontal,
                                 size: 16.0,
-                                color: Color(0xFF64748B),
+                                color: Color(0xFF455C72),
                               ),
                             ),
                           ],
@@ -402,8 +402,8 @@ class MaterialCardGrid extends StatelessWidget {
                           _CardActionPill(
                             icon: LucideIcons.externalLink,
                             label: l10n.actionOpenOnline,
-                            foregroundColor: const Color(0xFF0284C7),
-                            backgroundColor: const Color(0xFFE0F2FE),
+                            foregroundColor: const Color(0xFF005CA8),
+                            backgroundColor: const Color(0xFFE6F0F8),
                             onTap: isVisiblyDisabled ? null : (onOpenOnline ?? onTap),
                           ),
                         ] else if (item.hasDirectDownloadUrl &&
@@ -413,8 +413,8 @@ class MaterialCardGrid extends StatelessWidget {
                           _CardActionPill(
                             icon: LucideIcons.downloadCloud,
                             label: l10n.actionDownload,
-                            foregroundColor: const Color(0xFF0F172A),
-                            backgroundColor: const Color(0xFFF1F5F9),
+                            foregroundColor: const Color(0xFF142433),
+                            backgroundColor: const Color(0xFFEAF1F7),
                             onTap: onDownload,
                           ),
                         ],

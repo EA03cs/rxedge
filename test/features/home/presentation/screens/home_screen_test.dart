@@ -145,12 +145,16 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Continue'), findsOneWidget);
+      expect(find.text('Quick start', findRichText: true), findsOneWidget);
+      expect(find.text('Library'), findsOneWidget);
+      // Header stat chips come from RepStats.
+      expect(find.textContaining('lessons'), findsOneWidget);
+      expect(find.textContaining('quiz'), findsOneWidget);
+      expect(find.textContaining('-day streak'), findsOneWidget);
 
       // 4. This month's challenge
-      expect(find.text("This Month's Challenge"), findsOneWidget);
       expect(find.text('Cardiovascular Knowledge Blitz'), findsOneWidget);
       expect(find.text('4 days left'), findsOneWidget);
-      expect(find.text('Rank #3 of 28 in Company'), findsOneWidget);
 
       // 5. Objection of the month
       expect(find.text('Objection of the Month'), findsOneWidget);
@@ -161,31 +165,24 @@ void main() {
       expect(find.text('Core Portfolio Modules'), findsNothing);
 
       // 7. What's new section
-      expect(find.text("What's New"), findsOneWidget);
+      expect(find.text('For you', findRichText: true), findsOneWidget);
+      expect(find.text('Quick Quiz'), findsOneWidget);
+      expect(find.text('Visual Aid'), findsOneWidget);
+      expect(find.text('Log Voice'), findsOneWidget);
       expect(find.text('AtorvaCare Phase IV Renal Safety Sub-study'), findsOneWidget);
       expect(find.text('Cardura XL 2026 Dosing & Titration Monograph'), findsOneWidget);
-      expect(find.text('NEW'), findsOneWidget);
-      expect(find.text('UPDATED'), findsOneWidget);
+      expect(find.text('New'), findsOneWidget);
+      expect(find.text('Updated'), findsWidgets);
 
-      // 8. Slim stats strip (Number above label)
-      expect(find.text('350'), findsOneWidget);
-      expect(find.text('7'), findsOneWidget);
-      expect(find.text('18'), findsOneWidget);
-      expect(find.text('Challenge Marks'), findsOneWidget);
-      expect(find.text('Day Streak'), findsOneWidget);
-      expect(find.text('Quizzes'), findsOneWidget);
+      // 8. Stats moved to Profile in Home v3
+      expect(find.text('Challenge Marks'), findsNothing);
+      expect(find.text('Day Streak'), findsNothing);
 
-      // STRICT RULE CHECK: Exactly ONE primary filled button visible
-      final allButtons = tester.widgetList<AppButton>(find.byType(AppButton));
-      final primaryButtons =
-          allButtons.where((btn) => btn.variant == AppButtonVariant.primary).toList();
-
-      expect(
-        primaryButtons.length,
-        1,
-        reason: 'Violation: Only ONE filled primary button is allowed on the Home Screen at a time.',
-      );
-      expect(primaryButtons.first.text, 'Continue');
+      // No filled AppButton on Home: tiles are tappable cards.
+      final primary = tester
+          .widgetList<AppButton>(find.byType(AppButton))
+          .where((b) => b.variant == AppButtonVariant.primary);
+      expect(primary, isEmpty);
     });
 
     testWidgets('renders new user empty state with recommended product when no lesson started',
@@ -217,16 +214,15 @@ void main() {
 
       // Verifies empty state copy
       expect(find.text('Start with Rohto Dry Aid'), findsOneWidget);
-      expect(find.text('Recommended for your territory'), findsOneWidget);
-      expect(find.text('Start Lesson'), findsOneWidget);
+      expect(find.text('Start lesson'), findsOneWidget);
 
-      // Still enforces exactly ONE primary button
-      final primaryButtons = tester
-          .widgetList<AppButton>(find.byType(AppButton))
-          .where((btn) => btn.variant == AppButtonVariant.primary)
-          .toList();
-      expect(primaryButtons.length, 1);
-      expect(primaryButtons.first.text, 'Start Lesson');
+      // Home has no filled primary AppButton (tiles are tappable cards)
+      expect(
+        tester
+            .widgetList<AppButton>(find.byType(AppButton))
+            .where((btn) => btn.variant == AppButtonVariant.primary),
+        isEmpty,
+      );
     });
 
     testWidgets('renders skeleton loader when dashboard is loading',
@@ -315,38 +311,6 @@ void main() {
       expect(find.text('Rohto Dry Aid'), findsNothing);
       expect(find.text("This Month's Challenge"), findsNothing);
       expect(find.text('Objection of the Month'), findsNothing);
-    });
-
-    testWidgets('displays custom scopeName and unranked Company fallback on MonthlyChallengeCard',
-        (WidgetTester tester) async {
-      tester.view.physicalSize = const Size(1200, 2400);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-
-      final unrankedDashboard = HomeDashboardEntity(
-        continueLesson: testDashboard.continueLesson,
-        recommendedProduct: testDashboard.recommendedProduct,
-        challenge: const MonthlyChallengeEntity(
-          id: 'chal_unranked',
-          title: 'Monthly Clinical Blitz',
-          daysLeft: 2,
-          progress: 0.25,
-          currentRank: 0,
-          totalParticipants: 20,
-        ),
-        objection: testDashboard.objection,
-        recentMaterials: testDashboard.recentMaterials,
-        stats: testDashboard.stats,
-      );
-
-      when(() => mockRepository.getHomeDashboard(forceRefresh: any(named: 'forceRefresh')))
-          .thenAnswer((_) async => Result.success(unrankedDashboard));
-
-      await tester.pumpWidget(buildTestableScreen(child: const HomeScreen()));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 200));
-
-      expect(find.text('Unranked in Company'), findsOneWidget);
     });
   });
 }

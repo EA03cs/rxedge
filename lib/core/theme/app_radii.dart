@@ -7,8 +7,16 @@ import 'package:flutter/material.dart';
 /// - 6.0 for controls: buttons, badges, chips, text input fields (RxRadii.button / badge / input / chip)
 /// - 12.0 for modal sheets / dialogs (RxRadii.sheet)
 abstract final class RxRadii {
-  /// 8.0 dp - Cards and primary containers (Unified Card Radius)
-  static const double card = 8.0;
+  /// Large radius, ONLY for hero and media cards (Home v3 / product headers).
+  static const double hero = 24.0;
+  static const BorderRadius borderHero = BorderRadius.all(Radius.circular(hero));
+
+  /// Fully rounded pills (floating nav, search pill, hero CTAs).
+  static const double pill = 999.0;
+  static const BorderRadius borderPill = BorderRadius.all(Radius.circular(pill));
+
+  /// 16.0 dp - Cards and primary containers (Unified Card Radius)
+  static const double card = 16.0;
   static const Radius rCard = Radius.circular(card);
   static const BorderRadius borderCard = BorderRadius.all(rCard);
 

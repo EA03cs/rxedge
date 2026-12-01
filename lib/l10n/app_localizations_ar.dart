@@ -207,7 +207,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get getStarted => 'ابدأ الآن';
 
   @override
-  String get loginTitle => 'تسجيل الدخول إلى RxEdge';
+  String get loginTitle => 'مرحبًا بك في مينثولاتم';
 
   @override
   String get loginSubtitle => 'الوصول إلى أدوات العرض العلمي والمراجع المعتمدة';

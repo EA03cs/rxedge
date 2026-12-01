@@ -177,6 +177,8 @@ class QuickQuizEntity {
   final DateTime? startDate;
   final DateTime? endDate;
   final int? completionWindowDays;
+  final String? imageUrl;
+  final int? passingScore;
 
   const QuickQuizEntity({
     required this.id,
@@ -193,6 +195,8 @@ class QuickQuizEntity {
     this.startDate,
     this.endDate,
     this.completionWindowDays,
+    this.imageUrl,
+    this.passingScore,
   });
 
   int get displayQuestionCount =>
@@ -227,6 +231,8 @@ class QuickQuizEntity {
     DateTime? startDate,
     DateTime? endDate,
     int? completionWindowDays,
+    String? imageUrl,
+    int? passingScore,
   }) {
     return QuickQuizEntity(
       id: id ?? this.id,
@@ -243,6 +249,8 @@ class QuickQuizEntity {
       startDate: startDate ?? this.startDate,
       endDate: endDate ?? this.endDate,
       completionWindowDays: completionWindowDays ?? this.completionWindowDays,
+      imageUrl: imageUrl ?? this.imageUrl,
+      passingScore: passingScore ?? this.passingScore,
     );
   }
 

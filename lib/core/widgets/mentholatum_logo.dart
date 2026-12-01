@@ -11,8 +11,12 @@ class MentholatumLogo extends StatelessWidget {
   final double height;
   final bool showTagline;
 
+  /// White-wordmark version (transparent background) for dark photo headers.
+  final bool light;
+
   const MentholatumLogo({
     super.key,
+    this.light = false,
     this.height = 32.0,
     this.showTagline = false,
   });
@@ -22,7 +26,9 @@ class MentholatumLogo extends StatelessWidget {
     return Semantics(
       label: 'Mentholatum Logo',
       child: Image.asset(
-        'assets/images/mentholatum_logo.png',
+        light
+            ? 'assets/images/17-mentholatum_logo_light.png'
+            : 'assets/images/mentholatum_logo.png',
         height: height,
         fit: BoxFit.contain,
         errorBuilder: (context, error, stackTrace) {

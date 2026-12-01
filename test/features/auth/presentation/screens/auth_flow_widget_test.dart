@@ -87,13 +87,14 @@ void main() {
       await tester.pumpWidget(buildTestableWidget(const LoginScreen()));
       await tester.pumpAndSettle();
 
-      expect(find.text('Sign in to RxEdge'), findsOneWidget);
+      expect(find.text('Welcome to Mentholatum'), findsOneWidget);
       expect(find.text('Work Email or Employee ID'), findsOneWidget);
       expect(find.text('Password'), findsOneWidget);
       expect(find.text('Accounts are provided by your company'), findsOneWidget);
       expect(find.text('Forgot password?'), findsOneWidget);
 
       // Tap Sign In with empty fields -> inline errors appear
+      await tester.ensureVisible(find.byType(AppButton));
       await tester.tap(find.byType(AppButton));
       await tester.pumpAndSettle();
 
@@ -188,6 +189,7 @@ void main() {
 
       await tester.enterText(find.byType(TextFormField).at(0), 'REP-101');
       await tester.enterText(find.byType(TextFormField).at(1), '123');
+      await tester.ensureVisible(find.byType(AppButton));
       await tester.tap(find.byType(AppButton));
       await tester.pumpAndSettle();
 
@@ -216,6 +218,7 @@ void main() {
 
       await tester.enterText(find.byType(TextFormField).at(0), 'rep@rxedge.com');
       await tester.enterText(find.byType(TextFormField).at(1), 'secret123');
+      await tester.ensureVisible(find.byType(AppButton));
       await tester.tap(find.byType(AppButton));
       await tester.pumpAndSettle();
 
@@ -233,6 +236,7 @@ void main() {
         ),
       );
 
+      await tester.ensureVisible(find.byType(AppButton));
       await tester.tap(find.byType(AppButton));
       await tester.pumpAndSettle();
 

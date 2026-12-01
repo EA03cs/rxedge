@@ -193,7 +193,7 @@ class MaterialCardList extends StatelessWidget {
                           vertical: 4.0,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFE0F2FE),
+                          color: const Color(0xFFE6F0F8),
                           borderRadius: BorderRadius.circular(6.0),
                         ),
                         child: Row(
@@ -202,7 +202,7 @@ class MaterialCardList extends StatelessWidget {
                             const Icon(
                               LucideIcons.externalLink,
                               size: 12.0,
-                              color: Color(0xFF0284C7),
+                              color: Color(0xFF005CA8),
                             ),
                             const SizedBox(width: 4.0),
                             Text(
@@ -210,7 +210,7 @@ class MaterialCardList extends StatelessWidget {
                               style: const TextStyle(
                                 fontSize: 11.0,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF0284C7),
+                                color: Color(0xFF005CA8),
                               ),
                             ),
                           ],

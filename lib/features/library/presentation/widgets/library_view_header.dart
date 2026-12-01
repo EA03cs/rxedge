@@ -32,7 +32,7 @@ class LibraryViewHeader extends StatelessWidget {
           Text(
             '$count approved materials',
             style: const TextStyle(
-              color: Color(0xFF0F172A),
+              color: Color(0xFF142433),
               fontWeight: FontWeight.w800,
               fontSize: 16.0,
               letterSpacing: -0.2,
@@ -45,7 +45,7 @@ class LibraryViewHeader extends StatelessWidget {
                 icon: Icon(
                   isGridView ? LucideIcons.list : LucideIcons.layoutGrid,
                   size: 18.0,
-                  color: const Color(0xFF0F172A),
+                  color: const Color(0xFF142433),
                 ),
                 tooltip: isGridView ? l10n.viewList : l10n.viewGrid,
                 onPressed: onToggleView,
@@ -56,7 +56,7 @@ class LibraryViewHeader extends StatelessWidget {
                   icon: const Icon(
                     LucideIcons.slidersHorizontal,
                     size: 17.0,
-                    color: Color(0xFF0F172A),
+                    color: Color(0xFF142433),
                   ),
                   tooltip: 'Filter options',
                   onPressed: onFilterTap,

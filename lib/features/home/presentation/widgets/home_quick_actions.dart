@@ -23,8 +23,8 @@ class HomeQuickActions extends StatelessWidget {
       _ActionData(
         icon: LucideIcons.bookOpen,
         label: 'Visual Aid',
-        badgeBg: const Color(0xFFE0F2FE),
-        iconColor: const Color(0xFF0284C7),
+        badgeBg: const Color(0xFFE6F0F8),
+        iconColor: const Color(0xFF005CA8),
         onTap: () {
           Navigator.of(context, rootNavigator: true).push<void>(
             MaterialPageRoute(builder: (_) => const LibraryScreen()),
@@ -34,8 +34,8 @@ class HomeQuickActions extends StatelessWidget {
       _ActionData(
         icon: LucideIcons.zap,
         label: 'Quick Quiz',
-        badgeBg: const Color(0xFFCCFBF1),
-        iconColor: const Color(0xFF0D9488),
+        badgeBg: const Color(0xFFE6F0F8),
+        iconColor: const Color(0xFF005CA8),
         onTap: () {
           Navigator.of(context, rootNavigator: true).push<void>(
             MaterialPageRoute(
@@ -77,12 +77,12 @@ class HomeQuickActions extends StatelessWidget {
           color: Colors.white,
           borderRadius: BorderRadius.circular(18.0),
           border: Border.all(
-            color: const Color(0xFFE2E8F0).withValues(alpha: 0.8),
+            color: const Color(0xFFD4E2EE).withValues(alpha: 0.8),
             width: 1.0,
           ),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF0F172A).withValues(alpha: 0.04),
+              color: const Color(0xFF142433).withValues(alpha: 0.04),
               blurRadius: 10.0,
               offset: const Offset(0, 3),
             ),

@@ -1,9 +1,7 @@
-import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../../../../app/l10n/l10n.dart';
 import '../../../../app/theme/theme.dart';
 import '../../../../core/network/url_resolver.dart';
@@ -23,16 +21,12 @@ import '../widgets/material_section_coming_soon_card.dart';
 import 'edetail_viewer_screen.dart';
 import 'image_viewer_screen.dart';
 import 'pdf_viewer_screen.dart';
+import '../../../../core/utils/in_app_document_url.dart';
 
 /// Marketing Hub / Resource Library Screen
 /// Matches reference design with 3D Folder header, search, pill shortcuts, and material cards
 class LibraryScreen extends ConsumerWidget {
-  final Future<bool> Function(Uri uri, {LaunchMode mode})? externalUrlLauncher;
-
-  const LibraryScreen({
-    super.key,
-    this.externalUrlLauncher,
-  });
+  const LibraryScreen({super.key});
 
   void _openViewer(BuildContext context, MaterialItemEntity item) {
     if (!item.hasFileUrl &&
@@ -48,13 +42,21 @@ class LibraryScreen extends ConsumerWidget {
     }
 
     if (item.isExternalOnlineLink) {
+      // Never leave the app: Drive/Docs links are converted to a direct file
+      // URL and opened in the in-app PDF viewer.
       final resolved = UrlResolver.resolve(item.fileUrl) ?? item.fileUrl!;
-      final uri = Uri.tryParse(resolved);
-      if (uri != null) {
-        final launcher = externalUrlLauncher ?? launchUrl;
-        unawaited(launcher(uri, mode: LaunchMode.externalApplication));
-        return;
-      }
+      final direct = InAppDocumentUrl.toDirect(resolved);
+      Navigator.of(context, rootNavigator: true).push<void>(
+        MaterialPageRoute(
+          builder: (_) => PdfViewerScreen(
+            material: item.copyWith(
+              fileUrl: direct,
+              fileType: MaterialFileType.pdf,
+            ),
+          ),
+        ),
+      );
+      return;
     }
 
     Widget destination;
@@ -96,7 +98,7 @@ class LibraryScreen extends ConsumerWidget {
                     width: 36.0,
                     height: 4.0,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE2E8F0),
+                      color: const Color(0xFFD4E2EE),
                       borderRadius: BorderRadius.circular(2.0),
                     ),
                   ),
@@ -107,14 +109,14 @@ class LibraryScreen extends ConsumerWidget {
                   style: TextStyle(
                     fontSize: 17.0,
                     fontWeight: FontWeight.w800,
-                    color: Color(0xFF0F172A),
+                    color: Color(0xFF142433),
                   ),
                 ),
                 const SizedBox(height: 14.0),
                 ListTile(
                   leading: Icon(
                     state.isGridView ? LucideIcons.list : LucideIcons.layoutGrid,
-                    color: const Color(0xFF0284C7),
+                    color: const Color(0xFF005CA8),
                   ),
                   title: Text(state.isGridView ? 'Switch to List View' : 'Switch to Grid View'),
                   onTap: () {
@@ -128,7 +130,7 @@ class LibraryScreen extends ConsumerWidget {
                   style: TextStyle(
                     fontSize: 14.0,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF64748B),
+                    color: Color(0xFF455C72),
                   ),
                 ),
                 ...LibrarySortOption.values.map((sort) {
@@ -142,7 +144,7 @@ class LibraryScreen extends ConsumerWidget {
                               : 'Alphabetical (A-Z)'),
                     ),
                     trailing: isSelected
-                        ? const Icon(LucideIcons.check, color: Color(0xFF0284C7), size: 18.0)
+                        ? const Icon(LucideIcons.check, color: Color(0xFF005CA8), size: 18.0)
                         : null,
                     onTap: () {
                       controller.setSortOption(sort);
@@ -165,22 +167,9 @@ class LibraryScreen extends ConsumerWidget {
     final stateAsync = ref.watch(libraryControllerProvider);
 
     return Scaffold(
-      backgroundColor: Colors.white,
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFFE0F2FE),
-              Color(0xFFEBF6FD),
-              Color(0xFFF1F7FD),
-              Color(0xFFF8FAFC),
-              Color(0xFFF8FAFC),
-            ],
-            stops: [0.0, 0.16, 0.32, 0.55, 1.0],
-          ),
-        ),
+      backgroundColor: Colors.transparent,
+      body: ColoredBox(
+        color: Colors.transparent,
         child: SafeArea(
           bottom: false,
           child: stateAsync.when(
@@ -225,7 +214,7 @@ class LibraryScreen extends ConsumerWidget {
                                   color: Colors.white,
                                   shape: BoxShape.circle,
                                   border: Border.all(
-                                    color: const Color(0xFFE2E8F0),
+                                    color: const Color(0xFFD4E2EE),
                                     width: 1.0,
                                   ),
                                   boxShadow: [
@@ -240,7 +229,7 @@ class LibraryScreen extends ConsumerWidget {
                                   icon: Icon(
                                     state.isOffline ? LucideIcons.cloudOff : LucideIcons.downloadCloud,
                                     size: 18.0,
-                                    color: state.isOffline ? colors.warning : const Color(0xFF0F172A),
+                                    color: state.isOffline ? colors.warning : const Color(0xFF142433),
                                   ),
                                   padding: EdgeInsets.zero,
                                   tooltip: state.isOffline ? 'Online Mode' : 'Simulate Offline Mode',
@@ -267,49 +256,60 @@ class LibraryScreen extends ConsumerWidget {
                         ),
                       ),
 
-                    // 3. Header Banner: "Marketing Hub" + Subtitle + 3D Folder Illustration
+                    // 3. Hero header: title + quarterly note + product visual
                     SliverToBoxAdapter(
                       child: Padding(
-                        padding: const EdgeInsetsDirectional.fromSTEB(20.0, 4.0, 20.0, 14.0),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    l10n.libraryTitle,
-                                    style: const TextStyle(
-                                      fontSize: 27.0,
-                                      fontWeight: FontWeight.w800,
-                                      color: Color(0xFF0F172A),
-                                      letterSpacing: -0.6,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 5.0),
-                                  Text(
-                                    l10n.materialsUpdatedQuarterly,
-                                    style: const TextStyle(
-                                      fontSize: 13.0,
-                                      color: Color(0xFF64748B),
-                                      height: 1.35,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                ],
+                        padding: const EdgeInsetsDirectional.fromSTEB(16.0, 4.0, 16.0, 16.0),
+                        child: Container(
+                          padding: const EdgeInsetsDirectional.fromSTEB(20.0, 18.0, 12.0, 18.0),
+                          decoration: BoxDecoration(
+                            borderRadius: RxRadii.borderHero,
+                            gradient: const RadialGradient(
+                              center: Alignment(0.9, -0.9),
+                              radius: 1.6,
+                              colors: [Color(0xFF2F8FD6), Color(0xFF0A6FBC), Color(0xFF005CA8), Color(0xFF00467F)],
+                              stops: [0.0, 0.38, 0.62, 1.0],
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(0xFF00386E).withValues(alpha: 0.22),
+                                blurRadius: 24.0,
+                                offset: const Offset(0, 10),
                               ),
-                            ),
-                            const SizedBox(width: 8.0),
-                            Image.asset(
-                              'assets/images/marketing_folder_3d.png',
-                              width: 105.0,
-                              height: 90.0,
-                              fit: BoxFit.contain,
-                              errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                            ),
-                          ],
+                            ],
+                          ),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      l10n.libraryTitle,
+                                      style: RxTypography.display(26.0, color: Colors.white),
+                                    ),
+                                    const SizedBox(height: 6.0),
+                                    Text(
+                                      l10n.materialsUpdatedQuarterly,
+                                      style: TextStyle(
+                                        fontSize: 13.0,
+                                        color: Colors.white.withValues(alpha: 0.78),
+                                        height: 1.35,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 8.0),
+                              ProductVisual(
+                                name: state.selectedProduct?.toString() ?? '',
+                                height: 96.0,
+                                rotation: 0.14,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -473,7 +473,7 @@ class LibraryScreen extends ConsumerWidget {
             child: Container(
               padding: const EdgeInsets.all(12.0),
               decoration: BoxDecoration(
-                color: const Color(0xFFEFF6FF), // Blue 50
+                color: const Color(0xFFE6F0F8), // Blue 50
                 borderRadius: BorderRadius.circular(10.0),
                 border: Border.all(color: const Color(0xFFBFDBFE), width: 1.0),
               ),
@@ -589,7 +589,7 @@ class LibraryScreen extends ConsumerWidget {
                 style: const TextStyle(
                   fontSize: 16.0,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF0F172A),
+                  color: Color(0xFF142433),
                 ),
               ),
               const SizedBox(width: 8.0),
@@ -597,8 +597,8 @@ class LibraryScreen extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 7.0, vertical: 2.0),
                 decoration: BoxDecoration(
                   color: sectionItems.isNotEmpty
-                      ? const Color(0xFFE0F2FE)
-                      : const Color(0xFFF1F5F9),
+                      ? const Color(0xFFE6F0F8)
+                      : const Color(0xFFEAF1F7),
                   borderRadius: BorderRadius.circular(10.0),
                 ),
                 child: Text(
@@ -611,8 +611,8 @@ class LibraryScreen extends ConsumerWidget {
                     fontSize: 11.0,
                     fontWeight: FontWeight.w600,
                     color: sectionItems.isNotEmpty
-                        ? const Color(0xFF0284C7)
-                        : const Color(0xFF64748B),
+                        ? const Color(0xFF005CA8)
+                        : const Color(0xFF455C72),
                   ),
                 ),
               ),

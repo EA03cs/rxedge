@@ -71,11 +71,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
     final Failure? failure;
     try {
-      failure = await ref.read(authControllerProvider.notifier).login(
-        username: username,
-        password: password,
-        keepSignedIn: _keepSignedIn,
-      );
+      failure = await ref
+          .read(authControllerProvider.notifier)
+          .login(
+            username: username,
+            password: password,
+            keepSignedIn: _keepSignedIn,
+          );
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -103,16 +105,25 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
   }
 
-  void _applyValidationFailure(AppLocalizations l10n, ValidationFailure failure) {
+  void _applyValidationFailure(
+    AppLocalizations l10n,
+    ValidationFailure failure,
+  ) {
     final fields = failure.fieldErrors;
     final directUser = fields['username'] ?? fields['email'];
     final directPass = fields['password'];
 
     if (directUser != null) {
-      _usernameError = FailureMessageMapper.localizeValidationCode(l10n, directUser);
+      _usernameError = FailureMessageMapper.localizeValidationCode(
+        l10n,
+        directUser,
+      );
     }
     if (directPass != null) {
-      _passwordError = FailureMessageMapper.localizeValidationCode(l10n, directPass);
+      _passwordError = FailureMessageMapper.localizeValidationCode(
+        l10n,
+        directPass,
+      );
     }
 
     // Backend Joi middleware returns errors as a flat list (e.g. `field_0: VALIDATION_EMAIL_INVALID`).
@@ -155,357 +166,385 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           : authState.sessionMessage;
     }
 
-    return Scaffold(
-      backgroundColor: colors.background,
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsetsDirectional.all(RxSpacing.s20),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420.0),
-              child: Container(
-                padding: const EdgeInsetsDirectional.all(RxSpacing.s24),
-                decoration: BoxDecoration(
-                  color: colors.surface,
-                  borderRadius: RxRadii.borderCard,
-                  border: Border.all(
-                    color: colors.border,
-                    width: RxShadows.hairlineBorderWidth,
-                  ),
-                  boxShadow: RxShadows.floatingLight,
-                ),
+    return RxBackdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsetsDirectional.all(RxSpacing.s20),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420.0),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // Brand Header
-                    const MentholatumLogo(height: 28.0),
-                    const SizedBox(height: RxSpacing.s20),
-
-                    // Titles
-                    Text(
-                      l10n.loginTitle,
-                      style: textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: colors.textPrimary,
-                        letterSpacing: -0.3,
-                      ),
-                    ),
+                    const MentholatumLogo(height: 40.0),
+                    const SizedBox(height: RxSpacing.s16),
+                    // Brand title intentionally omitted: Mentholatum logo only.
                     const SizedBox(height: RxSpacing.s4),
                     Text(
-                      l10n.loginSubtitle,
+                      'Your edge in every doctor visit',
+                      textAlign: TextAlign.center,
                       style: textTheme.bodySmall?.copyWith(
                         color: colors.textSecondary,
-                        fontSize: 12.0,
                       ),
                     ),
-                    const SizedBox(height: RxSpacing.s16),
-
-                    // Quick Demo Login Helper (Debug Mode Only)
-                    if (kDebugMode) ...[
-                      InkWell(
-                        onTap: () {
-                          setState(() {
-                            _usernameController.text = 'rep@rxedge.com';
-                            _passwordController.text = 'RxEdge@2026!';
-                            _usernameError = null;
-                            _passwordError = null;
-                            _generalError = null;
-                          });
-                        },
-                        borderRadius: RxRadii.borderInput,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: RxSpacing.s10,
-                            vertical: RxSpacing.s8,
-                          ),
-                          decoration: BoxDecoration(
-                            color: colors.surfaceMuted,
-                            borderRadius: RxRadii.borderInput,
-                            border: Border.all(
-                              color: colors.border,
-                              width: RxShadows.hairlineBorderWidth,
+                    const SizedBox(height: RxSpacing.s24),
+                    Container(
+                      padding: const EdgeInsetsDirectional.all(RxSpacing.s24),
+                      decoration: BoxDecoration(
+                        color: colors.surface,
+                        borderRadius: RxRadii.borderCard,
+                        border: Border.all(
+                          color: colors.border,
+                          width: RxShadows.hairlineBorderWidth,
+                        ),
+                        boxShadow: RxShadows.floatingLight,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          // Titles
+                          Text(
+                            l10n.loginTitle,
+                            style: RxTypography.display(
+                              24.0,
+                              color: colors.textPrimary,
                             ),
                           ),
-                          child: Row(
-                            children: [
-                              Icon(
-                                LucideIcons.sparkles,
-                                size: 14.0,
-                                color: colors.info,
-                              ),
-                              const SizedBox(width: RxSpacing.s8),
-                              Expanded(
-                                child: Text(
-                                  'Quick Demo: rep@rxedge.com',
-                                  style: textTheme.labelSmall?.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                    color: colors.textPrimary,
-                                    fontSize: 11.0,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              Container(
+                          const SizedBox(height: RxSpacing.s4),
+                          Text(
+                            l10n.loginSubtitle,
+                            style: textTheme.bodySmall?.copyWith(
+                              color: colors.textSecondary,
+                              fontSize: 12.0,
+                            ),
+                          ),
+                          const SizedBox(height: RxSpacing.s16),
+
+                          // Quick Demo Login Helper (Debug Mode Only)
+                          if (kDebugMode) ...[
+                            InkWell(
+                              onTap: () {
+                                setState(() {
+                                  _usernameController.text = 'rep@rxedge.com';
+                                  _passwordController.text = 'RxEdge@2026!';
+                                  _usernameError = null;
+                                  _passwordError = null;
+                                  _generalError = null;
+                                });
+                              },
+                              borderRadius: RxRadii.borderInput,
+                              child: Container(
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: RxSpacing.s6,
-                                  vertical: 2.0,
+                                  horizontal: RxSpacing.s10,
+                                  vertical: RxSpacing.s8,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: colors.surface,
-                                  borderRadius: RxRadii.borderBadge,
+                                  color: colors.surfaceMuted,
+                                  borderRadius: RxRadii.borderInput,
                                   border: Border.all(
                                     color: colors.border,
                                     width: RxShadows.hairlineBorderWidth,
                                   ),
                                 ),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      LucideIcons.sparkles,
+                                      size: 14.0,
+                                      color: colors.info,
+                                    ),
+                                    const SizedBox(width: RxSpacing.s8),
+                                    Expanded(
+                                      child: Text(
+                                        'Quick Demo: rep@rxedge.com',
+                                        style: textTheme.labelSmall?.copyWith(
+                                          fontWeight: FontWeight.w600,
+                                          color: colors.textPrimary,
+                                          fontSize: 11.0,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: RxSpacing.s6,
+                                        vertical: 2.0,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: colors.surface,
+                                        borderRadius: RxRadii.borderBadge,
+                                        border: Border.all(
+                                          color: colors.border,
+                                          width: RxShadows.hairlineBorderWidth,
+                                        ),
+                                      ),
+                                      child: Text(
+                                        'Auto Fill',
+                                        style: textTheme.labelSmall?.copyWith(
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: 10.0,
+                                          color: colors.info,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: RxSpacing.s16),
+                          ],
+
+                          // Session Expiry Notice
+                          if (sessionExpiredNotice != null) ...[
+                            Container(
+                              width: double.infinity,
+                              padding: const EdgeInsetsDirectional.all(
+                                RxSpacing.s10,
+                              ),
+                              decoration: BoxDecoration(
+                                color: colors.warningSoft,
+                                borderRadius: RxRadii.borderBadge,
+                                border: Border.all(
+                                  color: colors.warning.withValues(alpha: 0.3),
+                                  width: RxShadows.hairlineBorderWidth,
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    LucideIcons.alertTriangle,
+                                    size: 16.0,
+                                    color: colors.warning,
+                                  ),
+                                  const SizedBox(width: RxSpacing.s8),
+                                  Expanded(
+                                    child: Text(
+                                      sessionExpiredNotice,
+                                      style: textTheme.bodySmall?.copyWith(
+                                        color: colors.warning,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: RxSpacing.s12),
+                          ],
+
+                          // General Error Notice (Wrong credentials / Offline)
+                          if (_generalError != null) ...[
+                            Container(
+                              width: double.infinity,
+                              padding: const EdgeInsetsDirectional.all(
+                                RxSpacing.s10,
+                              ),
+                              decoration: BoxDecoration(
+                                color: colors.errorSoft,
+                                borderRadius: RxRadii.borderBadge,
+                                border: Border.all(
+                                  color: colors.error.withValues(alpha: 0.3),
+                                  width: RxShadows.hairlineBorderWidth,
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    LucideIcons.alertCircle,
+                                    size: 16.0,
+                                    color: colors.error,
+                                  ),
+                                  const SizedBox(width: RxSpacing.s8),
+                                  Expanded(
+                                    child: Text(
+                                      _generalError!,
+                                      style: textTheme.bodySmall?.copyWith(
+                                        color: colors.error,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: RxSpacing.s12),
+                          ],
+
+                          // Username / Email input
+                          AppTextField(
+                            label: l10n.usernameLabel,
+                            hint: l10n.usernameHint,
+                            controller: _usernameController,
+                            errorText: _usernameError,
+                            keyboardType: TextInputType.emailAddress,
+                            textInputAction: TextInputAction.next,
+                            clearable: true,
+                            onChanged: (_) {
+                              if (_usernameError != null ||
+                                  _generalError != null) {
+                                setState(() {
+                                  _usernameError = null;
+                                  _generalError = null;
+                                });
+                              }
+                            },
+                            prefixIcon: Icon(
+                              LucideIcons.user,
+                              size: 17.0,
+                              color: colors.textSecondary,
+                            ),
+                          ),
+                          const SizedBox(height: RxSpacing.s14),
+
+                          // Password input with show/hide toggle
+                          AppTextField(
+                            label: l10n.passwordLabel,
+                            hint: l10n.passwordHint,
+                            controller: _passwordController,
+                            obscureText: true,
+                            errorText: _passwordError,
+                            textInputAction: TextInputAction.done,
+                            onSubmitted: (_) => _submitLogin(),
+                            onChanged: (_) {
+                              if (_passwordError != null ||
+                                  _generalError != null) {
+                                setState(() {
+                                  _passwordError = null;
+                                  _generalError = null;
+                                });
+                              }
+                            },
+                            prefixIcon: Icon(
+                              LucideIcons.lock,
+                              size: 17.0,
+                              color: colors.textSecondary,
+                            ),
+                          ),
+                          const SizedBox(height: RxSpacing.s8),
+
+                          // Keep me signed in + Forgot password row
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Flexible(
+                                child: InkWell(
+                                  onTap: () => setState(
+                                    () => _keepSignedIn = !_keepSignedIn,
+                                  ),
+                                  borderRadius: RxRadii.borderBadge,
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      SizedBox(
+                                        width: 18.0,
+                                        height: 18.0,
+                                        child: Checkbox(
+                                          value: _keepSignedIn,
+                                          activeColor: colors.primary,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              3.0,
+                                            ),
+                                          ),
+                                          side: BorderSide(
+                                            color: colors.border,
+                                            width: 1.5,
+                                          ),
+                                          onChanged: (val) => setState(
+                                            () => _keepSignedIn = val ?? true,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: RxSpacing.s8),
+                                      Flexible(
+                                        child: Text(
+                                          l10n.keepMeSignedIn,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: textTheme.bodySmall?.copyWith(
+                                            color: colors.textSecondary,
+                                            fontSize: 12.0,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              TextButton(
+                                onPressed: () =>
+                                    context.push(AppRoutes.forgotPassword),
+                                style: TextButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: RxSpacing.s6,
+                                  ),
+                                  visualDensity: VisualDensity.compact,
+                                ),
                                 child: Text(
-                                  'Auto Fill',
-                                  style: textTheme.labelSmall?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 10.0,
-                                    color: colors.info,
+                                  l10n.forgotPassword,
+                                  style: textTheme.bodySmall?.copyWith(
+                                    color: colors.primary,
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 12.0,
                                   ),
                                 ),
                               ),
                             ],
                           ),
-                        ),
-                      ),
-                      const SizedBox(height: RxSpacing.s16),
-                    ],
+                          const SizedBox(height: RxSpacing.s20),
 
-                    // Session Expiry Notice
-                    if (sessionExpiredNotice != null) ...[
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsetsDirectional.all(RxSpacing.s10),
-                        decoration: BoxDecoration(
-                          color: colors.warningSoft,
-                          borderRadius: RxRadii.borderBadge,
-                          border: Border.all(
-                            color: colors.warning.withValues(alpha: 0.3),
-                            width: RxShadows.hairlineBorderWidth,
+                          // Sign in Button
+                          AppButton(
+                            text: l10n.signIn,
+                            variant: AppButtonVariant.primary,
+                            isLoading: isLoading,
+                            onPressed: isLoading ? null : _submitLogin,
                           ),
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(
-                              LucideIcons.alertTriangle,
-                              size: 16.0,
-                              color: colors.warning,
-                            ),
-                            const SizedBox(width: RxSpacing.s8),
-                            Expanded(
-                              child: Text(
-                                sessionExpiredNotice,
-                                style: textTheme.bodySmall?.copyWith(
-                                  color: colors.warning,
-                                  fontWeight: FontWeight.w500,
-                                ),
+                          const SizedBox(height: RxSpacing.s16),
+
+                          // Quiet Note (Required by company specifications)
+                          Center(
+                            child: Text(
+                              l10n.companyAccountNote,
+                              textAlign: TextAlign.center,
+                              style: textTheme.bodySmall?.copyWith(
+                                color: colors.textTertiary,
+                                fontSize: 11.5,
                               ),
                             ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: RxSpacing.s12),
-                    ],
-
-                    // General Error Notice (Wrong credentials / Offline)
-                    if (_generalError != null) ...[
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsetsDirectional.all(RxSpacing.s10),
-                        decoration: BoxDecoration(
-                          color: colors.errorSoft,
-                          borderRadius: RxRadii.borderBadge,
-                          border: Border.all(
-                            color: colors.error.withValues(alpha: 0.3),
-                            width: RxShadows.hairlineBorderWidth,
                           ),
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(
-                              LucideIcons.alertCircle,
-                              size: 16.0,
-                              color: colors.error,
-                            ),
-                            const SizedBox(width: RxSpacing.s8),
-                            Expanded(
-                              child: Text(
-                                _generalError!,
-                                style: textTheme.bodySmall?.copyWith(
-                                  color: colors.error,
-                                  fontWeight: FontWeight.w500,
+                          const SizedBox(height: RxSpacing.s8),
+
+                          // Security & Compliance Reassurance
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                LucideIcons.shieldCheck,
+                                size: 13.0,
+                                color: colors.info,
+                              ),
+                              const SizedBox(width: RxSpacing.s4),
+                              Flexible(
+                                child: Text(
+                                  '256-bit SSL Encrypted • Healthcare Standard',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: textTheme.labelSmall?.copyWith(
+                                    color: colors.textTertiary,
+                                    fontSize: 10.5,
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: RxSpacing.s12),
-                    ],
-
-                    // Username / Email input
-                    AppTextField(
-                      label: l10n.usernameLabel,
-                      hint: l10n.usernameHint,
-                      controller: _usernameController,
-                      errorText: _usernameError,
-                      keyboardType: TextInputType.emailAddress,
-                      textInputAction: TextInputAction.next,
-                      clearable: true,
-                      onChanged: (_) {
-                        if (_usernameError != null || _generalError != null) {
-                          setState(() {
-                            _usernameError = null;
-                            _generalError = null;
-                          });
-                        }
-                      },
-                      prefixIcon: Icon(
-                        LucideIcons.user,
-                        size: 17.0,
-                        color: colors.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(height: RxSpacing.s14),
-
-                    // Password input with show/hide toggle
-                    AppTextField(
-                      label: l10n.passwordLabel,
-                      hint: l10n.passwordHint,
-                      controller: _passwordController,
-                      obscureText: true,
-                      errorText: _passwordError,
-                      textInputAction: TextInputAction.done,
-                      onSubmitted: (_) => _submitLogin(),
-                      onChanged: (_) {
-                        if (_passwordError != null || _generalError != null) {
-                          setState(() {
-                            _passwordError = null;
-                            _generalError = null;
-                          });
-                        }
-                      },
-                      prefixIcon: Icon(
-                        LucideIcons.lock,
-                        size: 17.0,
-                        color: colors.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(height: RxSpacing.s8),
-
-                    // Keep me signed in + Forgot password row
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Flexible(
-                          child: InkWell(
-                            onTap: () => setState(() => _keepSignedIn = !_keepSignedIn),
-                            borderRadius: RxRadii.borderBadge,
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                SizedBox(
-                                  width: 18.0,
-                                  height: 18.0,
-                                  child: Checkbox(
-                                    value: _keepSignedIn,
-                                    activeColor: colors.primary,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(3.0),
-                                    ),
-                                    side: BorderSide(
-                                      color: colors.border,
-                                      width: 1.5,
-                                    ),
-                                    onChanged: (val) =>
-                                        setState(() => _keepSignedIn = val ?? true),
-                                  ),
-                                ),
-                                const SizedBox(width: RxSpacing.s8),
-                                Flexible(
-                                  child: Text(
-                                    l10n.keepMeSignedIn,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: textTheme.bodySmall?.copyWith(
-                                      color: colors.textSecondary,
-                                      fontSize: 12.0,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
+                            ],
                           ),
-                        ),
-                        TextButton(
-                          onPressed: () => context.push(AppRoutes.forgotPassword),
-                          style: TextButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(horizontal: RxSpacing.s6),
-                            visualDensity: VisualDensity.compact,
-                          ),
-                          child: Text(
-                            l10n.forgotPassword,
-                            style: textTheme.bodySmall?.copyWith(
-                              color: colors.primary,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 12.0,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: RxSpacing.s20),
-
-                    // Sign in Button
-                    AppButton(
-                      text: l10n.signIn,
-                      variant: AppButtonVariant.primary,
-                      isLoading: isLoading,
-                      onPressed: isLoading ? null : _submitLogin,
-                    ),
-                    const SizedBox(height: RxSpacing.s16),
-
-                    // Quiet Note (Required by company specifications)
-                    Center(
-                      child: Text(
-                        l10n.companyAccountNote,
-                        textAlign: TextAlign.center,
-                        style: textTheme.bodySmall?.copyWith(
-                          color: colors.textTertiary,
-                          fontSize: 11.5,
-                        ),
+                        ],
                       ),
-                    ),
-                    const SizedBox(height: RxSpacing.s8),
-
-                    // Security & Compliance Reassurance
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          LucideIcons.shieldCheck,
-                          size: 13.0,
-                          color: colors.info,
-                        ),
-                        const SizedBox(width: RxSpacing.s4),
-                        Flexible(
-                          child: Text(
-                            '256-bit SSL Encrypted • Healthcare Standard',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: textTheme.labelSmall?.copyWith(
-                              color: colors.textTertiary,
-                              fontSize: 10.5,
-                            ),
-                          ),
-                        ),
-                      ],
                     ),
                   ],
                 ),

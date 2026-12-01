@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../../../../app/l10n/l10n.dart';
 import '../../../../app/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
+import '../../../../core/utils/in_app_document_url.dart';
+import '../../../library/domain/entities/material_item_entity.dart';
+import '../../../library/presentation/screens/pdf_viewer_screen.dart';
 import '../../domain/entities/learning_entities.dart';
 
 /// Product FAQs and Clinical Studies View (Tab 3 in Product Navigator)
@@ -198,7 +200,7 @@ class _ProductFaqsAndStudiesViewState extends State<ProductFaqsAndStudiesView> {
               return Material(
                 color: Colors.transparent,
                 child: InkWell(
-                  onTap: hasLink ? () => _openLink(study.fileUrl) : null,
+                  onTap: hasLink ? () => _openLink(study.fileUrl, title: study.title) : null,
                   borderRadius: RxRadii.borderCard,
                   child: Container(
                     margin: const EdgeInsetsDirectional.only(bottom: RxSpacing.s8),
@@ -257,7 +259,7 @@ class _ProductFaqsAndStudiesViewState extends State<ProductFaqsAndStudiesView> {
                           IconButton(
                             icon: const Icon(LucideIcons.externalLink, size: 18.0),
                             tooltip: l10n.openStudy,
-                            onPressed: () => _openLink(study.fileUrl),
+                            onPressed: () => _openLink(study.fileUrl, title: study.title),
                           ),
                       ],
                     ),
@@ -508,30 +510,32 @@ class _ProductFaqsAndStudiesViewState extends State<ProductFaqsAndStudiesView> {
     );
   }
 
-  Future<void> _openLink(String url) async {
-    final uri = Uri.tryParse(url);
-    if (uri != null) {
-      try {
-        final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
-        if (!launched && mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Unable to open link. Please ensure a browser is available.'),
-              duration: Duration(seconds: 2),
-            ),
-          );
-        }
-      } catch (_) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Unable to open link.'),
-              duration: Duration(seconds: 2),
-            ),
-          );
-        }
-      }
+  /// Opens a study file inside the app (never an external app or browser).
+  Future<void> _openLink(String url, {String title = 'Supporting study'}) async {
+    final trimmed = url.trim();
+    if (!(trimmed.startsWith('http://') || trimmed.startsWith('https://'))) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('This file is not available yet.'),
+          duration: Duration(seconds: 2),
+        ),
+      );
+      return;
     }
+    final material = MaterialItemEntity(
+      id: 'study_${trimmed.hashCode}',
+      title: title,
+      productName: widget.product.name,
+      category: MaterialCategory.edetail,
+      fileType: MaterialFileType.pdf,
+      fileSizeBytes: 0,
+      updatedAt: DateTime.now(),
+      description: title,
+      fileUrl: InAppDocumentUrl.toDirect(trimmed),
+    );
+    await Navigator.of(context, rootNavigator: true).push<void>(
+      MaterialPageRoute(builder: (_) => PdfViewerScreen(material: material)),
+    );
   }
 }
 

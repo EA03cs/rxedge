@@ -45,7 +45,7 @@ class FeedbackScreen extends ConsumerWidget {
             colors: [
               Color(0xFFEEF2FF), // Soft collaborative lavender / indigo
               Color(0xFFF0FDF4), // Fresh medical mint glow
-              Color(0xFFF8FAFC),
+              Color(0xFFF4F7FA),
               Color(0xFFFFFFFF),
             ],
             stops: [0.0, 0.20, 0.50, 1.0],
@@ -83,7 +83,7 @@ class FeedbackScreen extends ConsumerWidget {
                               color: Colors.white,
                               shape: BoxShape.circle,
                               border: Border.all(
-                                color: const Color(0xFFE2E8F0),
+                                color: const Color(0xFFD4E2EE),
                                 width: 1.0,
                               ),
                               boxShadow: [
@@ -96,7 +96,7 @@ class FeedbackScreen extends ConsumerWidget {
                             ),
                             child: IconButton(
                               icon: const Icon(LucideIcons.refreshCw, size: 17.0),
-                              color: const Color(0xFF0F172A),
+                              color: const Color(0xFF142433),
                               padding: EdgeInsets.zero,
                               tooltip: l10n.actionSyncNow,
                               onPressed: () async {
@@ -123,19 +123,14 @@ class FeedbackScreen extends ConsumerWidget {
                               children: [
                                 Text(
                                   l10n.feedbackTitle,
-                                  style: const TextStyle(
-                                    fontSize: 27.0,
-                                    fontWeight: FontWeight.w800,
-                                    color: Color(0xFF0F172A),
-                                    letterSpacing: -0.6,
-                                  ),
+                                  style: RxTypography.display(27.0),
                                 ),
                                 const SizedBox(height: 5.0),
                                 Text(
                                   l10n.feedbackSubtitle,
                                   style: const TextStyle(
                                     fontSize: 13.0,
-                                    color: Color(0xFF64748B),
+                                    color: Color(0xFF455C72),
                                     height: 1.35,
                                     fontWeight: FontWeight.w400,
                                   ),
@@ -269,12 +264,12 @@ class FeedbackScreen extends ConsumerWidget {
                                   color: Colors.white,
                                   borderRadius: BorderRadius.circular(18.0),
                                   border: Border.all(
-                                    color: const Color(0xFFE2E8F0).withValues(alpha: 0.9),
+                                    color: const Color(0xFFD4E2EE).withValues(alpha: 0.9),
                                     width: 1.0,
                                   ),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: const Color(0xFF0F172A).withValues(alpha: 0.04),
+                                      color: const Color(0xFF142433).withValues(alpha: 0.04),
                                       blurRadius: 10.0,
                                       offset: const Offset(0, 3),
                                     ),
@@ -289,7 +284,7 @@ class FeedbackScreen extends ConsumerWidget {
                                     separatorBuilder: (context, index) => const Divider(
                                       height: 1.0,
                                       thickness: 1.0,
-                                      color: Color(0xFFF1F5F9),
+                                      color: Color(0xFFEAF1F7),
                                     ),
                                     itemBuilder: (context, index) {
                                       final item = submissions[index];
@@ -463,12 +458,12 @@ class FeedbackScreen extends ConsumerWidget {
     Color iconColor;
     switch (type) {
       case FeedbackType.doctorObjection:
-        badgeBg = const Color(0xFFCCFBF1);
-        iconColor = const Color(0xFF0D9488);
+        badgeBg = const Color(0xFFE6F0F8);
+        iconColor = const Color(0xFF005CA8);
         break;
       case FeedbackType.competitorClaim:
-        badgeBg = const Color(0xFFFEF3C7);
-        iconColor = const Color(0xFFD97706);
+        badgeBg = const Color(0xFFE6F0F8);
+        iconColor = const Color(0xFF005CA8);
         break;
       case FeedbackType.fieldFeedback:
         badgeBg = const Color(0xFFEDE9FE);
@@ -481,12 +476,12 @@ class FeedbackScreen extends ConsumerWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(18.0),
         border: Border.all(
-          color: const Color(0xFFE2E8F0).withValues(alpha: 0.9),
+          color: const Color(0xFFD4E2EE).withValues(alpha: 0.9),
           width: 1.0,
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0F172A).withValues(alpha: 0.04),
+            color: const Color(0xFF142433).withValues(alpha: 0.04),
             blurRadius: 10.0,
             offset: const Offset(0, 3),
           ),
@@ -529,7 +524,7 @@ class FeedbackScreen extends ConsumerWidget {
                         style: const TextStyle(
                           fontSize: 15.0,
                           fontWeight: FontWeight.w800,
-                          color: Color(0xFF0F172A),
+                          color: Color(0xFF142433),
                         ),
                       ),
                       const SizedBox(height: 4.0),
@@ -537,7 +532,7 @@ class FeedbackScreen extends ConsumerWidget {
                         description,
                         style: const TextStyle(
                           fontSize: 12.5,
-                          color: Color(0xFF64748B),
+                          color: Color(0xFF455C72),
                           height: 1.35,
                         ),
                       ),
@@ -549,14 +544,14 @@ class FeedbackScreen extends ConsumerWidget {
                   width: 28.0,
                   height: 28.0,
                   decoration: const BoxDecoration(
-                    color: Color(0xFFF1F5F9),
+                    color: Color(0xFFEAF1F7),
                     shape: BoxShape.circle,
                   ),
                   alignment: Alignment.center,
                   child: Icon(
                     context.chevronForward,
                     size: 15.0,
-                    color: const Color(0xFF64748B),
+                    color: const Color(0xFF455C72),
                   ),
                 ),
               ],

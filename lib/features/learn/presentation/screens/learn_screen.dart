@@ -133,22 +133,9 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
     final learnAsync = ref.watch(learnControllerProvider);
 
     return Scaffold(
-      backgroundColor: Colors.white,
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFFE0F2FE), // Soft ice cyan
-              Color(0xFFEBF6FD),
-              Color(0xFFF1F7FD),
-              Color(0xFFF8FAFC),
-              Color(0xFFF8FAFC),
-            ],
-            stops: [0.0, 0.16, 0.32, 0.55, 1.0],
-          ),
-        ),
+      backgroundColor: Colors.transparent,
+      body: ColoredBox(
+        color: Colors.transparent,
         child: SafeArea(
           bottom: false,
           child: learnAsync.when(
@@ -235,19 +222,14 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
                               children: [
                                 Text(
                                   l10n.learnTitle,
-                                  style: const TextStyle(
-                                    fontSize: 27.0,
-                                    fontWeight: FontWeight.w800,
-                                    color: Color(0xFF0F172A),
-                                    letterSpacing: -0.6,
-                                  ),
+                                  style: RxTypography.display(27.0),
                                 ),
                                 const SizedBox(height: 5.0),
                                 const Text(
                                   'Explore our product learning journey and grow your expertise.',
                                   style: TextStyle(
                                     fontSize: 13.0,
-                                    color: Color(0xFF64748B),
+                                    color: Color(0xFF455C72),
                                     height: 1.35,
                                     fontWeight: FontWeight.w400,
                                   ),
@@ -279,14 +261,14 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
                           borderRadius: BorderRadius.circular(30.0),
                           border: Border.all(
                             color: _isSearchFocused
-                                ? const Color(0xFF005A9C)
-                                : const Color(0xFFE2E8F0),
+                                ? const Color(0xFF005CA8)
+                                : const Color(0xFFD4E2EE),
                             width: _isSearchFocused ? 1.5 : 1.0,
                           ),
                           boxShadow: [
                             BoxShadow(
                               color: _isSearchFocused
-                                  ? const Color(0xFF005A9C).withValues(alpha: 0.12)
+                                  ? const Color(0xFF005CA8).withValues(alpha: 0.12)
                                   : const Color(0xFF00386E).withValues(alpha: 0.05),
                               blurRadius: _isSearchFocused ? 14.0 : 10.0,
                               offset: const Offset(0, 3),
@@ -299,8 +281,8 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
                               LucideIcons.search,
                               size: 19.0,
                               color: _isSearchFocused
-                                  ? const Color(0xFF005A9C)
-                                  : const Color(0xFF64748B),
+                                  ? const Color(0xFF005CA8)
+                                  : const Color(0xFF455C72),
                             ),
                             const SizedBox(width: 12.0),
                             Expanded(
@@ -315,7 +297,7 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
                                 },
                                 style: const TextStyle(
                                   fontSize: 14.0,
-                                  color: Color(0xFF0F172A),
+                                  color: Color(0xFF142433),
                                   fontWeight: FontWeight.w500,
                                 ),
                                 decoration: const InputDecoration(
@@ -329,7 +311,7 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
                                   contentPadding: EdgeInsets.zero,
                                   hintText: 'Search products, monographs, trials...',
                                   hintStyle: TextStyle(
-                                    color: Color(0xFF94A3B8),
+                                    color: Color(0xFF859CB0),
                                     fontSize: 13.5,
                                     fontWeight: FontWeight.w400,
                                   ),
@@ -349,7 +331,7 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
                                   child: Icon(
                                     LucideIcons.x,
                                     size: 18.0,
-                                    color: Color(0xFF64748B),
+                                    color: Color(0xFF455C72),
                                   ),
                                 ),
                               ),
@@ -361,14 +343,14 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
                                 decoration: BoxDecoration(
                                   color: (_isSearchFocused ||
                                           _statusFilter != 'All')
-                                      ? const Color(0xFF005A9C)
-                                      : const Color(0xFFF1F5F9),
+                                      ? const Color(0xFF005CA8)
+                                      : const Color(0xFFEAF1F7),
                                   shape: BoxShape.circle,
                                   border: Border.all(
                                     color: (_isSearchFocused ||
                                             _statusFilter != 'All')
-                                        ? const Color(0xFF005A9C)
-                                        : const Color(0xFFE2E8F0),
+                                        ? const Color(0xFF005CA8)
+                                        : const Color(0xFFD4E2EE),
                                     width: 1.0,
                                   ),
                                 ),
@@ -379,7 +361,7 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
                                   color: (_isSearchFocused ||
                                           _statusFilter != 'All')
                                       ? Colors.white
-                                      : const Color(0xFF005A9C),
+                                      : const Color(0xFF005CA8),
                                 ),
                               ),
                             ),
@@ -408,7 +390,7 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
                                 child: Text(
                                   'Detailing Modules (${filteredProducts.length})',
                                   style: const TextStyle(
-                                    color: Color(0xFF64748B),
+                                    color: Color(0xFF455C72),
                                     fontWeight: FontWeight.w700,
                                     fontSize: 12.5,
                                     letterSpacing: 0.3,
@@ -462,7 +444,7 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
                                     const Icon(
                                       LucideIcons.searchX,
                                       size: 40.0,
-                                      color: Color(0xFF94A3B8),
+                                      color: Color(0xFF859CB0),
                                     ),
                                     const SizedBox(height: 12.0),
                                     Text(
@@ -470,7 +452,7 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
                                           ? 'No products match "$_searchQuery"'
                                           : 'No products in "$_statusFilter"',
                                       style: textTheme.bodyMedium?.copyWith(
-                                        color: const Color(0xFF64748B),
+                                        color: const Color(0xFF455C72),
                                         fontWeight: FontWeight.w600,
                                       ),
                                     ),
@@ -540,7 +522,7 @@ class _BookmarksPillButton extends ConsumerWidget {
           color: Colors.white,
           borderRadius: BorderRadius.circular(999.0),
           border: Border.all(
-            color: const Color(0xFFE2E8F0),
+            color: const Color(0xFFD4E2EE),
             width: 1.0,
           ),
           boxShadow: [
@@ -622,12 +604,12 @@ class _ProductCard extends StatelessWidget {
           color: Colors.white,
           borderRadius: BorderRadius.circular(20.0),
           border: Border.all(
-            color: const Color(0xFFE2E8F0).withValues(alpha: 0.8),
+            color: const Color(0xFFD4E2EE).withValues(alpha: 0.8),
             width: 1.0,
           ),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF0F172A).withValues(alpha: 0.04),
+              color: const Color(0xFF142433).withValues(alpha: 0.04),
               blurRadius: 10.0,
               offset: const Offset(0, 3),
             ),
@@ -654,17 +636,27 @@ class _ProductCard extends StatelessWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      // 1. Clean 16:9 Thumbnail Image (No overlapping badges)
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(14.0),
-                        child: RxNetworkImage(
+                      // 1. Product tile: image when available, generic fallback otherwise
+                      Container(
+                        width: 80.0,
+                        height: 76.0,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(RxRadii.hero * 0.6),
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              waveColor.withValues(alpha: 0.18),
+                              waveColor.withValues(alpha: 0.06),
+                            ],
+                          ),
+                        ),
+                        alignment: Alignment.center,
+                        child: ProductVisual(
+                          name: product.name,
                           imageUrl: product.boxImageUrl,
-                          fallbackAsset: product.defaultAssetBanner,
-                          width: 80.0,
+                          brandColor: waveColor,
                           height: 62.0,
-                          borderRadius: BorderRadius.circular(14.0),
-                          fit: BoxFit.cover,
-                          fallbackIcon: LucideIcons.pill,
                         ),
                       ),
                       const SizedBox(width: RxSpacing.s12),
@@ -688,10 +680,10 @@ class _ProductCard extends StatelessWidget {
                                         vertical: 2.0,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFFFEF3C7),
+                                        color: const Color(0xFFE6F0F8),
                                         borderRadius: BorderRadius.circular(999.0),
                                         border: Border.all(
-                                          color: const Color(0xFFFCD34D),
+                                          color: const Color(0xFFD4E2EE),
                                           width: 0.8,
                                         ),
                                       ),
@@ -701,13 +693,13 @@ class _ProductCard extends StatelessWidget {
                                           const Icon(
                                             Icons.star_rounded,
                                             size: 11.0,
-                                            color: Color(0xFFD97706),
+                                            color: Color(0xFF005CA8),
                                           ),
                                           const SizedBox(width: 3.5),
                                           Text(
                                             l10n.recommendedTag,
                                             style: const TextStyle(
-                                              color: Color(0xFFB45309),
+                                              color: Color(0xFF004987),
                                               fontSize: 9.5,
                                               fontWeight: FontWeight.w700,
                                             ),
@@ -756,7 +748,7 @@ class _ProductCard extends StatelessWidget {
                                         vertical: 2.0,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFFE0F2FE),
+                                        color: const Color(0xFFE6F0F8),
                                         borderRadius: BorderRadius.circular(999.0),
                                         border: Border.all(
                                           color: const Color(0xFFBAE6FD),
@@ -796,7 +788,7 @@ class _ProductCard extends StatelessWidget {
                               product.name,
                               style: textTheme.titleMedium?.copyWith(
                                 fontWeight: FontWeight.w800,
-                                color: const Color(0xFF0F172A),
+                                color: const Color(0xFF142433),
                                 fontSize: 15.0,
                                 letterSpacing: -0.2,
                               ),
@@ -809,7 +801,7 @@ class _ProductCard extends StatelessWidget {
                             Text(
                               product.therapeuticArea,
                               style: textTheme.bodySmall?.copyWith(
-                                color: const Color(0xFF64748B),
+                                color: const Color(0xFF455C72),
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w500,
                               ),
@@ -825,7 +817,7 @@ class _ProductCard extends StatelessWidget {
                                   width: 17.0,
                                   height: 17.0,
                                   decoration: const BoxDecoration(
-                                    color: Color(0xFFEFF6FF),
+                                    color: Color(0xFFE6F0F8),
                                     shape: BoxShape.circle,
                                   ),
                                   alignment: Alignment.center,
@@ -847,7 +839,7 @@ class _ProductCard extends StatelessWidget {
                                     style: textTheme.labelSmall?.copyWith(
                                       fontWeight: FontWeight.w600,
                                       fontSize: 11.0,
-                                      color: const Color(0xFF334155),
+                                      color: const Color(0xFF142433),
                                     ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
@@ -865,16 +857,16 @@ class _ProductCard extends StatelessWidget {
                         value: product.progress,
                         size: 46.0,
                         strokeWidth: 4.0,
-                        trackColor: const Color(0xFFF1F5F9),
+                        trackColor: const Color(0xFFEAF1F7),
                         color: product.progress == 0.0
-                            ? const Color(0xFFCBD5E1)
+                            ? const Color(0xFFD4E2EE)
                             : const Color(0xFF059669), // Rich emerald green
                         center: Text(
                           '$percentage%',
                           style: textTheme.labelSmall?.copyWith(
                             fontWeight: FontWeight.w800,
                             fontSize: 11.0,
-                            color: const Color(0xFF0F172A),
+                            color: const Color(0xFF142433),
                           ),
                         ),
                       ),
@@ -882,7 +874,7 @@ class _ProductCard extends StatelessWidget {
                       const Icon(
                         LucideIcons.chevronRight,
                         size: 16.0,
-                        color: Color(0xFF94A3B8),
+                        color: Color(0xFF859CB0),
                       ),
                     ],
                   ),

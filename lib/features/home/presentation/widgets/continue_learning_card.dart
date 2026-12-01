@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../app/l10n/l10n.dart';
 import '../../../../app/theme/theme.dart';
-import '../../../../core/components/app_button.dart';
 import '../../../learn/domain/entities/learning_entities.dart';
 import '../../../learn/presentation/controllers/learn_controller.dart';
 import '../../../learn/presentation/screens/learn_screen.dart';
@@ -29,7 +29,7 @@ class ContinueLearningCard extends ConsumerWidget {
     this.recommendedProduct,
   });
 
-  void _openLearning(BuildContext context, WidgetRef ref) {
+  void openLearning(BuildContext context, WidgetRef ref) {
     final products = ref.read(learnControllerProvider).valueOrNull ?? [];
     if (products.isEmpty) {
       Navigator.of(context, rootNavigator: true).push<void>(
@@ -92,7 +92,7 @@ class ContinueLearningCard extends ConsumerWidget {
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(22.0),
         child: InkWell(
-          onTap: () => _openLearning(context, ref),
+          onTap: () => openLearning(context, ref),
           borderRadius: BorderRadius.circular(22.0),
           child: Container(
             width: double.infinity,
@@ -121,11 +121,28 @@ class ContinueLearningCard extends ConsumerWidget {
               borderRadius: BorderRadius.circular(22.0),
               child: CustomPaint(
                 painter: const _LearningCardBackgroundPainter(isRtl: false),
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(20.0, 18.0, 16.0, 18.0),
-                  child: lesson != null
-                      ? _buildActiveLearningState(context, ref, colors, textTheme, l10n, lesson!)
-                      : _buildNewUserEmptyState(context, ref, colors, textTheme, l10n, recommendedProduct),
+                child: Stack(
+                  children: [
+                    PositionedDirectional(
+                      end: 12.0,
+                      bottom: 10.0,
+                      child: ProductVisual(
+                        name: lesson?.productName ?? recommendedProduct?.productName ?? '',
+                        imageUrl: (lesson == null ||
+                                lesson?.productName == recommendedProduct?.productName)
+                            ? recommendedProduct?.boxImageUrl
+                            : null,
+                        height: 92.0,
+                        rotation: 0.12,
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsetsDirectional.fromSTEB(20.0, 18.0, 96.0, 18.0),
+                      child: lesson != null
+                          ? _buildActiveLearningState(context, ref, colors, textTheme, l10n, lesson!)
+                          : _buildNewUserEmptyState(context, ref, colors, textTheme, l10n, recommendedProduct),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -161,7 +178,7 @@ class ContinueLearningCard extends ConsumerWidget {
                     width: 6.0,
                     height: 6.0,
                     decoration: const BoxDecoration(
-                      color: Color(0xFF2DD4BF), // Mint cyan
+                      color: Color(0xFF2F8FD6), // Mint cyan
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -170,7 +187,7 @@ class ContinueLearningCard extends ConsumerWidget {
                     child: Text(
                       l10n.continueLearningTitle.toUpperCase(),
                       style: textTheme.labelSmall?.copyWith(
-                        color: const Color(0xFF2DD4BF),
+                        color: const Color(0xFF2F8FD6),
                         fontWeight: FontWeight.w800,
                         letterSpacing: 0.8,
                         fontSize: 10.5,
@@ -244,7 +261,7 @@ class ContinueLearningCard extends ConsumerWidget {
                           width: 18.0,
                           height: 18.0,
                           decoration: const BoxDecoration(
-                            color: Color(0xFF0D9488),
+                            color: Color(0xFF005CA8),
                             shape: BoxShape.circle,
                           ),
                           alignment: Alignment.center,
@@ -291,7 +308,7 @@ class ContinueLearningCard extends ConsumerWidget {
                             value: item.progress,
                             minHeight: 5.5,
                             backgroundColor: Colors.white.withValues(alpha: 0.2),
-                            valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF2DD4BF)),
+                            valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF2F8FD6)),
                           ),
                         ),
                       ),
@@ -316,9 +333,9 @@ class ContinueLearningCard extends ConsumerWidget {
                     isFullWidth: false,
                     leadingIcon: LucideIcons.play,
                     customBackgroundColor: Colors.white,
-                    customForegroundColor: const Color(0xFF0F172A),
+                    customForegroundColor: const Color(0xFF142433),
                     customBorderRadius: BorderRadius.circular(24.0),
-                    onPressed: () => _openLearning(context, ref),
+                    onPressed: () => openLearning(context, ref),
                   ),
                 ],
               ),
@@ -369,7 +386,7 @@ class ContinueLearningCard extends ConsumerWidget {
                     width: 6.0,
                     height: 6.0,
                     decoration: const BoxDecoration(
-                      color: Color(0xFF2DD4BF),
+                      color: Color(0xFF2F8FD6),
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -378,7 +395,7 @@ class ContinueLearningCard extends ConsumerWidget {
                     child: Text(
                       l10n.recommendedLabel,
                       style: textTheme.labelSmall?.copyWith(
-                        color: const Color(0xFF2DD4BF),
+                        color: const Color(0xFF2F8FD6),
                         fontWeight: FontWeight.w800,
                         letterSpacing: 0.8,
                         fontSize: 10.5,
@@ -461,9 +478,9 @@ class ContinueLearningCard extends ConsumerWidget {
                     isFullWidth: false,
                     leadingIcon: LucideIcons.play,
                     customBackgroundColor: Colors.white,
-                    customForegroundColor: const Color(0xFF0F172A),
+                    customForegroundColor: const Color(0xFF142433),
                     customBorderRadius: BorderRadius.circular(24.0),
-                    onPressed: () => _openLearning(context, ref),
+                    onPressed: () => openLearning(context, ref),
                   ),
                 ],
               ),
@@ -501,7 +518,7 @@ class _LearningCardBackgroundPainter extends CustomPainter {
         radius: 0.75,
         colors: [
           const Color(0xFF38BDF8).withValues(alpha: 0.35), // Vibrant cyan highlight
-          const Color(0xFF0284C7).withValues(alpha: 0.16),
+          const Color(0xFF005CA8).withValues(alpha: 0.16),
           Colors.transparent,
         ],
         stops: const [0.0, 0.55, 1.0],
@@ -513,7 +530,7 @@ class _LearningCardBackgroundPainter extends CustomPainter {
 
     // 2. Decorative organic wave curves sweeping across the card
     final wavePaint1 = Paint()
-      ..color = const Color(0xFF0284C7).withValues(alpha: 0.10)
+      ..color = const Color(0xFF005CA8).withValues(alpha: 0.10)
       ..style = PaintingStyle.fill;
 
     final wavePath1 = Path();

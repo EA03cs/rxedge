@@ -39,142 +39,161 @@ class AppBottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.rxColors;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final mediaQuery = MediaQuery.of(context);
     final clampedScaler = mediaQuery.textScaler.clamp(maxScaleFactor: 1.15);
 
+    // Floating pill: detached from the screen edges with a soft blue shadow.
     return Container(
-      decoration: BoxDecoration(
-        color: colors.surface,
-        border: Border(
-          top: BorderSide(
-            color: const Color(0xFFE2E8F0).withValues(alpha: 0.7),
-            width: 0.8,
-          ),
+      color: Colors.transparent,
+      padding: const EdgeInsetsDirectional.fromSTEB(14, 6, 14, 10),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.surface.withValues(alpha: 0.96),
+          borderRadius: RxRadii.borderPill,
+          border: Border.all(color: Colors.white),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF00386E).withValues(alpha: 0.22),
+              blurRadius: 30.0,
+              offset: const Offset(0, 12),
+            ),
+          ],
         ),
-        boxShadow: [
-          BoxShadow(
-            color: isDark
-                ? Colors.black.withValues(alpha: 0.3)
-                : const Color(0xFF0F172A).withValues(alpha: 0.05),
-            blurRadius: 16.0,
-            offset: const Offset(0, -4),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        top: false,
-        child: MediaQuery(
-          data: mediaQuery.copyWith(textScaler: clampedScaler),
-          child: Container(
-            height: 66.0,
-            padding: const EdgeInsets.symmetric(horizontal: 4.0),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: List.generate(items.length, (index) {
-                final item = items[index];
-                final isSelected = currentIndex == index;
-                final displayIcon = isSelected ? (item.activeIcon ?? item.icon) : item.icon;
-                final iconColor = isSelected ? colors.primary : const Color(0xFF64748B);
-                final labelColor = isSelected ? const Color(0xFF0F172A) : const Color(0xFF64748B);
+        child: SafeArea(
+          top: false,
+          child: MediaQuery(
+            data: mediaQuery.copyWith(textScaler: clampedScaler),
+            child: Container(
+              height: 68.0,
+              padding: const EdgeInsets.symmetric(horizontal: 4.0),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: List.generate(items.length, (index) {
+                  final item = items[index];
+                  final isSelected = currentIndex == index;
+                  final displayIcon = isSelected
+                      ? (item.activeIcon ?? item.icon)
+                      : item.icon;
+                  final iconColor = isSelected
+                      ? Colors.white
+                      : colors.textTertiary;
+                  final labelColor = isSelected
+                      ? Colors.white
+                      : colors.textTertiary;
 
-                return Expanded(
-                  child: Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      onTap: () {
-                        HapticFeedback.selectionClick();
-                        onTap(index);
-                      },
-                      splashColor: colors.primary.withValues(alpha: 0.12),
-                      highlightColor: Colors.transparent,
-                      borderRadius: BorderRadius.circular(16.0),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 2.0),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Stack(
-                              clipBehavior: Clip.none,
-                              alignment: Alignment.center,
-                              children: [
-                                AnimatedContainer(
-                                  duration: const Duration(milliseconds: 220),
-                                  curve: Curves.easeOutCubic,
-                                  width: isSelected ? 52.0 : 40.0,
-                                  height: 30.0,
-                                  decoration: BoxDecoration(
-                                    color: isSelected
-                                        ? (isDark
-                                            ? colors.primary.withValues(alpha: 0.25)
-                                            : colors.primarySoft)
-                                        : Colors.transparent,
-                                    borderRadius: BorderRadius.circular(15.0),
-                                  ),
-                                  alignment: Alignment.center,
-                                  child: Icon(
+                  return Expanded(
+                    flex: isSelected ? 13 : 10,
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          onTap(index);
+                        },
+                        splashColor: colors.primary.withValues(alpha: 0.12),
+                        highlightColor: Colors.transparent,
+                        borderRadius: RxRadii.borderPill,
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 220),
+                          curve: Curves.easeOutCubic,
+                          margin: const EdgeInsets.symmetric(
+                            vertical: 4.0,
+                            horizontal: 1.0,
+                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 2.0),
+                          decoration: BoxDecoration(
+                            gradient: isSelected
+                                ? const LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [
+                                      Color(0xFF2E8BDB),
+                                      Color(0xFF005CA8),
+                                    ],
+                                  )
+                                : null,
+                            borderRadius: RxRadii.borderPill,
+                            boxShadow: isSelected
+                                ? [
+                                    BoxShadow(
+                                      color: colors.primary.withValues(
+                                        alpha: 0.35,
+                                      ),
+                                      blurRadius: 10,
+                                      offset: const Offset(0, 4),
+                                    ),
+                                  ]
+                                : null,
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Stack(
+                                clipBehavior: Clip.none,
+                                alignment: Alignment.center,
+                                children: [
+                                  Icon(
                                     displayIcon,
                                     size: 21.0,
                                     color: iconColor,
                                   ),
-                                ),
-                                if (item.badge != null)
-                                  PositionedDirectional(
-                                    top: -2,
-                                    end: -4,
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
-                                      decoration: BoxDecoration(
-                                        color: colors.accent,
-                                        borderRadius: BorderRadius.circular(999),
-                                        border: Border.all(
-                                          color: Colors.white,
-                                          width: 1.5,
+                                  if (item.badge != null)
+                                    PositionedDirectional(
+                                      top: -4,
+                                      end: -8,
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 5,
+                                          vertical: 1.5,
                                         ),
-                                      ),
-                                      child: Text(
-                                        item.badge!,
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 9.0,
-                                          fontWeight: FontWeight.w800,
+                                        decoration: BoxDecoration(
+                                          color: colors.accent,
+                                          borderRadius: BorderRadius.circular(
+                                            999,
+                                          ),
+                                          border: Border.all(
+                                            color: Colors.white,
+                                            width: 1.5,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          item.badge!,
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 9.0,
+                                            fontWeight: FontWeight.w800,
+                                          ),
                                         ),
                                       ),
                                     ),
-                                  ),
-                              ],
-                            ),
-                            const SizedBox(height: 2.0),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 1.0),
-                              child: SizedBox(
-                                height: 26.0,
-                                child: Center(
-                                  child: Text(
-                                    item.label,
-                                    textAlign: TextAlign.center,
-                                    maxLines: 2,
-                                    softWrap: true,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 10.0,
-                                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                                      color: labelColor,
-                                      letterSpacing: -0.15,
-                                      height: 1.15,
-                                    ),
-                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 2.0),
+                              Text(
+                                item.label,
+                                textAlign: TextAlign.center,
+                                maxLines: 2,
+                                softWrap: true,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 9.5,
+                                  fontWeight: isSelected
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                  color: labelColor,
+                                  letterSpacing: -0.15,
+                                  height: 1.12,
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                );
-              }),
+                  );
+                }),
+              ),
             ),
           ),
         ),

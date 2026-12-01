@@ -68,10 +68,10 @@ class LibraryProductSelector extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(4.0),
             decoration: BoxDecoration(
-              color: const Color(0xFFF1F5F9), // Slate 100
+              color: const Color(0xFFEAF1F7), // Slate 100
               borderRadius: BorderRadius.circular(12.0),
               border: Border.all(
-                color: const Color(0xFFE2E8F0),
+                color: const Color(0xFFD4E2EE),
                 width: 1.0,
               ),
             ),
@@ -138,10 +138,10 @@ class LibraryProductSelector extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(4.0),
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F5F9),
+        color: const Color(0xFFEAF1F7),
         borderRadius: BorderRadius.circular(12.0),
         border: Border.all(
-          color: const Color(0xFFE2E8F0),
+          color: const Color(0xFFD4E2EE),
           width: 1.0,
         ),
       ),
@@ -200,7 +200,7 @@ class _ProductSegmentButton extends StatelessWidget {
             color: isSelected ? Colors.white : Colors.transparent,
             borderRadius: BorderRadius.circular(9.0),
             border: isSelected
-                ? Border.all(color: const Color(0xFFCBD5E1), width: 1.0)
+                ? Border.all(color: const Color(0xFFD4E2EE), width: 1.0)
                 : null,
             boxShadow: isSelected
                 ? [
@@ -221,7 +221,7 @@ class _ProductSegmentButton extends StatelessWidget {
                 size: 16.0,
                 color: isSelected
                     ? const Color(0xFF005CA8)
-                    : const Color(0xFF64748B),
+                    : const Color(0xFF455C72),
               ),
               const SizedBox(width: 6.0),
               Flexible(
@@ -233,8 +233,8 @@ class _ProductSegmentButton extends StatelessWidget {
                     fontSize: 13.5,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                     color: isSelected
-                        ? const Color(0xFF0F172A)
-                        : const Color(0xFF64748B),
+                        ? const Color(0xFF142433)
+                        : const Color(0xFF455C72),
                   ),
                 ),
               ),
@@ -275,7 +275,7 @@ class _SubProductChip extends StatelessWidget {
             border: Border.all(
               color: isSelected
                   ? const Color(0xFF005CA8)
-                  : const Color(0xFFCBD5E1),
+                  : const Color(0xFFD4E2EE),
               width: 1.0,
             ),
           ),
@@ -287,7 +287,7 @@ class _SubProductChip extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 12.0,
                   fontWeight: FontWeight.w600,
-                  color: isSelected ? Colors.white : const Color(0xFF334155),
+                  color: isSelected ? Colors.white : const Color(0xFF142433),
                 ),
               ),
               if (badge != null) ...[
@@ -297,7 +297,7 @@ class _SubProductChip extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: isSelected
                         ? Colors.white.withValues(alpha: 0.25)
-                        : const Color(0xFFFEF3C7),
+                        : const Color(0xFFE6F0F8),
                     borderRadius: BorderRadius.circular(6.0),
                   ),
                   child: Text(
@@ -307,7 +307,7 @@ class _SubProductChip extends StatelessWidget {
                       fontWeight: FontWeight.w700,
                       color: isSelected
                           ? Colors.white
-                          : const Color(0xFFB45309),
+                          : const Color(0xFF004987),
                     ),
                   ),
                 ),

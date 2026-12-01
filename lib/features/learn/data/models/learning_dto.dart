@@ -507,6 +507,9 @@ class ProductLearningDto {
   final String? productOverview;
   final bool isRecommended;
   final String? boxImageUrl;
+  final String? kind;
+  final String? brandColor;
+  final String? videoUrl;
   final List<ProductPackShotDto> packShots;
   final List<SupportingStudyDto> supportingStudies;
   final List<ProductFaqDto> faqs;
@@ -521,6 +524,9 @@ class ProductLearningDto {
     this.productOverview,
     required this.isRecommended,
     this.boxImageUrl,
+    this.kind,
+    this.brandColor,
+    this.videoUrl,
     this.packShots = const [],
     this.supportingStudies = const [],
     this.faqs = const [],
@@ -569,6 +575,9 @@ class ProductLearningDto {
           json['is_recommended'] as bool? ?? json['isRecommended'] as bool? ?? false,
       boxImageUrl:
           json['box_image_url']?.toString() ?? json['boxImageUrl']?.toString(),
+      kind: json['kind']?.toString(),
+      brandColor: (json['brand_color'] ?? json['brandColor'])?.toString(),
+      videoUrl: (json['video_url'] ?? json['videoUrl'])?.toString(),
       packShots: packShots,
       supportingStudies: supportingStudies,
       faqs: faqs,
@@ -591,6 +600,9 @@ class ProductLearningDto {
         if (productOverview != null) 'product_overview': productOverview,
         'is_recommended': isRecommended,
         if (boxImageUrl != null) 'box_image_url': boxImageUrl,
+        if (kind != null) 'kind': kind,
+        if (brandColor != null) 'brand_color': brandColor,
+        if (videoUrl != null) 'video_url': videoUrl,
         'pack_shots': packShots.map((e) => e.toJson()).toList(),
         'supporting_studies': supportingStudies.map((e) => e.toJson()).toList(),
         'faqs': faqs.map((e) => e.toJson()).toList(),
@@ -606,6 +618,9 @@ class ProductLearningDto {
         productOverview: productOverview,
         isRecommended: isRecommended,
         boxImageUrl: boxImageUrl,
+        kind: kind,
+        brandColor: brandColor,
+        videoUrl: videoUrl,
         packShots: packShots.map((e) => e.toDomain()).toList(),
         supportingStudies: supportingStudies.map((e) => e.toDomain()).toList(),
         faqs: faqs.map((e) => e.toDomain()).toList(),

@@ -289,6 +289,8 @@ class QuickQuizDto {
   final DateTime? startDate;
   final DateTime? endDate;
   final int? completionWindowDays;
+  final String? imageUrl;
+  final int? passingScore;
 
   const QuickQuizDto({
     required this.id,
@@ -305,6 +307,8 @@ class QuickQuizDto {
     this.startDate,
     this.endDate,
     this.completionWindowDays,
+    this.imageUrl,
+    this.passingScore,
   });
 
   factory QuickQuizDto.fromJson(Map<String, dynamic> json) {
@@ -347,6 +351,8 @@ class QuickQuizDto {
       startDate: startDate,
       endDate: endDate,
       completionWindowDays: completionWindowDays,
+      imageUrl: (json['imageUrl'] ?? json['image_url'])?.toString(),
+      passingScore: (json['passingScore'] as num?)?.toInt(),
     );
   }
 
@@ -366,6 +372,8 @@ class QuickQuizDto {
         if (endDate != null) 'endDate': endDate!.toIso8601String(),
         if (completionWindowDays != null)
           'completionWindowDays': completionWindowDays,
+        if (imageUrl != null) 'imageUrl': imageUrl,
+        if (passingScore != null) 'passingScore': passingScore,
       };
 
   QuickQuizEntity toDomain() => QuickQuizEntity(
@@ -383,6 +391,8 @@ class QuickQuizDto {
         startDate: startDate,
         endDate: endDate,
         completionWindowDays: completionWindowDays,
+        imageUrl: imageUrl,
+        passingScore: passingScore,
       );
 
   factory QuickQuizDto.fromDomain(QuickQuizEntity entity) => QuickQuizDto(
