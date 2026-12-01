@@ -50,20 +50,15 @@ class _EdetailViewerScreenState extends ConsumerState<EdetailViewerScreen> {
     if (widget.material.slides.isNotEmpty) {
       return widget.material.slides;
     }
-    // Fallback slide if none provided
+    // No slides authored in the dashboard: show only what the material itself
+    // carries (title, description, file). No invented clinical copy.
     return [
       MaterialSlide(
         slideNumber: 1,
         title: widget.material.title,
-        headline: 'Comprehensive clinical efficacy and patient compliance summary.',
-        clinicalKeyPoints: [
-          'High therapeutic efficacy profile demonstrated across clinical trials.',
-          'Favorable safety with low discontinuation rates.',
-        ],
-        bulletEvidence: [
-          'Landmark multinational double-blind randomized study results.',
-          'Demonstrated 24-hour sustained therapeutic coverage.',
-        ],
+        headline: widget.material.description,
+        clinicalKeyPoints: const [],
+        bulletEvidence: const [],
       ),
     ];
   }
