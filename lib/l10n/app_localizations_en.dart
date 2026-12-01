@@ -1949,4 +1949,105 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get challengeNoneDesc =>
       'A new monthly challenge will appear here when it starts.';
+
+  @override
+  String get quizBackButton => 'Back';
+
+  @override
+  String get quizFinishButton => 'Finish';
+
+  @override
+  String quizPassMark(int mark) {
+    return 'Pass mark $mark%';
+  }
+
+  @override
+  String get quizPassed => 'You passed!';
+
+  @override
+  String get quizNotPassedYet => 'Not passed yet';
+
+  @override
+  String quizScoreSummary(int score, int total) {
+    return '$score of $total right · your score is saved';
+  }
+
+  @override
+  String quizCreditsEarned(int count) {
+    return '+$count credits';
+  }
+
+  @override
+  String get quizCreditsClaimed => 'Claimed';
+
+  @override
+  String get quizCreditsNone => '+0 credits';
+
+  @override
+  String get quizYourAnswersHeader => 'YOUR ANSWERS';
+
+  @override
+  String get quizReviewIncorrectAnswers => 'Review incorrect answers';
+
+  @override
+  String get quizReviewAnswers => 'Review answers';
+
+  @override
+  String get quizBackToDashboard => 'Back to dashboard';
+
+  @override
+  String quizTabIncorrect(int count) {
+    return 'Incorrect ($count)';
+  }
+
+  @override
+  String quizTabCorrect(int count) {
+    return 'Correct ($count)';
+  }
+
+  @override
+  String quizTabAll(int count) {
+    return 'All $count';
+  }
+
+  @override
+  String get quizYourAnswer => 'Your answer';
+
+  @override
+  String get quizCorrectAnswer => 'Correct answer';
+
+  @override
+  String quizReviewFooter(int score, int mark) {
+    return 'Score $score% · pass mark $mark% · one attempt, no retakes';
+  }
+
+  @override
+  String get libraryV2Subtitle =>
+      'Brochures, visual aids and e-detailed slides. Updated quarterly.';
+
+  @override
+  String get libraryV2SelectProduct => '1 · Select a product';
+
+  @override
+  String get libraryV2BrochuresStep => '2 · Brochures';
+
+  @override
+  String get libraryV2Soon => 'Soon';
+
+  @override
+  String get libraryV2NotAvailableYet => 'Not available yet';
+
+  @override
+  String get libraryV2TypeImage => 'Image';
+
+  @override
+  String get libraryV2TypeSupportingStudies => 'Supporting studies';
+
+  @override
+  String get libraryV2FooterNote => 'Materials are updated every quarter.';
+
+  @override
+  String libraryV2FooterNoteWithDate(String month) {
+    return 'Materials are updated every quarter. Last update: $month.';
+  }
 }
