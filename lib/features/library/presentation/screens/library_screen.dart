@@ -165,9 +165,9 @@ class LibraryScreen extends ConsumerWidget {
     final stateAsync = ref.watch(libraryControllerProvider);
 
     return Scaffold(
-      backgroundColor: colors.background,
+      backgroundColor: Colors.transparent,
       body: ColoredBox(
-        color: colors.background,
+        color: Colors.transparent,
         child: SafeArea(
           bottom: false,
           child: stateAsync.when(
@@ -286,12 +286,7 @@ class LibraryScreen extends ConsumerWidget {
                                   children: [
                                     Text(
                                       l10n.libraryTitle,
-                                      style: const TextStyle(
-                                        fontSize: 26.0,
-                                        fontWeight: FontWeight.w600,
-                                        color: Colors.white,
-                                        letterSpacing: -0.6,
-                                      ),
+                                      style: RxTypography.display(26.0, color: Colors.white),
                                     ),
                                     const SizedBox(height: 6.0),
                                     Text(
