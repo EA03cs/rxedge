@@ -89,7 +89,7 @@ class MonthlyChallengeEntity {
     required this.progress,
     required this.currentRank,
     required this.totalParticipants,
-    this.scopeName = 'Company',
+    this.scopeName = '',
     this.imageUrl,
   });
 

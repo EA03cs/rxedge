@@ -8,24 +8,30 @@ import '../../../library/presentation/screens/library_screen.dart';
 import '../../domain/entities/home_dashboard_entity.dart';
 import 'continue_learning_card.dart';
 
-/// Photo with a local bundled fallback. A dashboard URL (HomeBanner) wins; if it
-/// is missing or fails to load, the bundled stock photo is shown.
+/// Photo slot. A dashboard URL (HomeBanner) is shown when present. With no
+/// image, or while it fails to load, a neutral brand gradient is shown instead
+/// of any bundled stock photo.
 class HomePhoto extends StatelessWidget {
   final String? url;
-  final String asset;
-  const HomePhoto({super.key, required this.url, required this.asset});
+  const HomePhoto({super.key, required this.url});
 
   @override
   Widget build(BuildContext context) {
-    final img = Image.asset(
-      asset,
-      fit: BoxFit.cover,
-      errorBuilder: (context, error, stack) => const SizedBox.shrink(),
+    final placeholder = DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            context.rxColors.primary,
+            const Color(0xFF00305A),
+          ],
+        ),
+      ),
     );
-    if (url == null || url!.trim().isEmpty) return img;
+    if (url == null || url!.trim().isEmpty) return placeholder;
     return RxNetworkImage(
       imageUrl: url,
-      fallbackAsset: asset,
       fit: BoxFit.cover,
       fallbackColor: Colors.white,
       fallbackBackground: Colors.transparent,
@@ -109,7 +115,7 @@ class HomeBento extends ConsumerWidget {
       child: Stack(
         children: [
           Positioned.fill(
-            child: HomePhoto(url: continueImageUrl, asset: 'assets/images/2-home_continue.jpg'),
+            child: HomePhoto(url: continueImageUrl),
           ),
           Positioned.fill(
             child: DecoratedBox(
@@ -206,7 +212,7 @@ class HomeBento extends ConsumerWidget {
       child: Stack(
         children: [
           Positioned.fill(
-            child: HomePhoto(url: libraryImageUrl, asset: 'assets/images/3-home_library.jpg'),
+            child: HomePhoto(url: libraryImageUrl),
           ),
           Positioned.fill(
             child: DecoratedBox(
@@ -246,7 +252,7 @@ class HomeBento extends ConsumerWidget {
       child: Stack(
         children: [
           Positioned.fill(
-            child: HomePhoto(url: challengeImageUrl, asset: 'assets/images/4-home_challenge.jpg'),
+            child: HomePhoto(url: challengeImageUrl),
           ),
           Positioned.fill(
             child: ColoredBox(color: const Color(0xFF0B2A4A).withValues(alpha: 0.82)),

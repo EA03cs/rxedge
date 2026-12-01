@@ -28,13 +28,6 @@ class HomeForYouSection extends ConsumerWidget {
     this.recommendedProduct,
   });
 
-  static const _quizAsset = 'assets/images/15-home_tool_quiz.jpg';
-  static const _materialAssets = [
-    'assets/images/11-home_new_a.jpg',
-    'assets/images/12-home_new_b.jpg',
-    'assets/images/13-home_new_c.jpg',
-  ];
-
   static Color? parseColor(String? hex) {
     if (hex == null) return null;
     final m = RegExp(r'^#?([0-9a-fA-F]{6})$').firstMatch(hex.trim());
@@ -70,7 +63,6 @@ class HomeForYouSection extends ConsumerWidget {
       cards.add(_ForYouCard(
         title: q.title,
         imageUrl: q.imageUrl,
-        asset: _quizAsset,
         badge: q.endDate != null ? '${q.daysUntilClose} days left' : 'Quiz',
         badgeColor: context.rxColors.accent,
         stats: [
@@ -90,7 +82,6 @@ class HomeForYouSection extends ConsumerWidget {
       cards.add(_ForYouCard(
         title: m.title,
         imageUrl: m.thumbnailUrl,
-        asset: _materialAssets[i % _materialAssets.length],
         badge: isNew ? 'New' : 'Updated',
         badgeColor: context.rxColors.primary,
         stats: [
@@ -132,10 +123,7 @@ class HomeForYouSection extends ConsumerWidget {
             children: [
               Expanded(
                 child: Text.rich(TextSpan(children: [
-                  TextSpan(
-                      text: 'For ',
-                      style: RxTypography.display(22,
-                          color: context.rxColors.textPrimary)),
+                  TextSpan(text: 'For ', style: RxTypography.display(22)),
                   TextSpan(
                     text: 'you',
                     style: RxTypography.display(22,
@@ -177,7 +165,6 @@ class HomeForYouSection extends ConsumerWidget {
 class _ForYouCard {
   final String title;
   final String? imageUrl;
-  final String? asset;
   final ProductLearningEntity? product;
   final String? productName;
   final String? productImage;
@@ -188,7 +175,6 @@ class _ForYouCard {
   const _ForYouCard({
     required this.title,
     this.imageUrl,
-    this.asset,
     this.product,
     this.productName,
     this.productImage,
@@ -232,7 +218,7 @@ class _CardView extends StatelessWidget {
         ),
       );
     }
-    return HomePhoto(url: card.imageUrl, asset: card.asset!);
+    return HomePhoto(url: card.imageUrl);
   }
 
   @override

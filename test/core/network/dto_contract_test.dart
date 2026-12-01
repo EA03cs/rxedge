@@ -92,7 +92,7 @@ void main() {
       expect(entity.continueLesson?.totalModules, 5);
       expect(entity.recommendedProduct?.therapeuticArea, 'طب وجراحة العيون');
       expect(entity.challenge.currentRank, 3);
-      expect(entity.challenge.scopeName, 'Company');
+      expect(entity.challenge.scopeName, '');
       expect(entity.objection.doctorQuote, 'لماذا التحويل إلى Rohto Dry Aid؟');
       expect(entity.recentMaterials.single.badgeType.name, 'updated');
       expect(entity.stats.points, 1250);

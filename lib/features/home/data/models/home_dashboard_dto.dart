@@ -383,7 +383,7 @@ class MonthlyChallengeDto {
     required this.progress,
     required this.currentRank,
     required this.totalParticipants,
-    this.scopeName = 'Company',
+    this.scopeName = '',
     this.imageUrl,
   });
 
@@ -422,7 +422,7 @@ class MonthlyChallengeDto {
         ?.toString()
         .trim();
     final scopeName =
-        (rawScopeName != null && rawScopeName.isNotEmpty) ? rawScopeName : 'Company';
+        (rawScopeName != null && rawScopeName.isNotEmpty) ? rawScopeName : '';
 
     return MonthlyChallengeDto(
       id: json['id']?.toString() ?? '',
