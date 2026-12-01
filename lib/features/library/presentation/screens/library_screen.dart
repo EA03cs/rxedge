@@ -9,15 +9,8 @@ import '../../../../core/widgets/widgets.dart';
 import '../../domain/entities/material_item_entity.dart';
 import '../controllers/library_controller.dart';
 import '../widgets/library_empty_state.dart';
-import '../widgets/library_filter_chips.dart';
-import '../widgets/library_product_selector.dart';
-import '../widgets/library_search_bar.dart';
 import '../widgets/library_skeleton_loader.dart';
-import '../widgets/library_view_header.dart';
-import '../widgets/material_actions_sheet.dart';
-import '../widgets/material_card_grid.dart';
-import '../widgets/material_card_list.dart';
-import '../widgets/material_section_coming_soon_card.dart';
+import '../widgets/library_v2_widgets.dart';
 import 'edetail_viewer_screen.dart';
 import 'image_viewer_screen.dart';
 import 'pdf_viewer_screen.dart';
@@ -77,6 +70,7 @@ class LibraryScreen extends ConsumerWidget {
     );
   }
 
+  // ignore: unused_element
   void _showFilterOptions(BuildContext context, WidgetRef ref, LibraryState state) {
     final controller = ref.read(libraryControllerProvider.notifier);
     showModalBottomSheet<void>(
@@ -269,9 +263,9 @@ class LibraryScreen extends ConsumerWidget {
                             ),
                             const SizedBox(height: 4.0),
                             Text(
-                              l10n.materialsUpdatedQuarterly,
+                              'Brochures, visual aids and e-detailed slides. Updated quarterly.',
                               style: TextStyle(
-                                fontSize: 13.0,
+                                fontSize: 11.5,
                                 color: colors.textSecondary,
                                 height: 1.35,
                               ),
@@ -281,59 +275,21 @@ class LibraryScreen extends ConsumerWidget {
                       ),
                     ),
 
-                    // 4. Primary Product Selection Control (First, obvious control on screen)
-                    SliverToBoxAdapter(
-                      child: Padding(
-                        padding: const EdgeInsetsDirectional.fromSTEB(20.0, 0.0, 20.0, 14.0),
-                        child: LibraryProductSelector(
-                          selectedProduct: state.selectedProduct,
-                          availableProducts: state.availableProducts,
-                          hasAquaMaterials: state.allMaterials.any(
-                            (item) =>
-                                item.productName.toLowerCase().contains('aqua') &&
-                                (item.fileUrl?.trim().isNotEmpty ?? false),
-                          ),
-                          onProductSelected: (prod) => controller.setProduct(prod),
-                        ),
-                      ),
+                    // 4. v2: numbered product step (search, filter chips and the
+                    // grid/list header are not part of the v2 page and are not shown;
+                    // their widgets and controller state are kept).
+                    const SliverToBoxAdapter(
+                      child: LibraryV2SectionLabel('1 \u00b7 Select a product'),
                     ),
-
-                    // 5. Secondary: Large Pill Search Bar
                     SliverToBoxAdapter(
-                      child: LibrarySearchBar(
-                        query: state.searchQuery,
-                        onChanged: (q) => controller.setSearchQuery(q),
-                        onClear: () => controller.setSearchQuery(''),
-                      ),
-                    ),
-                    const SliverToBoxAdapter(child: SizedBox(height: 12.0)),
-
-                    // 6. Secondary: Filter Chips & Shortcuts Row
-                    SliverToBoxAdapter(
-                      child: LibraryFilterChips(
-                        selectedCategory: state.selectedCategory,
+                      child: LibraryV2ProductPills(
                         selectedProduct: state.selectedProduct,
-                        availableProducts: state.availableProducts,
-                        sortOption: state.sortOption,
-                        activeShortcut: state.activeShortcut,
-                        onCategoryChanged: (cat) => controller.setCategory(cat),
-                        onProductChanged: (prod) => controller.setProduct(prod),
-                        onSortChanged: (s) => controller.setSortOption(s),
-                        onShortcutToggled: (sc) => controller.toggleShortcut(sc),
+                        onSelected: (prod) => controller.setProduct(prod),
                       ),
                     ),
-                    const SliverToBoxAdapter(child: SizedBox(height: 10.0)),
-
-                    // 7. Section Header (Count & Layout Grid/List Toggle)
-                    SliverToBoxAdapter(
-                      child: LibraryViewHeader(
-                        count: items.length,
-                        isGridView: state.isGridView,
-                        onToggleView: () => controller.toggleGridView(),
-                        onFilterTap: () => _showFilterOptions(context, ref, state),
-                      ),
+                    const SliverToBoxAdapter(
+                      child: LibraryV2SectionLabel('2 \u00b7 Brochures'),
                     ),
-                    const SliverToBoxAdapter(child: SizedBox(height: 8.0)),
 
                     // 8. Materials Content: Grouped by Sections with "Coming Soon" for empty types
                     ..._buildContentSlivers(
@@ -528,7 +484,16 @@ class LibraryScreen extends ConsumerWidget {
       ));
     }
 
-    slivers.add(const SliverToBoxAdapter(child: SizedBox(height: 32.0)));
+    const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    DateTime? latest;
+    for (final m in state.allMaterials) {
+      if (latest == null || m.updatedAt.isAfter(latest)) latest = m.updatedAt;
+    }
+    slivers.add(SliverToBoxAdapter(
+      child: LibraryV2FooterNote(
+        lastUpdateMonth: latest == null ? null : months[latest.month - 1],
+      ),
+    ));
     return slivers;
   }
 
@@ -543,134 +508,23 @@ class LibraryScreen extends ConsumerWidget {
     required IconData emptyIcon,
     required AppLocalizations l10n,
   }) {
-    final controller = ref.read(libraryControllerProvider.notifier);
-
+    final isBrochures = sectionTitle == l10n.sectionBrochures;
     return [
-      SliverToBoxAdapter(
-        child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(20.0, 14.0, 20.0, 8.0),
-          child: Row(
-            children: [
-              Text(
-                sectionTitle.toUpperCase(),
-                style: const TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.8,
-                  color: Color(0xFF455C72),
-                ),
-              ),
-              const SizedBox(width: 8.0),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7.0, vertical: 2.0),
-                decoration: BoxDecoration(
-                  color: sectionItems.isNotEmpty
-                      ? const Color(0xFFE6F0F8)
-                      : const Color(0xFFEAF1F7),
-                  borderRadius: BorderRadius.circular(10.0),
-                ),
-                child: Text(
-                  sectionItems.isNotEmpty
-                      ? (sectionItems.length == 1
-                          ? l10n.materialCountOne
-                          : l10n.materialCountOther(sectionItems.length))
-                      : emptyBadgeText,
-                  style: TextStyle(
-                    fontSize: 11.0,
-                    fontWeight: FontWeight.w600,
-                    color: sectionItems.isNotEmpty
-                        ? const Color(0xFF005CA8)
-                        : const Color(0xFF455C72),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+      if (!isBrochures)
+        SliverToBoxAdapter(child: LibraryV2SectionLabel(sectionTitle)),
       if (sectionItems.isEmpty)
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(16.0, 0.0, 16.0, 6.0),
-            child: MaterialSectionComingSoonCard(
-              title: sectionTitle,
-              message: emptyMessage,
-              badgeText: emptyBadgeText,
-              icon: emptyIcon,
-            ),
-          ),
-        )
-      else if (state.isGridView)
-        SliverPadding(
-          padding: const EdgeInsetsDirectional.symmetric(horizontal: 16.0),
-          sliver: SliverGrid(
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              crossAxisSpacing: 12.0,
-              mainAxisSpacing: 12.0,
-              childAspectRatio: 0.70,
-            ),
-            delegate: SliverChildBuilderDelegate(
-              (context, index) {
-                final item = sectionItems[index];
-                return MaterialCardGrid(
-                  item: item,
-                  isOffline: state.isOffline,
-                  onTap: () => _openViewer(context, item),
-                  onOpenOnline: () => _openViewer(context, item),
-                  onToggleFavorite: () => controller.toggleFavorite(item.id),
-                  onDownload: () => controller.startDownload(item.id),
-                  onCancelDownload: () => controller.cancelDownload(item.id),
-                  onMoreActions: () {
-                    MaterialActionsSheet.show(
-                      context,
-                      item: item,
-                      isOffline: state.isOffline,
-                      onOpen: () => _openViewer(context, item),
-                      onToggleFavorite: () => controller.toggleFavorite(item.id),
-                      onDownload: () => controller.startDownload(item.id),
-                      onRemoveDownload: () => controller.removeDownload(item.id),
-                    );
-                  },
-                );
-              },
-              childCount: sectionItems.length,
-            ),
-          ),
-        )
+        SliverToBoxAdapter(child: LibraryV2EmptyCard(emptyMessage))
       else
-        SliverPadding(
-          padding: const EdgeInsetsDirectional.symmetric(horizontal: 16.0),
-          sliver: SliverList(
-            delegate: SliverChildBuilderDelegate(
-              (context, index) {
-                final item = sectionItems[index];
-                return Padding(
-                  padding: const EdgeInsetsDirectional.only(bottom: 10.0),
-                  child: MaterialCardList(
-                    item: item,
-                    isOffline: state.isOffline,
-                    onTap: () => _openViewer(context, item),
-                    onOpenOnline: () => _openViewer(context, item),
-                    onToggleFavorite: () => controller.toggleFavorite(item.id),
-                    onDownload: () => controller.startDownload(item.id),
-                    onCancelDownload: () => controller.cancelDownload(item.id),
-                    onMoreActions: () {
-                      MaterialActionsSheet.show(
-                        context,
-                        item: item,
-                        isOffline: state.isOffline,
-                        onOpen: () => _openViewer(context, item),
-                        onToggleFavorite: () => controller.toggleFavorite(item.id),
-                        onDownload: () => controller.startDownload(item.id),
-                        onRemoveDownload: () => controller.removeDownload(item.id),
-                      );
-                    },
-                  ),
-                );
-              },
-              childCount: sectionItems.length,
-            ),
+        SliverList(
+          delegate: SliverChildBuilderDelegate(
+            (context, index) {
+              final item = sectionItems[index];
+              return LibraryV2MaterialRow(
+                item: item,
+                onTap: () => _openViewer(context, item),
+              );
+            },
+            childCount: sectionItems.length,
           ),
         ),
     ];
