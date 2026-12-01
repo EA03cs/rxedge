@@ -53,9 +53,9 @@ class _ChallengesScreenState extends ConsumerState<ChallengesScreen> {
     final challengesAsync = ref.watch(challengesControllerProvider);
 
     return Scaffold(
-      backgroundColor: context.rxColors.background,
+      backgroundColor: Colors.transparent,
       body: ColoredBox(
-        color: context.rxColors.background,
+        color: Colors.transparent,
         child: SafeArea(
           bottom: false,
           child: challengesAsync.when(
@@ -137,12 +137,7 @@ class _ChallengesScreenState extends ConsumerState<ChallengesScreen> {
                               children: [
                                 Text(
                                   l10n.challengesTitle,
-                                  style: const TextStyle(
-                                    fontSize: 27.0,
-                                    fontWeight: FontWeight.w800,
-                                    color: Color(0xFF142433),
-                                    letterSpacing: -0.6,
-                                  ),
+                                  style: RxTypography.display(27.0),
                                 ),
                                 const SizedBox(height: 5.0),
                                 const Text(
