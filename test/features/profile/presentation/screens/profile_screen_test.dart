@@ -10,7 +10,10 @@ import 'package:rxedge/core/utils/result.dart';
 import 'package:rxedge/features/profile/data/repositories/profile_repository_impl.dart';
 import 'package:rxedge/features/profile/domain/entities/profile_entities.dart';
 import 'package:rxedge/features/profile/domain/repositories/profile_repository.dart';
+import 'package:rxedge/features/profile/presentation/controllers/company_ranking_provider.dart';
 import 'package:rxedge/features/profile/presentation/screens/profile_screen.dart';
+
+const CompanyRankingEntity _sentinel = CompanyRankingEntity(myRank: -1, totalParticipants: 0, rows: []);
 
 class MockProfileRepository extends Mock implements ProfileRepository {}
 
@@ -54,10 +57,21 @@ void main() {
     when(() => mockRepo.clearCachedDownloads()).thenAnswer((_) async => const Result.success(null));
   });
 
-  Widget buildTestWidget() {
+  final _defaultRanking = CompanyRankingEntity(
+    myRank: 2,
+    totalParticipants: 10,
+    rows: const [
+      RankingEntryEntity(rank: 1, name: 'Sara K.', points: 1300),
+      RankingEntryEntity(rank: 2, name: 'Alex Mercer', points: 1250, isMe: true),
+    ],
+  );
+
+  Widget buildTestWidget({CompanyRankingEntity? ranking = _sentinel}) {
+    final resolved = identical(ranking, _sentinel) ? _defaultRanking : ranking;
     return ProviderScope(
       overrides: [
         profileRepositoryProvider.overrideWithValue(mockRepo),
+        companyRankingProvider.overrideWith((ref, id) async => resolved),
       ],
       child: const MaterialApp(
         themeMode: ThemeMode.light,
@@ -69,43 +83,33 @@ void main() {
   }
 
   group('ProfileScreen Widget Tests', () {
-    testWidgets('renders rep details, points, badges, and settings', (tester) async {
+    testWidgets('renders rep details, stats, ranking and settings', (tester) async {
       await tester.pumpWidget(buildTestWidget());
       await tester.pumpAndSettle();
 
-      // Title & Rep Info
-      expect(find.text('Profile & Settings'), findsOneWidget);
       expect(find.text('Alex Mercer'), findsOneWidget);
-      expect(find.text('Employee ID: MR-7842'), findsOneWidget);
-      expect(find.text('Cairo North & Heliopolis'), findsOneWidget);
+      expect(find.text('Senior Medical Representative'), findsOneWidget);
 
-      // Points & Badges
-      expect(find.text('1250 Marks'), findsOneWidget);
-      expect(find.text('4 Days Streak'), findsOneWidget);
-      expect(find.text('Spotlight Rep'), findsOneWidget);
-      expect(find.text('Cardio Ace'), findsOneWidget);
+      // Stats come from the profile and the server ranking.
+      expect(find.text('1250'), findsWidgets);
+      expect(find.text('Credits'), findsOneWidget);
+      expect(find.text('#2'), findsOneWidget);
+      expect(find.text('2'), findsWidgets);
+      expect(find.text('COMPANY RANKING'), findsOneWidget);
+      expect(find.text('Sara K.'), findsOneWidget);
+      expect(find.text('You'), findsOneWidget);
 
-      // Settings sections (English only, no language toggle)
-      expect(find.text('General Settings'), findsNothing);
-      expect(find.text('Notification Preferences'), findsOneWidget);
-      expect(find.text('Storage & Downloads'), findsOneWidget);
-      expect(find.text('24.6 MB Cached Offline'), findsOneWidget);
+      expect(find.text('Notifications'), findsOneWidget);
+      expect(find.text('Contact Marketing'), findsOneWidget);
+      // No download/storage UI: PDFs open in-app only.
+      expect(find.text('Clear Cached Downloads'), findsNothing);
     });
 
-    testWidgets('clearing downloads prompts confirmation and updates state', (tester) async {
-      await tester.pumpWidget(buildTestWidget());
+    testWidgets('hides ranking when the rep is not ranked', (tester) async {
+      await tester.pumpWidget(buildTestWidget(ranking: null));
       await tester.pumpAndSettle();
-
-      await tester.ensureVisible(find.text('Clear Cached Downloads'));
-      await tester.tap(find.text('Clear Cached Downloads'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Are you sure you want to remove all offline downloaded materials? You can re-download them anytime.'), findsOneWidget);
-
-      await tester.tap(find.text('Clear'));
-      await tester.pumpAndSettle();
-
-      verify(() => mockRepo.clearCachedDownloads()).called(1);
+      expect(find.text('COMPANY RANKING'), findsNothing);
+      expect(find.text('-'), findsOneWidget);
     });
 
     testWidgets('logout button prompts confirmation dialog', (tester) async {
@@ -126,6 +130,8 @@ void main() {
           .thenAnswer((_) => completer.future);
 
       await tester.pumpWidget(buildTestWidget());
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Notifications'));
       await tester.pumpAndSettle();
 
       final firstSwitch = find.byType(Switch).first;
@@ -162,6 +168,8 @@ void main() {
           .thenAnswer((_) => completer.future);
 
       await tester.pumpWidget(buildTestWidget());
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Notifications'));
       await tester.pumpAndSettle();
 
       final firstSwitch = find.byType(Switch).first;
