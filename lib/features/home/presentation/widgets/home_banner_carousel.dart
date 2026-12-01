@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../challenges/presentation/screens/challenges_screen.dart';
 import '../../../feedback/presentation/screens/feedback_screen.dart';
 import '../../../library/presentation/screens/library_screen.dart';
+import '../../../../app/theme/theme.dart';
 import '../../domain/entities/home_dashboard_entity.dart';
 import 'home_bento.dart';
 
@@ -133,8 +134,8 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
                   height: 6,
                   decoration: BoxDecoration(
                     color: i == _page
-                        ? const Color(0xFF005CA8)
-                        : const Color(0xFF005CA8).withValues(alpha: 0.25),
+                        ? context.rxColors.primary
+                        : context.rxColors.primary.withValues(alpha: 0.25),
                     borderRadius: BorderRadius.circular(3),
                   ),
                 ),
@@ -172,7 +173,7 @@ class _BannerCard extends StatelessWidget {
                 end: Alignment.centerRight,
                 colors: [
                   const Color(0xFF00305A).withValues(alpha: 0.92),
-                  const Color(0xFF005CA8).withValues(alpha: 0.45),
+                  context.rxColors.primary.withValues(alpha: 0.45),
                 ],
               ),
             ),
@@ -223,8 +224,8 @@ class _BannerCard extends StatelessWidget {
                           banner.buttonLabel!,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Color(0xFF005CA8),
+                          style: TextStyle(
+                            color: context.rxColors.primary,
                             fontSize: 12.5,
                             fontWeight: FontWeight.w700,
                           ),
