@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../app/l10n/l10n.dart';
+import '../../../../app/theme/theme.dart';
 import '../../domain/entities/material_item_entity.dart';
 
 /// v2 Clear Sight building blocks for the Marketing Hub (Library) page.
@@ -19,15 +20,16 @@ class LibraryV2SectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.rxColors;
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(20.0, 8.0, 20.0, 8.0),
       child: Text(
         text.toUpperCase(),
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 9.5,
           fontWeight: FontWeight.w700,
           letterSpacing: 0.9,
-          color: kLibLabel,
+          color: colors.textTertiary,
         ),
       ),
     );
@@ -47,6 +49,9 @@ class LibraryV2ProductPills extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.rxColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final pillBg = isDark ? colors.surfaceMuted : kLibPillOff;
     // Product names come from the materials returned by the server.
     final names = products;
     final sel = selectedProduct ?? (names.isEmpty ? '' : names.first);
@@ -66,7 +71,7 @@ class LibraryV2ProductPills extends StatelessWidget {
                   vertical: 6.0,
                 ),
                 decoration: BoxDecoration(
-                  color: sel == n ? kLibBlue : kLibPillOff,
+                  color: sel == n ? colors.primary : pillBg,
                   borderRadius: BorderRadius.circular(999.0),
                 ),
                 child: Text(
@@ -74,7 +79,7 @@ class LibraryV2ProductPills extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 11.0,
                     fontWeight: sel == n ? FontWeight.w700 : FontWeight.w600,
-                    color: sel == n ? Colors.white : kLibMuted,
+                    color: sel == n ? Colors.white : colors.textSecondary,
                   ),
                 ),
               ),
@@ -92,6 +97,9 @@ class LibraryV2MaterialRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.rxColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final soonBg = isDark ? colors.surfaceMuted : const Color(0xFFE5EEF4);
     final available = item.fileUrl?.trim().isNotEmpty ?? false;
     final isSlides = item.fileType == MaterialFileType.edetailSlides;
     final tint = isSlides ? kLibTeal : kLibAction;
@@ -105,7 +113,7 @@ class LibraryV2MaterialRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(16.0, 0, 16.0, 10.0),
       child: Material(
-        color: Colors.white.withValues(alpha: available ? 1.0 : 0.7),
+        color: colors.surface.withValues(alpha: available ? 1.0 : 0.7),
         borderRadius: BorderRadius.circular(14.0),
         child: InkWell(
           borderRadius: BorderRadius.circular(14.0),
@@ -145,9 +153,9 @@ class LibraryV2MaterialRow extends StatelessWidget {
                       const SizedBox(height: 1.0),
                       Text(
                         available ? subtitle : l10n.libraryV2NotAvailableYet,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 10.5,
-                          color: kLibMuted,
+                          color: colors.textSecondary,
                         ),
                       ),
                     ],
@@ -176,15 +184,15 @@ class LibraryV2MaterialRow extends StatelessWidget {
                       vertical: 3.0,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE5EEF4),
+                      color: soonBg,
                       borderRadius: BorderRadius.circular(999.0),
                     ),
                     child: Text(
                       l10n.libraryV2Soon,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 10.0,
                         fontWeight: FontWeight.w700,
-                        color: kLibMuted,
+                        color: colors.textSecondary,
                       ),
                     ),
                   ),
@@ -203,22 +211,23 @@ class LibraryV2EmptyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.rxColors;
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(16.0, 0, 16.0, 10.0),
       child: Container(
         width: double.infinity,
         padding: const EdgeInsetsDirectional.symmetric(vertical: 12.0),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: colors.surface,
           borderRadius: BorderRadius.circular(14.0),
         ),
         child: Text(
           message,
           textAlign: TextAlign.center,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 11.5,
             fontWeight: FontWeight.w600,
-            color: kLibMuted,
+            color: colors.textSecondary,
           ),
         ),
       ),
@@ -232,6 +241,9 @@ class LibraryV2FooterNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.rxColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final pillBg = isDark ? colors.surfaceMuted : kLibPillOff;
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).toString();
     final text = lastUpdate == null
@@ -247,7 +259,7 @@ class LibraryV2FooterNote extends StatelessWidget {
           vertical: 10.0,
         ),
         decoration: BoxDecoration(
-          color: kLibPillOff.withValues(alpha: 0.85),
+          color: pillBg.withValues(alpha: 0.85),
           borderRadius: BorderRadius.circular(14.0),
         ),
         child: Row(
@@ -257,7 +269,7 @@ class LibraryV2FooterNote extends StatelessWidget {
             Expanded(
               child: Text(
                 text,
-                style: const TextStyle(fontSize: 10.0, color: kLibMuted),
+                style: TextStyle(fontSize: 10.0, color: colors.textSecondary),
               ),
             ),
           ],
