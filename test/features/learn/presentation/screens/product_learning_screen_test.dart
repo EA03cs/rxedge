@@ -95,6 +95,12 @@ void main() {
 
     testWidgets('switching to FAQs & Studies tab renders packshots, studies, and expandable FAQs',
         (tester) async {
+      // Taller viewport: the v2 summary card is taller, so FAQ answers would
+      // otherwise sit below the lazily built fold.
+      tester.view.physicalSize = const Size(800, 1800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
       await tester.pumpWidget(buildEnglishScreen());
       await tester.pumpAndSettle();
 

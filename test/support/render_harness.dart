@@ -67,6 +67,7 @@ Future<void> renderAt(
   addTearDown(tester.view.resetDevicePixelRatio);
   await tester.pumpWidget(app);
   await tester.pump(const Duration(milliseconds: 100));
+  await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
   await tester.pump(const Duration(milliseconds: 600));
   await tester.runAsync(() async {
     final boundary = _boundaryKey.currentContext!.findRenderObject()!
@@ -77,4 +78,6 @@ Future<void> renderAt(
     File('$renderDir/${name}_${width.toInt()}.png')
         .writeAsBytesSync(bytes!.buffer.asUint8List());
   });
+  await tester.pumpWidget(const SizedBox.shrink());
+  await tester.pump(const Duration(seconds: 2));
 }

@@ -45,9 +45,10 @@ class ProductLearningScreen extends ConsumerWidget {
       initialIndex: initialTab.clamp(0, 2),
       child: AppScaffold(
         appBar: AppBar(
+          centerTitle: true,
           title: Text(
-            liveProduct.name,
-            style: textTheme.titleMedium?.copyWith(
+            l10n.learnTitle,
+            style: textTheme.titleSmall?.copyWith(
               fontWeight: FontWeight.w700,
               color: colors.textPrimary,
             ),
@@ -61,22 +62,20 @@ class ProductLearningScreen extends ConsumerWidget {
             const SizedBox(width: RxSpacing.s8),
           ],
           bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(48.0),
-            child: Container(
-              decoration: BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(
-                    color: colors.border,
-                    width: RxShadows.hairlineBorderWidth,
-                  ),
-                ),
-              ),
+            preferredSize: const Size.fromHeight(52.0),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(bottom: 8.0),
               child: TabBar(
                 isScrollable: true,
                 tabAlignment: TabAlignment.start,
-                indicatorColor: colors.primary,
-                indicatorWeight: 2.5,
-                labelColor: colors.primary,
+                dividerColor: Colors.transparent,
+                indicatorSize: TabBarIndicatorSize.tab,
+                indicator: BoxDecoration(
+                  color: colors.primary,
+                  borderRadius: BorderRadius.circular(20.0),
+                ),
+                splashBorderRadius: BorderRadius.circular(20.0),
+                labelColor: Colors.white,
                 unselectedLabelColor: colors.textSecondary,
                 labelStyle: textTheme.labelLarge?.copyWith(
                   fontWeight: FontWeight.w700,
@@ -84,11 +83,14 @@ class ProductLearningScreen extends ConsumerWidget {
                 unselectedLabelStyle: textTheme.labelLarge?.copyWith(
                   fontWeight: FontWeight.w500,
                 ),
-                labelPadding: const EdgeInsets.symmetric(horizontal: 6.0),
+                padding: const EdgeInsetsDirectional.symmetric(
+                  horizontal: RxSpacing.s16,
+                ),
+                labelPadding: const EdgeInsets.symmetric(horizontal: 14.0),
                 tabs: [
-                  Tab(text: l10n.tabPositioning),
-                  Tab(text: l10n.tabCompetitive),
-                  Tab(text: l10n.tabFaqs),
+                  Tab(height: 36.0, text: l10n.tabPositioning),
+                  Tab(height: 36.0, text: l10n.tabCompetitive),
+                  Tab(height: 36.0, text: l10n.tabFaqs),
                 ],
               ),
             ),
@@ -98,25 +100,27 @@ class ProductLearningScreen extends ConsumerWidget {
           children: [
             // Top Product Summary Strip
             Container(
-              padding: const EdgeInsetsDirectional.symmetric(
-                horizontal: RxSpacing.s16,
-                vertical: RxSpacing.s12,
+              margin: const EdgeInsetsDirectional.fromSTEB(
+                RxSpacing.s16,
+                RxSpacing.s4,
+                RxSpacing.s16,
+                RxSpacing.s8,
               ),
+              padding: const EdgeInsetsDirectional.all(RxSpacing.s12),
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                  colors: [
-                    colors.primarySoft.withValues(alpha: 0.75),
-                    colors.surface,
-                  ],
+                color: colors.surface,
+                borderRadius: BorderRadius.circular(18.0),
+                border: Border.all(
+                  color: colors.border,
+                  width: RxShadows.hairlineBorderWidth,
                 ),
-                border: Border(
-                  bottom: BorderSide(
-                    color: colors.border,
-                    width: RxShadows.hairlineBorderWidth,
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF005CA8).withValues(alpha: 0.08),
+                    blurRadius: 14.0,
+                    offset: const Offset(0, 4),
                   ),
-                ),
+                ],
               ),
               child: Row(
                 children: [
@@ -143,6 +147,16 @@ class ProductLearningScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        Text(
+                          liveProduct.name,
+                          style: RxTypography.display(
+                            19.0,
+                            color: const Color(0xFF00467F),
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 2.0),
                         Text(
                           liveProduct.therapeuticArea,
                           style: textTheme.bodySmall?.copyWith(
