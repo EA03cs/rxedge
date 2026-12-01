@@ -146,7 +146,7 @@ class ObjectionQuoteCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  const HomePhoto(url: null),
+                  const HomePhoto(url: null, asset: 'assets/images/10-home_objection.jpg'),
                   DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
