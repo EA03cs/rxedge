@@ -1,44 +1,50 @@
 import 'package:flutter/material.dart';
-import '../../../../app/theme/theme.dart';
-import '../../../../core/widgets/widgets.dart';
+import '../../../../core/components/skeleton_box.dart';
 
-/// Loading skeleton for Smart Learning Hub
-///
-/// Follows UX Law:
-/// "Every screen has designed loading (skeleton)."
-/// Purely flat, gentle opacity pulse, matching product card layout.
+/// Loading skeleton for the Product Navigator (v2 frame 36-4): title and
+/// subtitle, search pill, three product cards (tile, text lines, three quick
+/// links) and the guide card. Widths are fractions of the screen so it never
+/// overflows on narrow devices.
 class LearnSkeletonLoader extends StatelessWidget {
   const LearnSkeletonLoader({super.key});
 
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      padding: const EdgeInsetsDirectional.all(RxSpacing.s16),
+      padding: const EdgeInsetsDirectional.fromSTEB(20.0, 14.0, 20.0, 20.0),
       physics: const NeverScrollableScrollPhysics(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header skeleton
-          const Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SkeletonBox(width: 160.0, height: 22.0),
-                  SizedBox(height: RxSpacing.s6),
-                  SkeletonBox(width: 220.0, height: 14.0),
-                ],
-              ),
-              SkeletonBox(width: 90.0, height: 36.0, borderRadius: RxRadii.borderButton),
-            ],
+          const _Bar(factor: 0.55, height: 24.0),
+          const SizedBox(height: 6.0),
+          const _Bar(factor: 0.7, height: 11.0),
+          const SizedBox(height: 12.0),
+          SkeletonBox(
+            height: 40.0,
+            borderRadius: BorderRadius.circular(999.0),
           ),
-          const SizedBox(height: RxSpacing.s20),
-
-          // Product card skeletons
-          ...List.generate(3, (index) => const _ProductCardSkeleton()),
+          const SizedBox(height: 14.0),
+          ...List.generate(3, (_) => const _ProductCardSkeleton()),
+          SkeletonBox(height: 56.0, borderRadius: BorderRadius.circular(18.0)),
         ],
       ),
+    );
+  }
+}
+
+class _Bar extends StatelessWidget {
+  final double factor;
+  final double height;
+
+  const _Bar({required this.factor, required this.height});
+
+  @override
+  Widget build(BuildContext context) {
+    return FractionallySizedBox(
+      widthFactor: factor,
+      alignment: AlignmentDirectional.centerStart,
+      child: SkeletonBox(height: height),
     );
   }
 }
@@ -48,34 +54,55 @@ class _ProductCardSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsetsDirectional.only(bottom: RxSpacing.s12),
-      child: AppCard(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(bottom: 12.0),
+      child: Container(
+        padding: const EdgeInsetsDirectional.fromSTEB(12.0, 12.0, 12.0, 10.0),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18.0),
+        ),
+        child: Column(
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SkeletonBox(
+                  width: 52.0,
+                  height: 62.0,
+                  borderRadius: BorderRadius.circular(12.0),
+                ),
+                const SizedBox(width: 12.0),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      SkeletonBox(width: 72.0, height: 20.0, borderRadius: RxRadii.borderBadge),
-                      SizedBox(width: RxSpacing.s8),
-                      SkeletonBox(width: 64.0, height: 20.0, borderRadius: RxRadii.borderBadge),
+                      _Bar(factor: 0.6, height: 15.0),
+                      SizedBox(height: 6.0),
+                      _Bar(factor: 0.4, height: 10.0),
+                      SizedBox(height: 8.0),
+                      _Bar(factor: 1.0, height: 11.0),
+                      SizedBox(height: 5.0),
+                      _Bar(factor: 0.8, height: 11.0),
                     ],
                   ),
-                  SizedBox(height: RxSpacing.s10),
-                  SkeletonBox(width: 140.0, height: 18.0),
-                  SizedBox(height: RxSpacing.s6),
-                  SkeletonBox(width: 180.0, height: 13.0),
-                  SizedBox(height: RxSpacing.s10),
-                  SkeletonBox(width: 110.0, height: 12.0),
-                ],
-              ),
+                ),
+              ],
             ),
-            SizedBox(width: RxSpacing.s16),
-            SkeletonBox.circle(size: 52.0),
+            const SizedBox(height: 10.0),
+            Row(
+              children: [
+                for (var i = 0; i < 3; i++) ...[
+                  if (i > 0) const SizedBox(width: 8.0),
+                  Expanded(
+                    child: SkeletonBox(
+                      height: 32.0,
+                      borderRadius: BorderRadius.circular(999.0),
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ],
         ),
       ),
