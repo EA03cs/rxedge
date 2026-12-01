@@ -662,5 +662,6 @@
   "libraryV2TypeImage": "صورة",
   "libraryV2TypeSupportingStudies": "دراسات داعمة",
   "libraryV2FooterNote": "تُحدَّث المواد كل ربع سنة.",
-  "libraryV2FooterNoteWithDate": "تُحدَّث المواد كل ربع سنة. آخر تحديث: {month}."
+  "libraryV2FooterNoteWithDate": "تُحدَّث المواد كل ربع سنة. آخر تحديث: {month}.",
+  "libraryV2VisualAidsEmpty": "سيتم تطوير الوسائل البصرية لاحقاً"
 }

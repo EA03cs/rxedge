@@ -3673,6 +3673,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Materials are updated every quarter. Last update: {month}.'**
   String libraryV2FooterNoteWithDate(String month);
+
+  /// No description provided for @libraryV2VisualAidsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Visual aids will be developed later'**
+  String get libraryV2VisualAidsEmpty;
 }
 
 class _AppLocalizationsDelegate

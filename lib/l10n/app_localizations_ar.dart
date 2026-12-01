@@ -2046,4 +2046,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String libraryV2FooterNoteWithDate(String month) {
     return 'تُحدَّث المواد كل ربع سنة. آخر تحديث: $month.';
   }
+
+  @override
+  String get libraryV2VisualAidsEmpty => 'سيتم تطوير الوسائل البصرية لاحقاً';
 }
