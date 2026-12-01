@@ -407,7 +407,7 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
                                       vertical: 4.0,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFFE6F0FA),
+                                      color: const Color(0xFFE6F0F8),
                                       borderRadius: BorderRadius.circular(999.0),
                                     ),
                                     child: Row(

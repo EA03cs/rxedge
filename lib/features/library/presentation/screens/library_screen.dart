@@ -442,11 +442,11 @@ class LibraryScreen extends ConsumerWidget {
               decoration: BoxDecoration(
                 color: const Color(0xFFE6F0F8), // Blue 50
                 borderRadius: BorderRadius.circular(10.0),
-                border: Border.all(color: const Color(0xFFBFDBFE), width: 1.0),
+                border: Border.all(color: const Color(0xFFD4E2EE), width: 1.0),
               ),
               child: Row(
                 children: [
-                  const Icon(LucideIcons.info, size: 18.0, color: Color(0xFF2563EB)),
+                  const Icon(LucideIcons.info, size: 18.0, color: Color(0xFF005CA8)),
                   const SizedBox(width: 10.0),
                   Expanded(
                     child: Text(
@@ -454,7 +454,7 @@ class LibraryScreen extends ConsumerWidget {
                       style: const TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF1E40AF),
+                        color: Color(0xFF00467F),
                       ),
                     ),
                   ),

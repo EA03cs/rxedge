@@ -381,7 +381,7 @@ class LibraryFilterChips extends StatelessWidget {
           height: 38.0,
           padding: const EdgeInsets.symmetric(horizontal: 12.0),
           decoration: BoxDecoration(
-            color: isActive ? const Color(0xFFE6F0FA) : Colors.white,
+            color: isActive ? const Color(0xFFE6F0F8) : Colors.white,
             borderRadius: BorderRadius.circular(22.0),
             border: Border.all(
               color: isActive ? const Color(0xFF005CA8) : const Color(0xFFD4E2EE),

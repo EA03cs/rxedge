@@ -836,17 +836,17 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                         vertical: RxSpacing.s6,
                       ),
                       decoration: BoxDecoration(
-                        color: colors.accentSoft,
+                        color: colors.primarySoft,
                         borderRadius: BorderRadius.circular(999.0),
                         border: Border.all(
-                          color: colors.accent.withValues(alpha: 0.35),
+                          color: colors.primary.withValues(alpha: 0.35),
                           width: RxShadows.hairlineBorderWidth,
                         ),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(LucideIcons.award, size: 14.0, color: colors.accent),
+                          Icon(LucideIcons.award, size: 14.0, color: colors.primary),
                           const SizedBox(width: RxSpacing.s6),
                           Flexible(
                             child: Text(
