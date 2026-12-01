@@ -167,13 +167,9 @@ void main() {
       expect(find.text('NEW'), findsOneWidget);
       expect(find.text('UPDATED'), findsOneWidget);
 
-      // 8. Slim stats strip (Number above label)
-      expect(find.text('350'), findsOneWidget);
-      expect(find.text('7'), findsOneWidget);
-      expect(find.text('18'), findsOneWidget);
-      expect(find.text('Challenge Marks'), findsOneWidget);
-      expect(find.text('Day Streak'), findsOneWidget);
-      expect(find.text('Quizzes'), findsOneWidget);
+      // 8. Stats moved to Profile in Home v3
+      expect(find.text('Challenge Marks'), findsNothing);
+      expect(find.text('Day Streak'), findsNothing);
 
       // STRICT RULE CHECK: Exactly ONE primary filled button visible
       final allButtons = tester.widgetList<AppButton>(find.byType(AppButton));
