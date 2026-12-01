@@ -559,11 +559,15 @@ class _SectionHeader extends StatelessWidget {
       children: [
         Icon(icon, size: 16.0, color: color),
         const SizedBox(width: RxSpacing.s8),
-        Text(
-          title,
-          style: textTheme.labelLarge?.copyWith(
-            fontWeight: FontWeight.w700,
-            color: colors.textPrimary,
+        Expanded(
+          child: Text(
+            title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: textTheme.labelLarge?.copyWith(
+              fontWeight: FontWeight.w700,
+              color: colors.textPrimary,
+            ),
           ),
         ),
       ],
