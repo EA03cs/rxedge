@@ -11,7 +11,6 @@ import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/onboarding_screen.dart';
 import '../../features/auth/presentation/screens/splash_screen.dart';
 import '../../features/challenges/presentation/screens/challenges_screen.dart';
-import '../../features/design_system/presentation/design_system_showcase_screen.dart';
 import '../../features/feedback/presentation/screens/feedback_detail_screen.dart';
 import '../../features/feedback/presentation/screens/feedback_screen.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
@@ -46,7 +45,6 @@ abstract final class AppRoutes {
   static const String feedbackDetail = '/feedback/detail';
 
   // System & Design System
-  static const String showcase = '/showcase';
   static const String appInfo = '/app-info';
 }
 
@@ -80,7 +78,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       final location = state.matchedLocation;
 
       // Allow direct access to Design System Showcase only in debug mode
-      if ((kDebugMode && location == AppRoutes.showcase) || location == AppRoutes.appInfo) {
+      if (location == AppRoutes.appInfo) {
         return null;
       }
 
@@ -138,12 +136,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const ForgotPasswordScreen(),
       ),
 
-      // 5. System Showcase & Diagnostics
-      GoRoute(
-        path: AppRoutes.showcase,
-        name: 'design_showcase',
-        builder: (context, state) => const DesignSystemShowcaseScreen(),
-      ),
+      // 5. Diagnostics
       GoRoute(
         path: AppRoutes.appInfo,
         name: 'app_info',
