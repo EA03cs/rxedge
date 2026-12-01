@@ -58,7 +58,7 @@ void main() {
     test('readInitialThemeMode falls back when storage is unavailable', () {
       expect(
         StorageInitializer.readInitialThemeMode(),
-        ThemeMode.light,
+        ThemeMode.system,
       );
       expect(
         StorageInitializer.readInitialThemeMode(fallback: ThemeMode.system),
