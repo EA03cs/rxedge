@@ -87,7 +87,7 @@ void main() {
       await tester.pumpWidget(buildTestableWidget(const LoginScreen()));
       await tester.pumpAndSettle();
 
-      expect(find.text('Sign in to RxEdge'), findsOneWidget);
+      expect(find.text('Welcome to Mentholatum'), findsOneWidget);
       expect(find.text('Work Email or Employee ID'), findsOneWidget);
       expect(find.text('Password'), findsOneWidget);
       expect(find.text('Accounts are provided by your company'), findsOneWidget);
