@@ -88,11 +88,11 @@ class UserProfileEntity {
     required this.employeeId,
     required this.territory,
     required this.role,
-    this.points = 1250,
-    this.streakDays = 4,
+    this.points = 0,
+    this.streakDays = 0,
     this.badges = const [],
     this.notificationPreferences = const NotificationPreferencesEntity(),
-    this.storageUsageBytes = 25800000, // ~24.6 MB
+    this.storageUsageBytes = 0,
   });
 
   String get formattedStorageSize {
@@ -128,4 +128,41 @@ class UserProfileEntity {
       storageUsageBytes: storageUsageBytes ?? this.storageUsageBytes,
     );
   }
+}
+
+/// One row of the company ranking (reps ranked by points).
+class RankingEntryEntity {
+  final int rank;
+  final String name;
+  final int points;
+  final bool isMe;
+
+  const RankingEntryEntity({
+    required this.rank,
+    required this.name,
+    required this.points,
+    this.isMe = false,
+  });
+
+  String get initials {
+    final parts =
+        name.trim().split(RegExp(r'\s+')).where((e) => e.isNotEmpty).toList();
+    if (parts.isEmpty) return '?';
+    if (parts.length == 1) return parts.first[0].toUpperCase();
+    return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
+  }
+}
+
+/// Company ranking as seen by the signed-in rep: their rank plus the rows
+/// around them (previous, me, next).
+class CompanyRankingEntity {
+  final int myRank;
+  final int totalParticipants;
+  final List<RankingEntryEntity> rows;
+
+  const CompanyRankingEntity({
+    required this.myRank,
+    required this.totalParticipants,
+    required this.rows,
+  });
 }
