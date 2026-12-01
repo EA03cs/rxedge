@@ -155,8 +155,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           : authState.sessionMessage;
     }
 
-    return Scaffold(
-      backgroundColor: colors.background,
+    return RxBackdrop(child: Scaffold(
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -185,11 +185,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     // Titles
                     Text(
                       l10n.loginTitle,
-                      style: textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: colors.textPrimary,
-                        letterSpacing: -0.3,
-                      ),
+                      style: RxTypography.display(24.0, color: colors.textPrimary),
                     ),
                     const SizedBox(height: RxSpacing.s4),
                     Text(
@@ -514,6 +510,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           ),
         ),
       ),
-    );
+    ));
   }
 }
