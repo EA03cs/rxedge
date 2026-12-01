@@ -187,6 +187,8 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: RxTheme.light(),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: OfflineBanner(
               message: "You're offline. Changes are saved locally.",

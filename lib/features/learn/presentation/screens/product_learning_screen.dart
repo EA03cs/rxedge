@@ -113,12 +113,12 @@ class ProductLearningScreen extends ConsumerWidget {
                     const SizedBox(height: RxSpacing.s16),
                     Expanded(
                       child: liveProduct.lessons.isEmpty
-                          ? const Center(
+                          ? Center(
                               child: SingleChildScrollView(
                                 child: EmptyState(
-                                  title: 'No lessons available yet',
+                                  title: context.l10n.learnNoLessons,
                                   description:
-                                      'Clinical training modules for this product are currently being prepared.',
+                                      context.l10n.learnLessonsPreparing,
                                 ),
                               ),
                             )

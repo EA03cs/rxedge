@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../app/l10n/l10n.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../theme/theme.dart';
 
@@ -80,7 +81,7 @@ class OfflineBanner extends StatelessWidget {
                       ),
                       const SizedBox(width: RxSpacing.s4),
                       Text(
-                        'Retry',
+                        context.l10n.retry,
                         style: textTheme.labelSmall?.copyWith(
                           color: colors.primary,
                           fontWeight: FontWeight.w600,

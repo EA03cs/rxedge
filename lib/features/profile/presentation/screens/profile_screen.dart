@@ -893,8 +893,8 @@ class ProfileScreen extends ConsumerWidget {
       if (!context.mounted) return;
       if (bytes.lengthInBytes > _P.maxAvatarBytes) {
         ScaffoldMessenger.of(context).hideCurrentSnackBar();
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('That photo is too large. Choose one under 10 MB.'),
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(context.l10n.photoTooLargeMessage),
         ));
         return;
       }
@@ -916,8 +916,8 @@ class ProfileScreen extends ConsumerWidget {
       if (failure != null) {
         context.showFailureSnackBar(failure);
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Profile photo updated.'),
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(context.l10n.profilePhotoUpdated),
         ));
       }
     } catch (_) {

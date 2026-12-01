@@ -2338,4 +2338,129 @@ class AppLocalizationsEn extends AppLocalizations {
   String libraryFreesStorage(String size) {
     return 'Frees $size of local storage';
   }
+
+  @override
+  String get profilePhotoUpdated => 'Profile photo updated.';
+
+  @override
+  String get learnFileNotAvailable => 'This file is not available yet.';
+
+  @override
+  String get learnProductNavigator => 'Product Navigator';
+
+  @override
+  String get learnQuickGuide => 'Quick guide to the three products';
+
+  @override
+  String get learnChooseProduct => 'Choose a product to see its page';
+
+  @override
+  String learnNoProductsMatch(String query) {
+    return 'No products match \"$query\"';
+  }
+
+  @override
+  String get learnNotSure => 'Not sure which to suggest?';
+
+  @override
+  String get learnSearchProducts => 'Search products';
+
+  @override
+  String get learnTabOverview => 'Overview';
+
+  @override
+  String get learnTabMessaging => 'Messaging';
+
+  @override
+  String get learnTabFaq => 'FAQ';
+
+  @override
+  String get learnBack => 'Back';
+
+  @override
+  String get learnLessons => 'Lessons';
+
+  @override
+  String learnTheySay(String claim) {
+    return 'They say: $claim';
+  }
+
+  @override
+  String get learnNoLessons => 'No lessons available yet';
+
+  @override
+  String get learnLessonsPreparing =>
+      'Clinical training modules for this product are currently being prepared.';
+
+  @override
+  String get feedbackReplyCopied => 'Reply copied to clipboard';
+
+  @override
+  String get feedbackCopyReply => 'Copy reply';
+
+  @override
+  String get feedbackDescribeHint =>
+      'Describe what happened, who said it, and how you answered.';
+
+  @override
+  String get objectionResponseCopied => 'Response copied to clipboard';
+
+  @override
+  String get objectionCopyResponse => 'Copy response';
+
+  @override
+  String get objectionThanksRecorded =>
+      'Thank you! Your feedback has been recorded.';
+
+  @override
+  String get objectionThanksRefine =>
+      'Thank you! We will refine this response with Medical Affairs.';
+
+  @override
+  String get quizAlreadyAttempted =>
+      'This quiz has already been attempted. Retakes are not permitted per challenge policy.';
+
+  @override
+  String get quizPolicyOneAttempt =>
+      'Challenge policy: exactly one attempt permitted per participant, no retakes.';
+
+  @override
+  String get quizFilterAll => 'All';
+
+  @override
+  String get quizFilterAvailable => 'Available (+Marks)';
+
+  @override
+  String get quizFilterCompleted => 'Completed';
+
+  @override
+  String get quizYouAlreadyAttempted =>
+      'You have already attempted this quiz. Retakes are not permitted per challenge policy.';
+
+  @override
+  String get homePersonalDashboard => 'Personal Dashboard';
+
+  @override
+  String get homeCreditsEarned => 'Credits Earned';
+
+  @override
+  String get homeMonthlyVoice => 'Monthly Voice';
+
+  @override
+  String get homeDayStreak => 'Day Streak';
+
+  @override
+  String get homeQuizzes => 'Quizzes';
+
+  @override
+  String get homeActionVisualAid => 'Visual Aid';
+
+  @override
+  String get homeActionQuickQuiz => 'Quick Quiz';
+
+  @override
+  String get homeActionChallenge => 'Challenge';
+
+  @override
+  String get homeActionLogVoice => 'Log Voice';
 }

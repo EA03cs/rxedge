@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../app/l10n/l10n.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../app/theme/theme.dart';
 import '../../../challenges/presentation/screens/challenges_screen.dart';
@@ -23,7 +24,7 @@ class HomeQuickActions extends StatelessWidget {
     final actions = [
       _ActionData(
         icon: LucideIcons.bookOpen,
-        label: 'Visual Aid',
+        label: context.l10n.homeActionVisualAid,
         badgeBg: context.rxColors.primarySoft,
         iconColor: context.rxColors.primary,
         onTap: () {
@@ -34,7 +35,7 @@ class HomeQuickActions extends StatelessWidget {
       ),
       _ActionData(
         icon: LucideIcons.zap,
-        label: 'Quick Quiz',
+        label: context.l10n.homeActionQuickQuiz,
         badgeBg: context.rxColors.primarySoft,
         iconColor: context.rxColors.primary,
         onTap: () {
@@ -47,7 +48,7 @@ class HomeQuickActions extends StatelessWidget {
       ),
       _ActionData(
         icon: LucideIcons.target,
-        label: 'Challenge',
+        label: context.l10n.homeActionChallenge,
         badgeBg: isDark ? const Color(0xFF7C3AED).withValues(alpha: 0.18) : const Color(0xFFEDE9FE),
         iconColor: const Color(0xFF7C3AED),
         onTap: () {
@@ -60,7 +61,7 @@ class HomeQuickActions extends StatelessWidget {
       ),
       _ActionData(
         icon: LucideIcons.fileEdit,
-        label: 'Log Voice',
+        label: context.l10n.homeActionLogVoice,
         badgeBg: isDark ? const Color(0xFF0891B2).withValues(alpha: 0.18) : const Color(0xFFCFFAFE),
         iconColor: const Color(0xFF0891B2),
         onTap: () {

@@ -121,7 +121,7 @@ class _QuickQuizzesViewState extends ConsumerState<QuickQuizzesView> {
             child: Row(
               children: [
                 AppChip(
-                  label: 'All',
+                  label: context.l10n.quizFilterAll,
                   isSelected: _filterIndex == 0,
                   trailing: _CountBadge(
                     count: totalCount,
@@ -134,7 +134,7 @@ class _QuickQuizzesViewState extends ConsumerState<QuickQuizzesView> {
                 ),
                 const SizedBox(width: RxSpacing.s8),
                 AppChip(
-                  label: 'Available (+Marks)',
+                  label: context.l10n.quizFilterAvailable,
                   isSelected: _filterIndex == 1,
                   trailing: _CountBadge(
                     count: availableCount,
@@ -147,7 +147,7 @@ class _QuickQuizzesViewState extends ConsumerState<QuickQuizzesView> {
                 ),
                 const SizedBox(width: RxSpacing.s8),
                 AppChip(
-                  label: 'Completed',
+                  label: context.l10n.quizFilterCompleted,
                   isSelected: _filterIndex == 2,
                   trailing: _CountBadge(
                     count: completedCount,
@@ -199,9 +199,9 @@ class _QuickQuizzesViewState extends ConsumerState<QuickQuizzesView> {
                         HapticFeedback.selectionClick();
                         if (isDone) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
+                            SnackBar(
                               content: Text(
-                                'This quiz has already been attempted. Retakes are not permitted per challenge policy.',
+                                context.l10n.quizAlreadyAttempted,
                               ),
                               behavior: SnackBarBehavior.floating,
                             ),
@@ -381,7 +381,7 @@ class _QuickQuizzesViewState extends ConsumerState<QuickQuizzesView> {
                                 const SizedBox(width: RxSpacing.s4),
                                 Expanded(
                                   child: Text(
-                                    'Challenge policy: exactly one attempt permitted per participant, no retakes.',
+                                    context.l10n.quizPolicyOneAttempt,
                                     style: textTheme.labelSmall?.copyWith(
                                       color: colors.textSecondary,
                                       fontSize: 10.0,
@@ -436,7 +436,7 @@ class _QuickQuizzesViewState extends ConsumerState<QuickQuizzesView> {
                                           )
                                         : const Icon(LucideIcons.fileSearch, size: 14.0),
                                     label: Text(
-                                      'Review Answers',
+                                      context.l10n.quizReviewAnswers,
                                       style: textTheme.labelSmall?.copyWith(
                                         fontWeight: FontWeight.w700,
                                         color: colors.primary,
@@ -458,9 +458,9 @@ class _QuickQuizzesViewState extends ConsumerState<QuickQuizzesView> {
                                     : isDone
                                         ? () {
                                             ScaffoldMessenger.of(context).showSnackBar(
-                                              const SnackBar(
+                                              SnackBar(
                                                 content: Text(
-                                                  'This quiz has already been attempted. Retakes are not permitted per challenge policy.',
+                                                  context.l10n.quizAlreadyAttempted,
                                                 ),
                                                 behavior: SnackBarBehavior.floating,
                                               ),

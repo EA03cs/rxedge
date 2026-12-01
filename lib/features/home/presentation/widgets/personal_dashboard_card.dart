@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../app/l10n/l10n.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../app/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
@@ -53,7 +54,7 @@ class PersonalDashboardCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Personal Dashboard',
+                        context.l10n.homePersonalDashboard,
                         style: textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w700,
                           color: colors.textPrimary,
@@ -104,7 +105,7 @@ class PersonalDashboardCard extends StatelessWidget {
                     icon: LucideIcons.award,
                     iconColor: const Color(0xFFD97706),
                     value: '${stats.challengeMarks} Marks',
-                    label: 'Credits Earned',
+                    label: context.l10n.homeCreditsEarned,
                   ),
                 ),
                 const SizedBox(width: RxSpacing.s8),
@@ -113,7 +114,7 @@ class PersonalDashboardCard extends StatelessWidget {
                     icon: LucideIcons.messageSquarePlus,
                     iconColor: colors.primary,
                     value: '${stats.monthlySubmissions} Logs',
-                    label: 'Monthly Voice',
+                    label: context.l10n.homeMonthlyVoice,
                   ),
                 ),
                 const SizedBox(width: RxSpacing.s8),

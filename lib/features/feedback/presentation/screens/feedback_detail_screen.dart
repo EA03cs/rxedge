@@ -261,15 +261,15 @@ class FeedbackDetailScreen extends ConsumerWidget {
                         ),
                         IconButton(
                           icon: Icon(LucideIcons.copy, size: 16.0, color: colors.primary),
-                          tooltip: 'Copy reply',
+                          tooltip: context.l10n.feedbackCopyReply,
                           padding: EdgeInsets.zero,
                           constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                           onPressed: () {
                             Clipboard.setData(ClipboardData(text: item.marketingReply!));
                             HapticFeedback.lightImpact();
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Reply copied to clipboard'),
+                              SnackBar(
+                                content: Text(context.l10n.feedbackReplyCopied),
                                 duration: Duration(seconds: 2),
                                 behavior: SnackBarBehavior.floating,
                               ),

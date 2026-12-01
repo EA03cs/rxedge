@@ -231,15 +231,15 @@ class _ObjectionOfMonthViewState extends State<ObjectionOfMonthView> {
                       ),
                       IconButton(
                         icon: Icon(LucideIcons.copy, size: 16.0, color: colors.textSecondary),
-                        tooltip: 'Copy response',
+                        tooltip: context.l10n.objectionCopyResponse,
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                         onPressed: () {
                           Clipboard.setData(ClipboardData(text: widget.objection.recommendedResponse));
                           HapticFeedback.lightImpact();
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Response copied to clipboard'),
+                            SnackBar(
+                              content: Text(context.l10n.objectionResponseCopied),
                               duration: Duration(seconds: 2),
                               behavior: SnackBarBehavior.floating,
                             ),
@@ -406,9 +406,9 @@ class _ObjectionOfMonthViewState extends State<ObjectionOfMonthView> {
                                                 size: 18.0,
                                               ),
                                               const SizedBox(width: RxSpacing.s8),
-                                              const Expanded(
+                                              Expanded(
                                                 child: Text(
-                                                  'Thank you! Your feedback has been recorded.',
+                                                  context.l10n.objectionThanksRecorded,
                                                   style: TextStyle(fontWeight: FontWeight.w600),
                                                 ),
                                               ),
@@ -461,9 +461,9 @@ class _ObjectionOfMonthViewState extends State<ObjectionOfMonthView> {
                                                 size: 18.0,
                                               ),
                                               const SizedBox(width: RxSpacing.s8),
-                                              const Expanded(
+                                              Expanded(
                                                 child: Text(
-                                                  'Thank you! We will refine this response with Medical Affairs.',
+                                                  context.l10n.objectionThanksRefine,
                                                   style: TextStyle(fontWeight: FontWeight.w600),
                                                 ),
                                               ),

@@ -516,8 +516,8 @@ class _ProductFaqsAndStudiesViewState extends State<ProductFaqsAndStudiesView> {
     final trimmed = UrlResolver.resolve(url) ?? '';
     if (!(trimmed.startsWith('http://') || trimmed.startsWith('https://'))) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('This file is not available yet.'),
+        SnackBar(
+          content: Text(context.l10n.learnFileNotAvailable),
           duration: Duration(seconds: 2),
         ),
       );

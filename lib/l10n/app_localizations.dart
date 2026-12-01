@@ -4191,6 +4191,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Frees {size} of local storage'**
   String libraryFreesStorage(String size);
+
+  /// No description provided for @profilePhotoUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile photo updated.'**
+  String get profilePhotoUpdated;
+
+  /// No description provided for @learnFileNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not available yet.'**
+  String get learnFileNotAvailable;
+
+  /// No description provided for @learnProductNavigator.
+  ///
+  /// In en, this message translates to:
+  /// **'Product Navigator'**
+  String get learnProductNavigator;
+
+  /// No description provided for @learnQuickGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick guide to the three products'**
+  String get learnQuickGuide;
+
+  /// No description provided for @learnChooseProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a product to see its page'**
+  String get learnChooseProduct;
+
+  /// No description provided for @learnNoProductsMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No products match \"{query}\"'**
+  String learnNoProductsMatch(String query);
+
+  /// No description provided for @learnNotSure.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sure which to suggest?'**
+  String get learnNotSure;
+
+  /// No description provided for @learnSearchProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Search products'**
+  String get learnSearchProducts;
+
+  /// No description provided for @learnTabOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get learnTabOverview;
+
+  /// No description provided for @learnTabMessaging.
+  ///
+  /// In en, this message translates to:
+  /// **'Messaging'**
+  String get learnTabMessaging;
+
+  /// No description provided for @learnTabFaq.
+  ///
+  /// In en, this message translates to:
+  /// **'FAQ'**
+  String get learnTabFaq;
+
+  /// No description provided for @learnBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get learnBack;
+
+  /// No description provided for @learnLessons.
+  ///
+  /// In en, this message translates to:
+  /// **'Lessons'**
+  String get learnLessons;
+
+  /// No description provided for @learnTheySay.
+  ///
+  /// In en, this message translates to:
+  /// **'They say: {claim}'**
+  String learnTheySay(String claim);
+
+  /// No description provided for @learnNoLessons.
+  ///
+  /// In en, this message translates to:
+  /// **'No lessons available yet'**
+  String get learnNoLessons;
+
+  /// No description provided for @learnLessonsPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Clinical training modules for this product are currently being prepared.'**
+  String get learnLessonsPreparing;
+
+  /// No description provided for @feedbackReplyCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply copied to clipboard'**
+  String get feedbackReplyCopied;
+
+  /// No description provided for @feedbackCopyReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy reply'**
+  String get feedbackCopyReply;
+
+  /// No description provided for @feedbackDescribeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe what happened, who said it, and how you answered.'**
+  String get feedbackDescribeHint;
+
+  /// No description provided for @objectionResponseCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Response copied to clipboard'**
+  String get objectionResponseCopied;
+
+  /// No description provided for @objectionCopyResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy response'**
+  String get objectionCopyResponse;
+
+  /// No description provided for @objectionThanksRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you! Your feedback has been recorded.'**
+  String get objectionThanksRecorded;
+
+  /// No description provided for @objectionThanksRefine.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you! We will refine this response with Medical Affairs.'**
+  String get objectionThanksRefine;
+
+  /// No description provided for @quizAlreadyAttempted.
+  ///
+  /// In en, this message translates to:
+  /// **'This quiz has already been attempted. Retakes are not permitted per challenge policy.'**
+  String get quizAlreadyAttempted;
+
+  /// No description provided for @quizPolicyOneAttempt.
+  ///
+  /// In en, this message translates to:
+  /// **'Challenge policy: exactly one attempt permitted per participant, no retakes.'**
+  String get quizPolicyOneAttempt;
+
+  /// No description provided for @quizFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get quizFilterAll;
+
+  /// No description provided for @quizFilterAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available (+Marks)'**
+  String get quizFilterAvailable;
+
+  /// No description provided for @quizFilterCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get quizFilterCompleted;
+
+  /// No description provided for @quizYouAlreadyAttempted.
+  ///
+  /// In en, this message translates to:
+  /// **'You have already attempted this quiz. Retakes are not permitted per challenge policy.'**
+  String get quizYouAlreadyAttempted;
+
+  /// No description provided for @homePersonalDashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal Dashboard'**
+  String get homePersonalDashboard;
+
+  /// No description provided for @homeCreditsEarned.
+  ///
+  /// In en, this message translates to:
+  /// **'Credits Earned'**
+  String get homeCreditsEarned;
+
+  /// No description provided for @homeMonthlyVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly Voice'**
+  String get homeMonthlyVoice;
+
+  /// No description provided for @homeDayStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Day Streak'**
+  String get homeDayStreak;
+
+  /// No description provided for @homeQuizzes.
+  ///
+  /// In en, this message translates to:
+  /// **'Quizzes'**
+  String get homeQuizzes;
+
+  /// No description provided for @homeActionVisualAid.
+  ///
+  /// In en, this message translates to:
+  /// **'Visual Aid'**
+  String get homeActionVisualAid;
+
+  /// No description provided for @homeActionQuickQuiz.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Quiz'**
+  String get homeActionQuickQuiz;
+
+  /// No description provided for @homeActionChallenge.
+  ///
+  /// In en, this message translates to:
+  /// **'Challenge'**
+  String get homeActionChallenge;
+
+  /// No description provided for @homeActionLogVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Log Voice'**
+  String get homeActionLogVoice;
 }
 
 class _AppLocalizationsDelegate
