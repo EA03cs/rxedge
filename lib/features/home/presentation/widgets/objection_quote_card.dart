@@ -193,9 +193,9 @@ class ObjectionQuoteCard extends StatelessWidget {
                   Container(
                     padding: const EdgeInsetsDirectional.only(
                         start: RxSpacing.s12, top: 2, bottom: 2),
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       border: BorderDirectional(
-                        start: BorderSide(color: Color(0xFFE62134), width: 3.0),
+                        start: BorderSide(color: context.rxColors.accent, width: 3.0),
                       ),
                     ),
                     child: Text(
@@ -226,16 +226,16 @@ class ObjectionQuoteCard extends StatelessWidget {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(LucideIcons.bookOpen,
-                                size: 15, color: Color(0xFF005CA8)),
+                            Icon(LucideIcons.bookOpen,
+                                size: 15, color: context.rxColors.primary),
                             const SizedBox(width: 6),
                             Flexible(
                               child: Text(
                                 l10n.seeHowToRespond,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Color(0xFF005CA8),
+                                style: TextStyle(
+                                  color: context.rxColors.primary,
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
                                 ),
