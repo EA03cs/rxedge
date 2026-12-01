@@ -39,29 +39,26 @@ class AppBottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.rxColors;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final mediaQuery = MediaQuery.of(context);
     final clampedScaler = mediaQuery.textScaler.clamp(maxScaleFactor: 1.15);
 
+    // Floating pill: detached from the screen edges with a soft blue shadow.
     return Container(
-      decoration: BoxDecoration(
-        color: colors.surface,
-        border: Border(
-          top: BorderSide(
-            color: const Color(0xFFE2E8F0).withValues(alpha: 0.7),
-            width: 0.8,
-          ),
+      color: Colors.transparent,
+      padding: const EdgeInsetsDirectional.fromSTEB(14, 6, 14, 10),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.surface.withValues(alpha: 0.96),
+          borderRadius: RxRadii.borderPill,
+          border: Border.all(color: Colors.white),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF00386E).withValues(alpha: 0.22),
+              blurRadius: 30.0,
+              offset: const Offset(0, 12),
+            ),
+          ],
         ),
-        boxShadow: [
-          BoxShadow(
-            color: isDark
-                ? Colors.black.withValues(alpha: 0.3)
-                : const Color(0xFF0F172A).withValues(alpha: 0.05),
-            blurRadius: 16.0,
-            offset: const Offset(0, -4),
-          ),
-        ],
-      ),
       child: SafeArea(
         top: false,
         child: MediaQuery(
@@ -75,8 +72,8 @@ class AppBottomNav extends StatelessWidget {
                 final item = items[index];
                 final isSelected = currentIndex == index;
                 final displayIcon = isSelected ? (item.activeIcon ?? item.icon) : item.icon;
-                final iconColor = isSelected ? colors.primary : const Color(0xFF64748B);
-                final labelColor = isSelected ? const Color(0xFF0F172A) : const Color(0xFF64748B);
+                final iconColor = isSelected ? Colors.white : colors.textTertiary;
+                final labelColor = isSelected ? colors.textPrimary : colors.textTertiary;
 
                 return Expanded(
                   child: Material(
@@ -106,11 +103,18 @@ class AppBottomNav extends StatelessWidget {
                                   height: 30.0,
                                   decoration: BoxDecoration(
                                     color: isSelected
-                                        ? (isDark
-                                            ? colors.primary.withValues(alpha: 0.25)
-                                            : colors.primarySoft)
+                                        ? colors.primary
                                         : Colors.transparent,
                                     borderRadius: BorderRadius.circular(15.0),
+                                    boxShadow: isSelected
+                                        ? [
+                                            BoxShadow(
+                                              color: colors.primary.withValues(alpha: 0.35),
+                                              blurRadius: 10,
+                                              offset: const Offset(0, 4),
+                                            ),
+                                          ]
+                                        : null,
                                   ),
                                   alignment: Alignment.center,
                                   child: Icon(
@@ -178,6 +182,7 @@ class AppBottomNav extends StatelessWidget {
             ),
           ),
         ),
+      ),
       ),
     );
   }
