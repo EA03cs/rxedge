@@ -61,7 +61,7 @@ void main() {
 
   setUpAll(loadRenderFonts);
 
-  for (final w in [390.0, 360.0]) {
+  for (final w in [390.0, 320.0]) {
     testWidgets('question $w', (tester) async {
       await renderAt(tester, renderApp(const QuickQuizScreen(quiz: quiz)),
           name: '${tag}_question', width: w);
