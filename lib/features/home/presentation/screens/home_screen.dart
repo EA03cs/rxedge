@@ -91,8 +91,10 @@ class HomeScreen extends ConsumerWidget {
                         ],
                       ),
                       const SizedBox(height: 50),
-                      HomeBannerCarousel(banners: carouselBanners),
-                      const SizedBox(height: RxSpacing.s16),
+                      if (carouselBanners.isNotEmpty) ...[
+                        HomeBannerCarousel(banners: carouselBanners),
+                        const SizedBox(height: RxSpacing.s16),
+                      ],
 
                       // 2. Quick start bento
                       Padding(
