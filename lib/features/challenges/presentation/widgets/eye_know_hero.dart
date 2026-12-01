@@ -83,6 +83,10 @@ class EyeKnowHeader extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           _BadgeCard(badge: s?.quarterlyBadge),
+          if (s != null) ...[
+            const SizedBox(height: 10),
+            _SubmissionsCard(submissions: s.submissions),
+          ],
         ],
       ),
     );
@@ -495,4 +499,76 @@ class _HexIcon extends StatelessWidget {
     size: 40,
     color: earned ? const Color(0xFF005CA8) : const Color(0xFFB8C4CF),
   );
+}
+
+class _SubmissionsCard extends StatelessWidget {
+  final List<QuizSubmission> submissions;
+  const _SubmissionsCard({required this.submissions});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
+      decoration: _cardDecoration(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('MONTHLY SUBMISSIONS',
+              style: TextStyle(
+                  fontSize: 9,
+                  letterSpacing: 0.6,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF8A9BAC))),
+          const SizedBox(height: 8),
+          if (submissions.isEmpty)
+            const Padding(
+              padding: EdgeInsets.only(bottom: 8),
+              child: Text('No submissions yet',
+                  style: TextStyle(fontSize: 12, color: Color(0xFF455C72))),
+            ),
+          for (var i = 0; i < submissions.length; i++) ...[
+            if (i > 0) const Divider(height: 1, color: Color(0xFFE6EEF5)),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(submissions[i].title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: RxTypography.display(13, color: const Color(0xFF142433))),
+                        const SizedBox(height: 1),
+                        const Text('Completed',
+                            style: TextStyle(fontSize: 10, color: Color(0xFF455C72))),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: submissions[i].passed
+                          ? const Color(0xFFE3F5EC)
+                          : const Color(0xFFFCEBD9),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text('${submissions[i].percentage}%',
+                        style: TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w700,
+                            color: submissions[i].passed
+                                ? const Color(0xFF1E8E5A)
+                                : const Color(0xFFB4661B))),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 }
