@@ -80,6 +80,7 @@ class MonthlyChallengeEntity {
   final int currentRank;
   final int totalParticipants;
   final String scopeName;
+  final String? imageUrl;
 
   const MonthlyChallengeEntity({
     required this.id,
@@ -89,6 +90,7 @@ class MonthlyChallengeEntity {
     required this.currentRank,
     required this.totalParticipants,
     this.scopeName = 'Company',
+    this.imageUrl,
   });
 
   @override
@@ -235,18 +237,37 @@ class HomeBannerEntity {
   final String imageUrl;
   final String? title;
   final String? targetRoute;
+  final String? subtitle;
+  final String? buttonLabel;
 
-  const HomeBannerEntity({required this.imageUrl, this.title, this.targetRoute});
+  /// `carousel` -> shown in the Home banner carousel. Anything else (or null)
+  /// -> used as a photo slot (header / tiles) by order.
+  final String? placement;
+
+  const HomeBannerEntity({
+    required this.imageUrl,
+    this.title,
+    this.targetRoute,
+    this.subtitle,
+    this.buttonLabel,
+    this.placement,
+  });
+
+  bool get isCarousel => placement == 'carousel';
 
   @override
   bool operator ==(Object other) =>
       other is HomeBannerEntity &&
       imageUrl == other.imageUrl &&
       title == other.title &&
-      targetRoute == other.targetRoute;
+      targetRoute == other.targetRoute &&
+      subtitle == other.subtitle &&
+      buttonLabel == other.buttonLabel &&
+      placement == other.placement;
 
   @override
-  int get hashCode => Object.hash(imageUrl, title, targetRoute);
+  int get hashCode =>
+      Object.hash(imageUrl, title, targetRoute, subtitle, buttonLabel, placement);
 }
 
 class HomeDashboardEntity {
