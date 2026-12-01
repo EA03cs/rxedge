@@ -177,17 +177,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 child: Column(
                   children: [
                     const SizedBox(height: 14.0),
-                    const Center(child: MentholatumLogo(height: 40.0)),
-                    const SizedBox(height: 56.0),
-                    Text(
-                      l10n.loginTagline,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 12.0,
-                        color: context.rxColors.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(height: 92.0),
+                    _buildBrandLockup(context, l10n),
+                    const SizedBox(height: 150.0),
                     _buildCard(
                       context,
                       l10n,
@@ -204,7 +195,45 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     );
   }
 
-  
+  /// Logo and tagline as one unit: logo, hairline divider, bold tagline.
+  Widget _buildBrandLockup(BuildContext context, AppLocalizations l10n) {
+    final colors = context.rxColors;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24.0),
+        child: IntrinsicHeight(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              MentholatumLogo(
+                height: 36.0,
+                light: Theme.of(context).brightness == Brightness.dark,
+              ),
+              Container(
+                width: 1.0,
+                margin: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 4.0),
+                color: colors.textTertiary.withValues(alpha: 0.5),
+              ),
+              Flexible(
+                child: Text(
+                  l10n.loginTagline,
+                  textAlign: TextAlign.start,
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    fontSize: 13.0,
+                    height: 1.25,
+                    fontWeight: FontWeight.w600,
+                    color: colors.textPrimary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildCard(
     BuildContext context,
     AppLocalizations l10n, {
