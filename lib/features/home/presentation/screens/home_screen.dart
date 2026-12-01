@@ -11,8 +11,6 @@ import '../widgets/home_search_bar.dart';
 import '../widgets/home_skeleton_loader.dart';
 import '../widgets/monthly_challenge_card.dart';
 import '../widgets/objection_quote_card.dart';
-import '../widgets/personal_dashboard_card.dart';
-import '../widgets/slim_stats_strip.dart';
 import '../widgets/whats_new_section.dart';
 
 /// Home Tab Screen
@@ -37,22 +35,11 @@ class HomeScreen extends ConsumerWidget {
     final dashboardAsync = ref.watch(homeControllerProvider);
 
     return Scaffold(
-      backgroundColor: Colors.white,
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFFEBF4FD), // Soft airy sky blue matching header
-              Color(0xFFF1F7FD),
-              Color(0xFFF8FAFC),
-              Color(0xFFF8FAFC),
-            ],
-            stops: [0.0, 0.22, 0.45, 1.0],
-          ),
-        ),
+      backgroundColor: context.rxColors.background,
+      body: ColoredBox(
+        color: context.rxColors.background,
         child: SafeArea(
+          top: false,
           bottom: false,
           child: dashboardAsync.when(
             loading: () => const HomeSkeletonLoader(),
@@ -69,7 +56,7 @@ class HomeScreen extends ConsumerWidget {
             ),
             data: (dashboard) {
               return RefreshIndicator(
-                color: const Color(0xFF00807D),
+                color: context.rxColors.primary,
                 backgroundColor: Colors.white,
                 onRefresh: () => ref.read(homeControllerProvider.notifier).refresh(),
                 child: SingleChildScrollView(
@@ -79,12 +66,23 @@ class HomeScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // 1. Corporate Brand Header & Rep Greeting
-                      const HomeHeader(),
-                      const SizedBox(height: RxSpacing.s8),
-
-                      // Global Search Bar
-                      const HomeSearchBar(),
-                      const SizedBox(height: RxSpacing.s16),
+                      // Hero header with the search pill floating on its edge
+                      Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          HomeHeader(
+                            productName: dashboard.recommendedProduct?.productName,
+                            productImageUrl: dashboard.recommendedProduct?.boxImageUrl,
+                          ),
+                          const PositionedDirectional(
+                            start: 0,
+                            end: 0,
+                            bottom: -26,
+                            child: HomeSearchBar(),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: RxSpacing.s40),
 
                       // 2. Continue Learning
                       ContinueLearningCard(
@@ -93,20 +91,12 @@ class HomeScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: RxSpacing.s12),
 
-                      // 3. Stats Strip
-                      SlimStatsStrip(stats: dashboard.stats),
-                      const SizedBox(height: RxSpacing.s12),
-
                       // 4. Quick Field Tools
                       const HomeQuickActions(),
                       const SizedBox(height: RxSpacing.s14),
 
                       // 5. Monthly Challenge
                       MonthlyChallengeCard(challenge: dashboard.challenge),
-                      const SizedBox(height: RxSpacing.s14),
-
-                      // 6. Personal Dashboard & Quarterly Badges
-                      PersonalDashboardCard(stats: dashboard.stats),
                       const SizedBox(height: RxSpacing.s14),
 
                       // 6. Objection of the Month
