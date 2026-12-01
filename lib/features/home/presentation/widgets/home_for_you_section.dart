@@ -132,7 +132,10 @@ class HomeForYouSection extends ConsumerWidget {
             children: [
               Expanded(
                 child: Text.rich(TextSpan(children: [
-                  TextSpan(text: 'For ', style: RxTypography.display(22)),
+                  TextSpan(
+                      text: 'For ',
+                      style: RxTypography.display(22,
+                          color: context.rxColors.textPrimary)),
                   TextSpan(
                     text: 'you',
                     style: RxTypography.display(22,
