@@ -267,18 +267,11 @@ class _ProductCard extends StatelessWidget {
     return const Color(0xFF38BDF8);
   }
 
-  /// "Eye drops · 10 mL": product kind plus the bottle size found in the
-  /// product's own messaging, so both come from data.
-  String get _meta {
-    final all = [
-      ...product.positioning.keyMessaging,
-      ...product.positioning.dosageHighlights,
-    ].join(' ');
-    final m = RegExp(r'(\d+)\s*mLs?', caseSensitive: false).firstMatch(all);
-    final kind = (product.kind ?? '').trim();
-    final base = kind.isNotEmpty ? kind : 'Eye drops';
-    return m == null ? base : '$base \u00b7 ${m.group(1)} mL';
-  }
+  /// "Eye drops · 10 mL": the product's kind and pack size fields.
+  String get _meta => [
+        (product.kind ?? '').trim(),
+        (product.packSize ?? '').trim(),
+      ].where((e) => e.isNotEmpty).join(' \u00b7 ');
 
   String get _blurb {
     final text = (product.productOverview ?? '').trim();
