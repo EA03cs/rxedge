@@ -6,6 +6,8 @@ import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../app/l10n/l10n.dart';
 import '../../../../app/router/app_router.dart';
 import '../../../../app/theme/theme.dart';
+import '../../../../core/settings/app_settings_model.dart';
+import '../../../../core/settings/app_settings_provider.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../controllers/auth_controller.dart';
 
@@ -25,6 +27,7 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final PageController _pageController = PageController();
   int _currentPage = 0;
+  int _slideCount = 1;
 
   @override
   void dispose() {
@@ -40,7 +43,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   void _onNext() {
     HapticFeedback.selectionClick();
-    if (_currentPage < 2) {
+    if (_currentPage < _slideCount - 1) {
       _pageController.nextPage(
         duration: const Duration(milliseconds: 250),
         curve: Curves.easeOutCubic,
@@ -56,23 +59,26 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final l10n = context.l10n;
     final textTheme = Theme.of(context).textTheme;
 
-    final slides = [
-      _OnboardingSlideData(
-        title: l10n.onboardingTitle1,
-        description: l10n.onboardingDesc1,
-        preview: _buildClinicalLearningPreview(context, colors, textTheme, false),
-      ),
-      _OnboardingSlideData(
-        title: l10n.onboardingTitle2,
-        description: l10n.onboardingDesc2,
-        preview: _buildLibraryPreview(context, colors, textTheme, false),
-      ),
-      _OnboardingSlideData(
-        title: l10n.onboardingTitle3,
-        description: l10n.onboardingDesc3,
-        preview: _buildFieldFeedbackPreview(context, colors, textTheme, false),
-      ),
-    ];
+    // Slides come from the dashboard (AppSettings.content.onboarding.slides).
+    // Until they are set (or while loading) a minimal brand intro is shown.
+    final serverSlides =
+        ref.watch(appSettingsProvider).valueOrNull?.onboardingSlides ?? const <OnboardingSlide>[];
+    final slides = serverSlides.isNotEmpty
+        ? serverSlides
+            .map((e) => _OnboardingSlideData(
+                  title: e.title,
+                  description: e.body,
+                  imageUrl: e.imageUrl,
+                ))
+            .toList()
+        : [
+            _OnboardingSlideData(
+              title: l10n.onboardingTitle1,
+              description: l10n.onboardingDesc1,
+            ),
+          ];
+    final lastIndex = slides.length - 1;
+    _slideCount = slides.length;
 
     return Scaffold(
       backgroundColor: colors.background,
@@ -112,8 +118,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        // Clinical UI Preview Card
-                        slide.preview,
+                        if (slide.imageUrl.isNotEmpty)
+                          RxNetworkImage(
+                            imageUrl: slide.imageUrl,
+                            width: double.infinity,
+                            height: 220.0,
+                            fit: BoxFit.cover,
+                            borderRadius: BorderRadius.circular(16.0),
+                          )
+                        else
+                          const MentholatumLogo(height: 40.0),
                         const SizedBox(height: RxSpacing.s32),
 
                         // Title
@@ -181,9 +195,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
                   // Primary Next / Get Started Action
                   AppButton(
-                    text: _currentPage == 2 ? l10n.getStarted : l10n.next,
+                    text: _currentPage >= lastIndex ? l10n.getStarted : l10n.next,
                     variant: AppButtonVariant.primary,
-                    trailingIcon: _currentPage == 2 ? LucideIcons.check : context.arrowForward,
+                    trailingIcon: _currentPage >= lastIndex ? LucideIcons.check : context.arrowForward,
                     onPressed: _onNext,
                   ),
                 ],
@@ -194,537 +208,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       ),
     );
   }
-
-  /// Slide 1 Hero: Clinical Product Learning Card
-  Widget _buildClinicalLearningPreview(
-    BuildContext context,
-    RxColors colors,
-    TextTheme textTheme,
-    bool isArabic,
-  ) {
-    return Container(
-      width: double.infinity,
-      constraints: const BoxConstraints(maxWidth: 340.0),
-      padding: const EdgeInsetsDirectional.all(RxSpacing.s16),
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: RxRadii.borderCard,
-        border: Border.all(color: colors.border, width: RxShadows.hairlineBorderWidth),
-        boxShadow: RxShadows.floatingLight,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Category Tag & Monograph Status
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Flexible(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: RxSpacing.s6,
-                    vertical: 2.0,
-                  ),
-                  decoration: BoxDecoration(
-                    color: colors.primarySoft,
-                    borderRadius: RxRadii.borderBadge,
-                  ),
-                  child: Text(
-                    'OPHTHALMOLOGY',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: textTheme.labelSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 9.5,
-                      color: colors.primary,
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: RxSpacing.s6),
-              Flexible(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 6.0,
-                      height: 6.0,
-                      decoration: BoxDecoration(
-                        color: colors.success,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: RxSpacing.s4),
-                    Flexible(
-                      child: Text(
-                        'Approved',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: textTheme.labelSmall?.copyWith(
-                          color: colors.textSecondary,
-                          fontSize: 10.0,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: RxSpacing.s12),
-
-          // Product Name & Active Molecule
-          Text(
-            'Rohto Dry Aid®',
-            style: textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: colors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: RxSpacing.s2),
-          Text(
-            'Tearshield Technology™ • 12h Moisture Restoration',
-            style: textTheme.bodySmall?.copyWith(
-              color: colors.textSecondary,
-              fontSize: 11.5,
-            ),
-          ),
-          const SizedBox(height: RxSpacing.s14),
-
-          // Metrics Row
-          Row(
-            children: [
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: RxSpacing.s8, vertical: RxSpacing.s6),
-                  decoration: BoxDecoration(
-                    color: colors.surfaceMuted,
-                    borderRadius: RxRadii.borderBadge,
-                    border: Border.all(color: colors.border, width: RxShadows.hairlineBorderWidth),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(LucideIcons.bookOpen, size: 14.0, color: colors.primary),
-                      const SizedBox(width: RxSpacing.s6),
-                      Expanded(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            '3 Core Modules',
-                            style: textTheme.labelSmall?.copyWith(
-                              fontWeight: FontWeight.w600,
-                              color: colors.textPrimary,
-                              fontSize: 10.5,
-                            ),
-                            maxLines: 1,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(width: RxSpacing.s8),
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: RxSpacing.s8, vertical: RxSpacing.s6),
-                  decoration: BoxDecoration(
-                    color: colors.brandRedSoft,
-                    borderRadius: RxRadii.borderBadge,
-                    border: Border.all(
-                      color: colors.brandRed.withValues(alpha: 0.25),
-                      width: RxShadows.hairlineBorderWidth,
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(LucideIcons.award, size: 14.0, color: colors.brandRed),
-                      const SizedBox(width: RxSpacing.s6),
-                      Expanded(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            '98% Quiz Mastery',
-                            style: textTheme.labelSmall?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: colors.brandRed,
-                              fontSize: 10.5,
-                            ),
-                            maxLines: 1,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: RxSpacing.s12),
-
-          // Learning progress track
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Learning Completion',
-                style: textTheme.labelSmall?.copyWith(
-                  color: colors.textSecondary,
-                  fontSize: 10.5,
-                ),
-              ),
-              Text(
-                '100%',
-                style: textTheme.labelSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: colors.primary,
-                  fontSize: 10.5,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: RxSpacing.s6),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(3.0),
-            child: LinearProgressIndicator(
-              value: 1.0,
-              minHeight: 5.0,
-              backgroundColor: colors.surfaceMuted,
-              valueColor: AlwaysStoppedAnimation<Color>(colors.primary),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// Slide 2 Hero: Medical Library & Digital Detailing Preview
-  Widget _buildLibraryPreview(
-    BuildContext context,
-    RxColors colors,
-    TextTheme textTheme,
-    bool isArabic,
-  ) {
-    return Container(
-      width: double.infinity,
-      constraints: const BoxConstraints(maxWidth: 340.0),
-      padding: const EdgeInsetsDirectional.all(RxSpacing.s16),
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: RxRadii.borderCard,
-        border: Border.all(color: colors.border, width: RxShadows.hairlineBorderWidth),
-        boxShadow: RxShadows.floatingLight,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Simulated Search Bar
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: RxSpacing.s10, vertical: RxSpacing.s8),
-            decoration: BoxDecoration(
-              color: colors.background,
-              borderRadius: RxRadii.borderInput,
-              border: Border.all(color: colors.border, width: RxShadows.hairlineBorderWidth),
-            ),
-            child: Row(
-              children: [
-                Icon(LucideIcons.search, size: 14.0, color: colors.textTertiary),
-                const SizedBox(width: RxSpacing.s8),
-                Expanded(
-                  child: Text(
-                    'Search clinical trials, detailing decks...',
-                    style: textTheme.bodySmall?.copyWith(
-                      color: colors.textTertiary,
-                      fontSize: 11.0,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: RxSpacing.s6, vertical: 2.0),
-                  decoration: BoxDecoration(
-                    color: colors.surfaceMuted,
-                    borderRadius: RxRadii.borderBadge,
-                  ),
-                  child: Text(
-                    'PDF',
-                    style: textTheme.labelSmall?.copyWith(
-                      fontSize: 9.0,
-                      fontWeight: FontWeight.w700,
-                      color: colors.textSecondary,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: RxSpacing.s12),
-
-          // Approved Document 1
-          _buildDocumentRow(
-            colors: colors,
-            textTheme: textTheme,
-            icon: LucideIcons.fileText,
-            title: 'Rohto Dry Aid E-Detailing Visual Aid',
-            meta: 'Approved Visual Aid • PDF • 4.2 MB',
-            badgeText: 'Verified',
-            badgeColor: colors.success,
-            badgeBg: colors.successSoft,
-          ),
-          const SizedBox(height: RxSpacing.s8),
-
-          // Approved Document 2
-          _buildDocumentRow(
-            colors: colors,
-            textTheme: textTheme,
-            icon: LucideIcons.barChart2,
-            title: 'Ocular Surface Tear Film Restoration Study',
-            meta: '18 Detailing Slides • Medical Affairs',
-            badgeText: 'Updated',
-            badgeColor: colors.info,
-            badgeBg: colors.infoSoft,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDocumentRow({
-    required RxColors colors,
-    required TextTheme textTheme,
-    required IconData icon,
-    required String title,
-    required String meta,
-    required String badgeText,
-    required Color badgeColor,
-    required Color badgeBg,
-  }) {
-    return Container(
-      padding: const EdgeInsetsDirectional.all(RxSpacing.s8),
-      decoration: BoxDecoration(
-        color: colors.surfaceMuted,
-        borderRadius: RxRadii.borderInput,
-        border: Border.all(color: colors.border, width: RxShadows.hairlineBorderWidth),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 32.0,
-            height: 32.0,
-            decoration: BoxDecoration(
-              color: colors.surface,
-              borderRadius: RxRadii.borderBadge,
-              border: Border.all(color: colors.border, width: RxShadows.hairlineBorderWidth),
-            ),
-            child: Center(
-              child: Icon(icon, size: 16.0, color: colors.primary),
-            ),
-          ),
-          const SizedBox(width: RxSpacing.s10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: textTheme.labelMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: colors.textPrimary,
-                    fontSize: 11.5,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 1.0),
-                Text(
-                  meta,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: colors.textSecondary,
-                    fontSize: 10.0,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: RxSpacing.s6, vertical: 2.0),
-            decoration: BoxDecoration(
-              color: badgeBg,
-              borderRadius: RxRadii.borderBadge,
-            ),
-            child: Text(
-              badgeText,
-              style: textTheme.labelSmall?.copyWith(
-                fontSize: 9.5,
-                fontWeight: FontWeight.w700,
-                color: badgeColor,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// Slide 3 Hero: Field Intelligence & Doctor Insights Preview
-  Widget _buildFieldFeedbackPreview(
-    BuildContext context,
-    RxColors colors,
-    TextTheme textTheme,
-    bool isArabic,
-  ) {
-    return Container(
-      width: double.infinity,
-      constraints: const BoxConstraints(maxWidth: 340.0),
-      padding: const EdgeInsetsDirectional.all(RxSpacing.s16),
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: RxRadii.borderCard,
-        border: Border.all(color: colors.border, width: RxShadows.hairlineBorderWidth),
-        boxShadow: RxShadows.floatingLight,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Header Row: Field Tag & Timestamp
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Row(
-                  children: [
-                    Container(
-                      width: 22.0,
-                      height: 22.0,
-                      decoration: BoxDecoration(
-                        color: colors.primarySoft,
-                        borderRadius: RxRadii.borderBadge,
-                      ),
-                      child: Center(
-                        child: Icon(LucideIcons.stethoscope, size: 12.0, color: colors.primary),
-                      ),
-                    ),
-                    const SizedBox(width: RxSpacing.s6),
-                    Expanded(
-                      child: Text(
-                        'Cairo Clinics • Region North',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: textTheme.labelSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: colors.textPrimary,
-                          fontSize: 10.5,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: RxSpacing.s6),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: RxSpacing.s6, vertical: 2.0),
-                decoration: BoxDecoration(
-                  color: colors.surfaceMuted,
-                  borderRadius: RxRadii.borderBadge,
-                ),
-                child: Text(
-                  'Today',
-                  style: textTheme.labelSmall?.copyWith(
-                    fontSize: 9.5,
-                    color: colors.textSecondary,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: RxSpacing.s12),
-
-          // Doctor Quote / Insight Bubble
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsetsDirectional.all(RxSpacing.s10),
-            decoration: BoxDecoration(
-              color: colors.background,
-              borderRadius: RxRadii.borderInput,
-              border: Border.all(color: colors.border, width: RxShadows.hairlineBorderWidth),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Icon(LucideIcons.messageSquare, size: 14.0, color: colors.primary),
-                    const SizedBox(width: RxSpacing.s6),
-                    Expanded(
-                      child: Text(
-                        'Field Physician Objection',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: textTheme.labelSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: colors.primary,
-                          fontSize: 10.5,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: RxSpacing.s6),
-                Text(
-                  '"Does Rohto cause any stinging sensation or vision blurriness after instillation?"',
-                  style: textTheme.bodySmall?.copyWith(
-                    color: colors.textPrimary,
-                    fontStyle: FontStyle.italic,
-                    fontSize: 11.0,
-                    height: 1.4,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: RxSpacing.s12),
-
-          // Marketing sync status
-          Row(
-            children: [
-              Icon(LucideIcons.checkCheck, size: 14.0, color: colors.success),
-              const SizedBox(width: RxSpacing.s6),
-              Expanded(
-                child: Text(
-                  'Answered & verified by Medical Affairs',
-                  style: textTheme.labelSmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: colors.success,
-                    fontSize: 10.5,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _OnboardingSlideData {
   final String title;
   final String description;
-  final Widget preview;
+  final String imageUrl;
 
   const _OnboardingSlideData({
     required this.title,
     required this.description,
-    required this.preview,
+    this.imageUrl = '',
   });
 }
-
