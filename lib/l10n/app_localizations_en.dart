@@ -1315,6 +1315,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusIncorrect => 'Incorrect';
 
   @override
+  @override
+  String get quizAnswerAllQuestions =>
+      'Answer every question before finishing the quiz.';
+
+  @override
+  String get photoTooLargeMessage =>
+      'That photo is too large. Choose one under 10 MB.';
+
   String get notAnsweredLabel => 'Not answered';
 
   @override
