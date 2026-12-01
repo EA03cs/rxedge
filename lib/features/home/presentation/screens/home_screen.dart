@@ -61,7 +61,7 @@ class HomeScreen extends ConsumerWidget {
                   dashboard.banners.where((b) => b.isCarousel).toList();
               return RefreshIndicator(
                 color: context.rxColors.primary,
-                backgroundColor: Colors.white,
+                backgroundColor: context.rxColors.surface,
                 onRefresh: () => ref.read(homeControllerProvider.notifier).refresh(),
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),

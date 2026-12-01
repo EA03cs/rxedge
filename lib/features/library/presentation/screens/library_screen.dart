@@ -75,11 +75,12 @@ class LibraryScreen extends ConsumerWidget {
     final controller = ref.read(libraryControllerProvider.notifier);
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: context.rxColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20.0)),
       ),
       builder: (ctx) {
+        final colors = context.rxColors;
         return SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(20.0),
@@ -92,25 +93,25 @@ class LibraryScreen extends ConsumerWidget {
                     width: 36.0,
                     height: 4.0,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFD4E2EE),
+                      color: colors.border,
                       borderRadius: BorderRadius.circular(2.0),
                     ),
                   ),
                 ),
                 const SizedBox(height: 16.0),
-                const Text(
+                Text(
                   'Layout & Sort Options',
                   style: TextStyle(
                     fontSize: 17.0,
                     fontWeight: FontWeight.w800,
-                    color: Color(0xFF142433),
+                    color: colors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 14.0),
                 ListTile(
                   leading: Icon(
                     state.isGridView ? LucideIcons.list : LucideIcons.layoutGrid,
-                    color: const Color(0xFF005CA8),
+                    color: colors.primary,
                   ),
                   title: Text(state.isGridView ? 'Switch to List View' : 'Switch to Grid View'),
                   onTap: () {
@@ -119,12 +120,12 @@ class LibraryScreen extends ConsumerWidget {
                   },
                 ),
                 const Divider(height: 20.0),
-                const Text(
+                Text(
                   'Sort Order',
                   style: TextStyle(
                     fontSize: 14.0,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF455C72),
+                    color: colors.textSecondary,
                   ),
                 ),
                 ...LibrarySortOption.values.map((sort) {
@@ -216,14 +217,14 @@ class LibraryScreen extends ConsumerWidget {
                           children: [
                             Text(
                               l10n.libraryTitle,
-                              style: RxTypography.display(22.0, color: kLibInk),
+                              style: RxTypography.display(22.0, color: colors.textPrimary),
                             ),
                             const SizedBox(height: 4.0),
                             Text(
                               l10n.libraryV2Subtitle,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 10.5,
-                                color: Color(0xFF5D7187),
+                                color: colors.textSecondary,
                                 height: 1.35,
                               ),
                             ),
@@ -279,6 +280,7 @@ class LibraryScreen extends ConsumerWidget {
     required List<MaterialItemEntity> items,
     required AppLocalizations l10n,
   }) {
+    final colors = context.rxColors;
     final controller = ref.read(libraryControllerProvider.notifier);
 
     // Empty search or shortcut state
@@ -359,21 +361,21 @@ class LibraryScreen extends ConsumerWidget {
             child: Container(
               padding: const EdgeInsets.all(12.0),
               decoration: BoxDecoration(
-                color: const Color(0xFFE6F0F8), // Blue 50
+                color: colors.primarySoft, // Blue 50
                 borderRadius: BorderRadius.circular(10.0),
-                border: Border.all(color: const Color(0xFFD4E2EE), width: 1.0),
+                border: Border.all(color: colors.border, width: 1.0),
               ),
               child: Row(
                 children: [
-                  const Icon(LucideIcons.info, size: 18.0, color: Color(0xFF005CA8)),
+                  Icon(LucideIcons.info, size: 18.0, color: colors.primary),
                   const SizedBox(width: 10.0),
                   Expanded(
                     child: Text(
                       l10n.rohtoAquaNoMaterials,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF00467F),
+                        color: colors.primaryPressed,
                       ),
                     ),
                   ),

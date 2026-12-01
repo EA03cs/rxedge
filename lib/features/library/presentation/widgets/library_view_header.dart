@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../app/l10n/l10n.dart';
+import '../../../../app/theme/theme.dart';
 
 /// Sub-header displaying items count and filter/view toggle
 class LibraryViewHeader extends StatelessWidget {
@@ -31,8 +32,8 @@ class LibraryViewHeader extends StatelessWidget {
         children: [
           Text(
             '$count approved materials',
-            style: const TextStyle(
-              color: Color(0xFF142433),
+            style: TextStyle(
+              color: context.rxColors.textPrimary,
               fontWeight: FontWeight.w800,
               fontSize: 16.0,
               letterSpacing: -0.2,
@@ -45,7 +46,7 @@ class LibraryViewHeader extends StatelessWidget {
                 icon: Icon(
                   isGridView ? LucideIcons.list : LucideIcons.layoutGrid,
                   size: 18.0,
-                  color: const Color(0xFF142433),
+                  color: context.rxColors.textPrimary,
                 ),
                 tooltip: isGridView ? l10n.viewList : l10n.viewGrid,
                 onPressed: onToggleView,
@@ -53,10 +54,10 @@ class LibraryViewHeader extends StatelessWidget {
               ),
               if (onFilterTap != null)
                 IconButton(
-                  icon: const Icon(
+                  icon: Icon(
                     LucideIcons.slidersHorizontal,
                     size: 17.0,
-                    color: Color(0xFF142433),
+                    color: context.rxColors.textPrimary,
                   ),
                   tooltip: 'Filter options',
                   onPressed: onFilterTap,

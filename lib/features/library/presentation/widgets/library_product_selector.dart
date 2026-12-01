@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../app/l10n/l10n.dart';
+import '../../../../app/theme/theme.dart';
 
 /// Primary Product Selector for Marketing Hub
 ///
@@ -53,6 +54,7 @@ class LibraryProductSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.rxColors;
     final l10n = context.l10n;
 
     // If portfolio has Rohto products, render standard Rohto Dual-Segment selector
@@ -68,10 +70,10 @@ class LibraryProductSelector extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(4.0),
             decoration: BoxDecoration(
-              color: const Color(0xFFEAF1F7), // Slate 100
+              color: colors.surfaceMuted, // Slate 100
               borderRadius: BorderRadius.circular(12.0),
               border: Border.all(
-                color: const Color(0xFFD4E2EE),
+                color: colors.border,
                 width: 1.0,
               ),
             ),
@@ -138,10 +140,10 @@ class LibraryProductSelector extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(4.0),
       decoration: BoxDecoration(
-        color: const Color(0xFFEAF1F7),
+        color: colors.surfaceMuted,
         borderRadius: BorderRadius.circular(12.0),
         border: Border.all(
-          color: const Color(0xFFD4E2EE),
+          color: colors.border,
           width: 1.0,
         ),
       ),
@@ -186,6 +188,7 @@ class _ProductSegmentButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.rxColors;
     return Material(
       color: Colors.transparent,
       borderRadius: BorderRadius.circular(9.0),
@@ -197,10 +200,10 @@ class _ProductSegmentButton extends StatelessWidget {
           curve: Curves.easeOut,
           padding: const EdgeInsets.symmetric(vertical: 10.0, horizontal: 8.0),
           decoration: BoxDecoration(
-            color: isSelected ? Colors.white : Colors.transparent,
+            color: isSelected ? colors.surface : Colors.transparent,
             borderRadius: BorderRadius.circular(9.0),
             border: isSelected
-                ? Border.all(color: const Color(0xFFD4E2EE), width: 1.0)
+                ? Border.all(color: colors.border, width: 1.0)
                 : null,
             boxShadow: isSelected
                 ? [
@@ -220,8 +223,8 @@ class _ProductSegmentButton extends StatelessWidget {
                 icon,
                 size: 16.0,
                 color: isSelected
-                    ? const Color(0xFF005CA8)
-                    : const Color(0xFF455C72),
+                    ? colors.primary
+                    : colors.textSecondary,
               ),
               const SizedBox(width: 6.0),
               Flexible(
@@ -233,8 +236,8 @@ class _ProductSegmentButton extends StatelessWidget {
                     fontSize: 13.5,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                     color: isSelected
-                        ? const Color(0xFF142433)
-                        : const Color(0xFF455C72),
+                        ? colors.textPrimary
+                        : colors.textSecondary,
                   ),
                 ),
               ),
@@ -261,6 +264,7 @@ class _SubProductChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.rxColors;
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -270,12 +274,12 @@ class _SubProductChip extends StatelessWidget {
           duration: const Duration(milliseconds: 120),
           padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 6.0),
           decoration: BoxDecoration(
-            color: isSelected ? const Color(0xFF005CA8) : Colors.white,
+            color: isSelected ? colors.primary : colors.surface,
             borderRadius: BorderRadius.circular(20.0),
             border: Border.all(
               color: isSelected
-                  ? const Color(0xFF005CA8)
-                  : const Color(0xFFD4E2EE),
+                  ? colors.primary
+                  : colors.border,
               width: 1.0,
             ),
           ),
@@ -287,7 +291,7 @@ class _SubProductChip extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 12.0,
                   fontWeight: FontWeight.w600,
-                  color: isSelected ? Colors.white : const Color(0xFF142433),
+                  color: isSelected ? Colors.white : colors.textPrimary,
                 ),
               ),
               if (badge != null) ...[
@@ -297,7 +301,7 @@ class _SubProductChip extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: isSelected
                         ? Colors.white.withValues(alpha: 0.25)
-                        : const Color(0xFFE6F0F8),
+                        : colors.primarySoft,
                     borderRadius: BorderRadius.circular(6.0),
                   ),
                   child: Text(
@@ -307,7 +311,7 @@ class _SubProductChip extends StatelessWidget {
                       fontWeight: FontWeight.w700,
                       color: isSelected
                           ? Colors.white
-                          : const Color(0xFF004987),
+                          : colors.primaryPressed,
                     ),
                   ),
                 ),
