@@ -577,6 +577,8 @@
   "medicalAffairsDefault": "Medical Affairs",
   "offlineQueueInfo": "Saved offline. It will be sent automatically as soon as an internet connection is established.",
   "submissionFailedFallback": "Submission failed",
+  "quizAnswerAllQuestions": "Answer every question before finishing the quiz.",
+  "photoTooLargeMessage": "That photo is too large. Choose one under 10 MB.",
   "feedbackSentExtraNote": "Commercial marketing and medical affairs review field intelligence reports daily to update talking points.",
   "feedbackQueuedExtraNote": "Stored securely on your device. We will automatically submit it to medical affairs as soon as connection is restored.",
   "selectProductOptional": "Related Product (optional)",

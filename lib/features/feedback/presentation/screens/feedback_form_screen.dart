@@ -1,6 +1,6 @@
 import 'dart:async';
-import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons/lucide_icons.dart';
@@ -31,6 +31,8 @@ class FeedbackFormScreen extends ConsumerStatefulWidget {
 class _FeedbackFormScreenState extends ConsumerState<FeedbackFormScreen> {
   final _textController = TextEditingController();
   late FeedbackType _type;
+  static const int _maxTextLength = 2000;
+  static const int _maxPhotoBytes = 10 * 1024 * 1024;
   bool _isSubmitting = false;
   bool _isUploadingPhoto = false;
   bool _showError = false;
@@ -122,6 +124,13 @@ class _FeedbackFormScreenState extends ConsumerState<FeedbackFormScreen> {
       if (picked == null || !mounted) return;
       final bytes = await picked.readAsBytes();
       if (!mounted) return;
+      if (bytes.length > _maxPhotoBytes) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(l10n.photoTooLargeMessage),
+          backgroundColor: context.rxColors.error,
+        ));
+        return;
+      }
       final name = picked.name.isEmpty ? 'feedback_photo.jpg' : picked.name;
       setState(() {
         _photoBytes = bytes;
@@ -297,6 +306,9 @@ class _FeedbackFormScreenState extends ConsumerState<FeedbackFormScreen> {
                           child: TextField(
                             controller: _textController,
                             onChanged: _onChanged,
+                            inputFormatters: [
+                              LengthLimitingTextInputFormatter(_maxTextLength),
+                            ],
                             minLines: 6,
                             maxLines: 8,
                             style: TextStyle(
