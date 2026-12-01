@@ -124,6 +124,7 @@ class UserProfileDto {
   final String employeeId;
   final String territory;
   final String role;
+  final String? avatarUrl;
   final int points;
   final int streakDays;
   final List<BadgeDto> badges;
@@ -138,6 +139,7 @@ class UserProfileDto {
     required this.employeeId,
     required this.territory,
     required this.role,
+    this.avatarUrl,
     required this.points,
     required this.streakDays,
     required this.badges,
@@ -153,6 +155,7 @@ class UserProfileDto {
         'employeeId': employeeId,
         'territory': territory,
         'role': role,
+        'avatarUrl': avatarUrl,
         'points': points,
         'streakDays': streakDays,
         'badges': badges.map((b) => b.toJson()).toList(),
@@ -184,6 +187,7 @@ class UserProfileDto {
           '',
       territory: territoryStr,
       role: userObj['role']?.toString() ?? 'MEDICAL_REP',
+      avatarUrl: userObj['avatarUrl']?.toString(),
       points: ((userObj['totalChallengeMarks'] ??
                   userObj['challengeMarks'] ??
                   userObj['points'] ??
@@ -214,6 +218,7 @@ class UserProfileDto {
       employeeId: employeeId,
       territory: territory,
       role: role,
+      avatarUrl: avatarUrl,
       points: points,
       streakDays: streakDays,
       badges: badges.map((b) => b.toDomain()).toList(),

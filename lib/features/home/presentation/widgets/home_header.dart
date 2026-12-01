@@ -9,6 +9,8 @@ import 'home_bento.dart';
 import '../../domain/entities/home_dashboard_entity.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../notifications/presentation/controllers/notifications_controller.dart';
+import '../../../profile/presentation/controllers/profile_controller.dart';
+import '../../../../core/widgets/rx_network_image.dart';
 
 /// Top Header of the Home Screen matching the executive clinical design:
 /// - Corporate Mentholatum Brand Bar (Logo, Language dropdown pill, Notification Bell with red dot, Teal Avatar)
@@ -80,6 +82,7 @@ class HomeHeader extends ConsumerWidget {
     final authState = ref.watch(authControllerProvider);
     final user = authState is AuthAuthenticated ? authState.user : null;
 
+    final avatarUrl = ref.watch(profileControllerProvider).valueOrNull?.avatarUrl;
     final displayName = (user?.displayName.trim().isNotEmpty ?? false)
         ? user!.displayName
         : 'Representative';
@@ -190,14 +193,23 @@ class HomeHeader extends ConsumerWidget {
                             ],
                           ),
                           alignment: Alignment.center,
-                          child: Text(
-                            _getInitials(displayName),
-                            style: textTheme.labelMedium?.copyWith(
-                              color: colors.primary,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 13,
-                            ),
-                          ),
+                          child: (avatarUrl != null && avatarUrl.isNotEmpty)
+                              ? ClipOval(
+                                  child: RxNetworkImage(
+                                    imageUrl: avatarUrl,
+                                    width: 40.0,
+                                    height: 40.0,
+                                    fit: BoxFit.cover,
+                                  ),
+                                )
+                              : Text(
+                                  _getInitials(displayName),
+                                  style: textTheme.labelMedium?.copyWith(
+                                    color: colors.primary,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 13,
+                                  ),
+                                ),
                         ),
                       ),
                     ],

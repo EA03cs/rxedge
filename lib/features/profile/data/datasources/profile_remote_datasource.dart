@@ -10,6 +10,8 @@ abstract class ProfileRemoteDatasource {
   Future<List<BadgeDto>> getMyBadges();
   Future<void> updateNotificationPreferences(NotificationPreferencesDto preferences);
   Future<void> updateLanguagePreference(String languageCode);
+  Future<String> uploadAvatar({required List<int> bytes, required String filename});
+  Future<void> updateAvatar(String avatarUrl);
 }
 
 /// Pharma representative profile datasource backed by `GET /auth/me`
@@ -62,6 +64,7 @@ class ProfileRemoteDatasourceImpl implements ProfileRemoteDatasource {
       employeeId: profile.employeeId,
       territory: profile.territory,
       role: profile.role,
+      avatarUrl: profile.avatarUrl,
       points: profile.points,
       streakDays: profile.streakDays,
       badges: earnedBadges,
@@ -80,6 +83,42 @@ class ProfileRemoteDatasourceImpl implements ProfileRemoteDatasource {
       data: <String, dynamic>{
         'notificationPreferences': preferences.toJson(),
       },
+    );
+  }
+
+  @override
+  Future<String> uploadAvatar({
+    required List<int> bytes,
+    required String filename,
+  }) async {
+    if (simulateError) {
+      throw const NetworkException('Unable to upload avatar');
+    }
+
+    final formData = FormData.fromMap(<String, dynamic>{
+      'file': MultipartFile.fromBytes(bytes, filename: filename),
+      'subfolder': 'images',
+    });
+    final response = await dio.post<dynamic>(
+      ApiEndpoints.mediaUpload,
+      data: formData,
+    );
+    final map = ApiResponseParser.unwrapMap(response.data);
+    final url = map['url']?.toString() ?? '';
+    if (url.isEmpty) {
+      throw const ServerException('Avatar upload failed');
+    }
+    return url;
+  }
+
+  @override
+  Future<void> updateAvatar(String avatarUrl) async {
+    if (simulateError) {
+      throw const ServerException('Failed to update avatar');
+    }
+    await dio.patch<dynamic>(
+      ApiEndpoints.me,
+      data: <String, dynamic>{'avatarUrl': avatarUrl},
     );
   }
 
