@@ -134,13 +134,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final textTheme = Theme.of(context).textTheme;
     final l10n = context.l10n;
 
-    final quickPills = [
-      'Rohto Dry Aid',
-      'Rohto Cool',
-      'Rohto Aqua',
-      l10n.suggestedTopicDosing,
-    ];
-
     return SingleChildScrollView(
       padding: const EdgeInsetsDirectional.all(RxSpacing.s16),
       child: Column(
@@ -241,36 +234,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             },
           ),
 
-          // Suggested quick searches
-          Text(
-            l10n.suggestedTopicsLabel,
-            style: textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: colors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: RxSpacing.s10),
-          Wrap(
-            spacing: RxSpacing.s8,
-            runSpacing: RxSpacing.s8,
-            children: quickPills.map((pill) {
-              return ActionChip(
-                label: Text(pill),
-                avatar: Icon(LucideIcons.search, size: 13.0, color: colors.primary),
-                backgroundColor: colors.surface,
-                side: BorderSide(
-                  color: colors.border,
-                  width: RxShadows.hairlineBorderWidth,
-                ),
-                shape: const RoundedRectangleBorder(borderRadius: RxRadii.borderBadge),
-                labelStyle: textTheme.bodySmall?.copyWith(
-                  color: colors.textPrimary,
-                  fontWeight: FontWeight.w500,
-                ),
-                onPressed: () => _onSelectQuery(pill),
-              );
-            }).toList(),
-          ),
         ],
       ),
     );
