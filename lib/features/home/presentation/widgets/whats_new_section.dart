@@ -3,6 +3,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../app/l10n/l10n.dart';
 import '../../../../app/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
+import '../../../../core/utils/in_app_document_url.dart';
 import '../../../library/domain/entities/material_item_entity.dart';
 import '../../../library/presentation/screens/edetail_viewer_screen.dart';
 import '../../../library/presentation/screens/image_viewer_screen.dart';
@@ -28,16 +29,21 @@ class WhatsNewSection extends StatelessWidget {
       _openItemViewer(context, item);
 
   static void _openItemViewer(BuildContext context, MaterialUpdateEntity item) {
-    final fileUrl = item.fileUrl?.toLowerCase() ?? '';
+    // Uploaded files often have no extension or carry a query string, so look
+    // at the path only and treat everything that is not an image or e-detail
+    // as a PDF (opened in the app, never outside it).
+    final rawUrl = item.fileUrl?.trim() ?? '';
+    final path = (Uri.tryParse(rawUrl)?.path ?? rawUrl).toLowerCase();
     final MaterialFileType fileType;
-    if (fileUrl.endsWith('.pdf')) {
-      fileType = MaterialFileType.pdf;
-    } else if (fileUrl.endsWith('.png') ||
-        fileUrl.endsWith('.jpg') ||
-        fileUrl.endsWith('.jpeg')) {
+    if (path.endsWith('.png') ||
+        path.endsWith('.jpg') ||
+        path.endsWith('.jpeg') ||
+        path.endsWith('.webp')) {
       fileType = MaterialFileType.image;
-    } else {
+    } else if (path.endsWith('.pptx') || path.endsWith('.ppt')) {
       fileType = MaterialFileType.edetailSlides;
+    } else {
+      fileType = MaterialFileType.pdf;
     }
 
     final material = MaterialItemEntity(
@@ -49,7 +55,7 @@ class WhatsNewSection extends StatelessWidget {
       fileSizeBytes: 150000,
       updatedAt: item.updatedAt,
       description: item.specialty,
-      fileUrl: item.fileUrl,
+      fileUrl: rawUrl.isEmpty ? null : InAppDocumentUrl.toDirect(rawUrl),
       thumbnailUrl: item.thumbnailUrl,
     );
 

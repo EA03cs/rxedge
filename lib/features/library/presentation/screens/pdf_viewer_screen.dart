@@ -4,7 +4,9 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:pdfrx/pdfrx.dart';
 import '../../../../app/l10n/l10n.dart';
 import '../../../../app/theme/theme.dart';
+import '../../../../core/config/app_constants.dart';
 import '../../../../core/network/url_resolver.dart';
+import '../../../../core/storage/secure_storage_service.dart';
 import '../../../../core/storage/local_file_helper.dart';
 import '../../domain/entities/material_item_entity.dart';
 import '../controllers/library_controller.dart';
@@ -35,6 +37,10 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
   int _currentPage = 1;
   int _totalPages = 1;
   int _reloadToken = 0;
+  // Backend media URLs can be protected: send the Bearer token, but only to
+  // the API host (buildProtectedMediaHeaders never leaks it to other hosts).
+  Map<String, String>? _authHeaders;
+  bool _authReady = false;
 
   bool get _hasLocalFile => localFileExists(widget.material.localFilePath);
 
@@ -51,6 +57,25 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
     super.initState();
     _transformationController = TransformationController();
     _totalPages = widget.material.pageCount > 0 ? widget.material.pageCount : 1;
+    _loadAuthHeaders();
+  }
+
+  Future<void> _loadAuthHeaders() async {
+    final url = _resolvedRemoteUrl;
+    if (_hasLocalFile || url == null) {
+      _authReady = true;
+      return;
+    }
+    try {
+      final token = await ref
+          .read(secureStorageServiceProvider)
+          .read(AppConstants.keyAuthToken);
+      _authHeaders = buildProtectedMediaHeaders(url, token);
+    } catch (_) {
+      _authHeaders = null;
+    }
+    if (!mounted) return;
+    setState(() => _authReady = true);
   }
 
   @override
@@ -394,11 +419,16 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
       );
     }
 
+    if (!_authReady) {
+      return Center(child: CircularProgressIndicator(color: colors.primary));
+    }
+
     return PdfViewer.uri(
       Uri.parse(_resolvedRemoteUrl!),
       key: ValueKey('pdf_net_${widget.material.id}_$_reloadToken'),
       controller: _pdfController,
       params: params,
+      headers: _authHeaders,
     );
   }
 
