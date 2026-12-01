@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
@@ -7,6 +6,7 @@ import '../../../../app/theme/theme.dart';
 import '../../../../core/network/url_resolver.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../domain/entities/material_item_entity.dart';
+import '../../../learn/presentation/controllers/learn_controller.dart';
 import '../controllers/library_controller.dart';
 import '../widgets/library_empty_state.dart';
 import '../widgets/library_skeleton_loader.dart';
@@ -193,51 +193,8 @@ class LibraryScreen extends ConsumerWidget {
                 child: CustomScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   slivers: [
-                    // 1. Top Bar with Cloud Download / Offline Mode Button (Debug only)
-                    if (kDebugMode)
-                      SliverToBoxAdapter(
-                        child: Padding(
-                          padding: const EdgeInsetsDirectional.fromSTEB(20.0, 10.0, 20.0, 4.0),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
-                              Container(
-                                width: 38.0,
-                                height: 38.0,
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: const Color(0xFFD4E2EE),
-                                    width: 1.0,
-                                  ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withValues(alpha: 0.04),
-                                      blurRadius: 6.0,
-                                      offset: const Offset(0, 2),
-                                    ),
-                                  ],
-                                ),
-                                child: IconButton(
-                                  icon: Icon(
-                                    state.isOffline ? LucideIcons.cloudOff : LucideIcons.downloadCloud,
-                                    size: 18.0,
-                                    color: state.isOffline ? colors.warning : const Color(0xFF142433),
-                                  ),
-                                  padding: EdgeInsets.zero,
-                                  tooltip: state.isOffline ? 'Online Mode' : 'Simulate Offline Mode',
-                                  onPressed: () {
-                                    controller.setOfflineMode(!state.isOffline);
-                                  },
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      )
-                    else
-                      const SliverToBoxAdapter(child: SizedBox(height: 8.0)),
+                    // 1. v2 has no top-bar controls (the debug offline toggle is removed).
+                    const SliverToBoxAdapter(child: SizedBox(height: 8.0)),
 
                     // 2. Offline Banner if offline
                     if (state.isOffline)
@@ -284,7 +241,12 @@ class LibraryScreen extends ConsumerWidget {
                     SliverToBoxAdapter(
                       child: LibraryV2ProductPills(
                         selectedProduct: state.selectedProduct,
-                        products: {for (final m in state.allMaterials) m.productName}.toList(),
+                        products: {
+                          // Active products from the products API first, so every
+                          // product gets a pill even without materials.
+                          ...?ref.watch(learnControllerProvider).valueOrNull?.map((p) => p.name),
+                          for (final m in state.allMaterials) m.productName,
+                        }.toList(),
                         onSelected: (prod) => controller.setProduct(prod),
                       ),
                     ),
