@@ -201,24 +201,24 @@ class MaterialCardList extends StatelessWidget {
                           vertical: 4.0,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFE6F0F8),
+                          color: colors.primarySoft,
                           borderRadius: BorderRadius.circular(6.0),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(
+                            Icon(
                               LucideIcons.externalLink,
                               size: 12.0,
-                              color: Color(0xFF005CA8),
+                              color: colors.primary,
                             ),
                             const SizedBox(width: 4.0),
                             Text(
                               l10n.actionOpenOnline,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11.0,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF005CA8),
+                                color: colors.primary,
                               ),
                             ),
                           ],
