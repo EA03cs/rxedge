@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/theme.dart';
+import '../widgets/rx_backdrop.dart';
 import 'offline_banner.dart';
 
 /// RxEdge Standard App Scaffold
@@ -45,8 +46,8 @@ class AppScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.rxColors;
 
-    return Scaffold(
-      backgroundColor: backgroundColor ?? colors.background,
+    final scaffold = Scaffold(
+      backgroundColor: backgroundColor ?? Colors.transparent,
       appBar: appBar,
       resizeToAvoidBottomInset: resizeToAvoidBottomInset,
       body: SafeArea(
@@ -74,5 +75,7 @@ class AppScaffold extends StatelessWidget {
       floatingActionButton: floatingActionButton,
       floatingActionButtonLocation: floatingActionButtonLocation,
     );
+    if (backgroundColor != null) return scaffold;
+    return RxBackdrop(child: scaffold);
   }
 }
