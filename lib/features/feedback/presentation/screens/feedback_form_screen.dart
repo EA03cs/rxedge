@@ -340,9 +340,9 @@ class _FeedbackFormScreenState extends ConsumerState<FeedbackFormScreen> {
                               color: colors.textPrimary,
                             ),
                             textCapitalization: TextCapitalization.sentences,
-                            decoration: const InputDecoration(
+                            decoration: InputDecoration(
                               hintText:
-                                  'Describe what happened, who said it, and how you answered.',
+                                  context.l10n.feedbackDescribeHint,
                               hintMaxLines: 2,
                               border: InputBorder.none,
                               enabledBorder: InputBorder.none,
