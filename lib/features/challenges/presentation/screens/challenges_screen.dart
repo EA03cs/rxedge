@@ -230,7 +230,18 @@ class _ChallengesScreenState extends ConsumerState<ChallengesScreen> {
                           challenge: state.monthlyChallenge,
                         ),
                         1 => QuickQuizzesView(quizzes: state.quizzes),
-                        _ => ObjectionOfMonthView(objection: state.objection),
+                        _ => state.objection == null
+                            ? Center(
+                                child: Padding(
+                                  padding: const EdgeInsetsDirectional.all(RxSpacing.s24),
+                                  child: EmptyState(
+                                    icon: LucideIcons.helpCircle,
+                                    title: l10n.tabObjection,
+                                    description: l10n.noMaterialAvailableYet,
+                                  ),
+                                ),
+                              )
+                            : ObjectionOfMonthView(objection: state.objection!),
                       };
                     },
                   ),
