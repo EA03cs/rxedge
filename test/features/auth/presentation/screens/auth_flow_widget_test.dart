@@ -7,7 +7,6 @@ import 'package:rxedge/app/l10n/l10n.dart';
 import 'package:rxedge/app/theme/theme.dart';
 import 'package:rxedge/core/error/failures.dart';
 import 'package:rxedge/core/utils/result.dart';
-import 'package:rxedge/core/widgets/widgets.dart';
 import 'package:rxedge/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:rxedge/features/auth/domain/repositories/auth_repository.dart';
 import 'package:rxedge/features/auth/presentation/screens/forgot_password_screen.dart';
@@ -87,15 +86,14 @@ void main() {
       await tester.pumpWidget(buildTestableWidget(const LoginScreen()));
       await tester.pumpAndSettle();
 
-      expect(find.text('Welcome to Mentholatum'), findsOneWidget);
-      expect(find.text('Work Email or Employee ID'), findsOneWidget);
+      expect(find.text('Welcome back'), findsOneWidget);
+      expect(find.text('Work email'), findsOneWidget);
       expect(find.text('Password'), findsOneWidget);
-      expect(find.text('Accounts are provided by your company'), findsOneWidget);
-      expect(find.text('Forgot password?'), findsOneWidget);
+      expect(find.text('Forgot it? Ask your supervisor to reset it.'), findsOneWidget);
 
       // Tap Sign In with empty fields -> inline errors appear
-      await tester.ensureVisible(find.byType(AppButton));
-      await tester.tap(find.byType(AppButton));
+      await tester.ensureVisible(find.text('Sign in'));
+      await tester.tap(find.text('Sign in'));
       await tester.pumpAndSettle();
 
       expect(find.text('Work Email or Employee ID is required'), findsOneWidget);
@@ -189,8 +187,8 @@ void main() {
 
       await tester.enterText(find.byType(TextFormField).at(0), 'REP-101');
       await tester.enterText(find.byType(TextFormField).at(1), '123');
-      await tester.ensureVisible(find.byType(AppButton));
-      await tester.tap(find.byType(AppButton));
+      await tester.ensureVisible(find.text('Sign in'));
+      await tester.tap(find.text('Sign in'));
       await tester.pumpAndSettle();
 
       expect(find.text('Please enter a valid work email (e.g. rep@rxedge.com).'), findsOneWidget);
@@ -218,8 +216,8 @@ void main() {
 
       await tester.enterText(find.byType(TextFormField).at(0), 'rep@rxedge.com');
       await tester.enterText(find.byType(TextFormField).at(1), 'secret123');
-      await tester.ensureVisible(find.byType(AppButton));
-      await tester.tap(find.byType(AppButton));
+      await tester.ensureVisible(find.text('Sign in'));
+      await tester.tap(find.text('Sign in'));
       await tester.pumpAndSettle();
 
       expect(find.text('Please check the highlighted fields and try again.'), findsOneWidget);
@@ -236,8 +234,8 @@ void main() {
         ),
       );
 
-      await tester.ensureVisible(find.byType(AppButton));
-      await tester.tap(find.byType(AppButton));
+      await tester.ensureVisible(find.text('Sign in'));
+      await tester.tap(find.text('Sign in'));
       await tester.pumpAndSettle();
 
       expect(
