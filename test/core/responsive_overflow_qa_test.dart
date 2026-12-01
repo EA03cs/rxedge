@@ -16,7 +16,7 @@ import 'package:rxedge/features/feedback/domain/entities/feedback_entities.dart'
 import 'package:rxedge/features/feedback/domain/repositories/feedback_repository.dart';
 import 'package:rxedge/features/feedback/presentation/screens/feedback_detail_screen.dart';
 import 'package:rxedge/features/feedback/presentation/screens/feedback_form_screen.dart';
-import 'package:rxedge/features/learn/data/datasources/rohto_seed_data.dart';
+import '../support/rohto_seed_data.dart';
 import 'package:rxedge/features/learn/data/repositories/learn_repository_impl.dart';
 import 'package:rxedge/features/learn/domain/repositories/learn_repository.dart';
 import 'package:rxedge/features/learn/presentation/screens/product_learning_screen.dart';
