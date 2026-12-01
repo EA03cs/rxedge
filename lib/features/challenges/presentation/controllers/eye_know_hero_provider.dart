@@ -10,11 +10,28 @@ class EyeKnowStats {
   final int creditsEarned;
   final int achievements;
   final QuarterlyBadgeInfo? quarterlyBadge;
+  final List<QuizSubmission> submissions;
 
   const EyeKnowStats({
     required this.creditsEarned,
     required this.achievements,
     this.quarterlyBadge,
+    this.submissions = const [],
+  });
+}
+
+/// One of the user's real quiz attempts (monthly submissions list).
+class QuizSubmission {
+  final String title;
+  final int percentage;
+  final bool passed;
+  final DateTime? completedAt;
+
+  const QuizSubmission({
+    required this.title,
+    required this.percentage,
+    required this.passed,
+    this.completedAt,
   });
 }
 
@@ -95,7 +112,21 @@ final eyeKnowStatsProvider = FutureProvider.autoDispose<EyeKnowStats>((
     }
   }
 
+  final submissions = results[0]
+      .map((a) => QuizSubmission(
+            title: a['quizTitle']?.toString() ?? a['title']?.toString() ?? '',
+            percentage: (a['percentageScore'] as num?)?.toInt() ??
+                (a['score'] as num?)?.toInt() ??
+                0,
+            passed: a['isPassed'] == true,
+            completedAt: DateTime.tryParse(
+                a['completedAt']?.toString() ?? a['createdAt']?.toString() ?? ''),
+          ))
+      .toList()
+    ..sort((a, b) => (b.completedAt ?? DateTime(0)).compareTo(a.completedAt ?? DateTime(0)));
+
   return EyeKnowStats(
+    submissions: submissions,
     creditsEarned: credits,
     achievements: results[1].length,
     quarterlyBadge: badge,
