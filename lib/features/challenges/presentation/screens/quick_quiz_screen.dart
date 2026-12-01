@@ -1238,9 +1238,13 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                 ),
               ),
               const SizedBox(width: 12.0),
-              Text(
-                'Review answers',
-                style: RxTypography.display(18.0, color: _ink),
+              Expanded(
+                child: Text(
+                  'Review answers',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: RxTypography.display(18.0, color: _ink),
+                ),
               ),
             ],
           ),
