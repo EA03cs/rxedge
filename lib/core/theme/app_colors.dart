@@ -82,8 +82,35 @@ class RxColors extends ThemeExtension<RxColors> {
     infoSoft: Color(0xFFE6F0F8),
   );
 
-  /// Dark Color Tokens (Fallback / Mirrored to Light as Dark Mode is Disabled)
-  static const dark = light;
+  /// Dark Color Tokens (Figma v2 "Dark screens 18-22", frames 38-x)
+  ///
+  /// Deep navy canvas with ice-blue text. Brand blue is lifted from #005CA8
+  /// to #1272C4 so actions stay legible on the navy canvas; brand red is
+  /// lifted to #E84048 for the same reason. Still zero yellow/amber.
+  static const dark = RxColors(
+    background: Color(0xFF0F1B2A), // Deep Navy Canvas (bottom of backdrop gradient)
+    surface: Color(0xFF172A3F), // Card / pill / option surfaces
+    surfaceMuted: Color(0xFF20344A), // Elevated sections & progress tracks
+    border: Color(0xFF27405A), // Hairline separation on navy
+    textPrimary: Color(0xFFEAF2FA), // Near-white Ice text
+    textSecondary: Color(0xFF9FB4C8), // Muted Ice Slate metadata
+    textTertiary: Color(0xFF6E8196), // Dim captions & inactive tabs
+    primary: Color(0xFF1272C4), // Corporate Blue lifted for dark canvas
+    primaryPressed: Color(0xFF0E6DBC),
+    primarySoft: Color(0xFF12324D),
+    accent: Color(0xFFE84048), // Mentholatum Red lifted for dark canvas
+    accentSoft: Color(0xFF3A1D25),
+    brandRed: Color(0xFFE84048),
+    brandRedSoft: Color(0xFF3A1D25),
+    success: Color(0xFF2FAE85),
+    successSoft: Color(0xFF16382F),
+    warning: Color(0xFFE84048), // Brand Red (No yellow/amber)
+    warningSoft: Color(0xFF3A1D25),
+    error: Color(0xFFE84048),
+    errorSoft: Color(0xFF3A1D25),
+    info: Color(0xFF1272C4),
+    infoSoft: Color(0xFF12324D),
+  );
 
   @override
   ThemeExtension<RxColors> copyWith({

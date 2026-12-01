@@ -73,6 +73,19 @@ class RxEdgeApp extends ConsumerWidget {
       }
     });
 
+    ref.listen<ThemeMode>(themeModeProvider, (previous, next) {
+      if (previous == next) return;
+      final value = switch (next) {
+        ThemeMode.system => 'system',
+        ThemeMode.dark => 'dark',
+        ThemeMode.light => 'light',
+      };
+      StorageInitializer.writePreference(
+        StorageInitializer.prefThemeModeKey,
+        value,
+      );
+    });
+
     ref.listen<AsyncValue<bool>>(isOnlineStreamProvider, (previous, next) {
       final becameOnline =
           previous?.valueOrNull == false && next.valueOrNull == true;
@@ -90,11 +103,12 @@ class RxEdgeApp extends ConsumerWidget {
       title: 'RxEdge',
       debugShowCheckedModeBanner: false,
       routerConfig: router,
-      locale: ref.watch(localeProvider),
-      themeMode: ThemeMode.light,
+      locale: const Locale('en'),
+      themeMode: ref.watch(themeModeProvider),
       theme: RxTheme.light(),
+      darkTheme: RxTheme.dark(),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: const [Locale('en'), Locale('ar')],
+      supportedLocales: const [Locale('en')],
     );
   }
 }
