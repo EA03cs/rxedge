@@ -256,19 +256,6 @@ class MaterialCardList extends StatelessWidget {
                         constraints: const BoxConstraints(minWidth: 32.0, minHeight: 32.0),
                       ),
                     ],
-                  )
-                else if (item.hasDirectDownloadUrl &&
-                    !item.isDownloaded &&
-                    !isOffline)
-                  IconButton(
-                    icon: Icon(
-                      LucideIcons.downloadCloud,
-                      size: 18.0,
-                      color: colors.textSecondary,
-                    ),
-                    tooltip: l10n.actionDownload,
-                    onPressed: onDownload,
-                    constraints: const BoxConstraints(minWidth: 36.0, minHeight: 36.0),
                   ),
                 IconButton(
                   icon: Icon(

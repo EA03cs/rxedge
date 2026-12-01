@@ -252,9 +252,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Grid view: Drive brochure shows exactly one "Open Online", direct PDF shows "Download"
+      // Grid view: Drive brochure shows exactly one "Open Online", no Download button (PDFs open in-app only)
       expect(find.text('Open Online'), findsOneWidget);
-      expect(find.text('Download'), findsOneWidget);
+      expect(find.text('Download'), findsNothing);
 
       // Tap Open Online on Grid card -> opens the in-app PDF viewer (never external)
       await tester.tap(find.text('Open Online'));
@@ -269,7 +269,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Open Online'), findsOneWidget);
-      expect(find.byTooltip('Download'), findsOneWidget);
+      expect(find.byTooltip('Download'), findsNothing);
 
       // Open actions sheet on the Drive card -> shows Open Online and hides Download
       final driveMoreIcons = find.descendant(
