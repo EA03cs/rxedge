@@ -93,27 +93,6 @@ class ChallengesRemoteDatasourceImpl implements ChallengesRemoteDatasource {
     return QuickQuizDto.fromJson(map);
   }
 
-  static const ObjectionOfTheMonthDto defaultRohtoObjection = ObjectionOfTheMonthDto(
-    id: 'obj_nov_2026',
-    doctorQuote:
-        '“Why switch patients to Rohto Dry Aid from basic artificial tears? Saline drops are cheap and familiar.”',
-    doctorName: 'Dr. Tarek El-Khouly',
-    doctorSpecialty: 'Consultant Ophthalmologist, Eye & Laser Center',
-    productConcerned: 'Rohto Dry Aid (Tearshield Technology™)',
-    recommendedResponse:
-        'Acknowledge standard lubricating drops, then pivot to retention and multi-layer restoration: Basic saline drops wash out within 15-20 minutes requiring frequent re-application and causing blurry vision. Rohto Dry Aid with Tearshield Technology restores all 3 natural tear film layers (lipid, aqueous, mucin) keeping the corneal surface lubricated for up to 12 hours with zero vision blur.',
-    talkingPoints: [
-      'Highlight Tearshield Technology stabilizing the natural lipid layer preventing tear evaporation.',
-      'Contrast 12h long-lasting relief vs 15-minute washout of ordinary saline drops.',
-      'Emphasize non-blurring formulation enabling immediate return to screen work and driving.',
-      'Clinically proven relief for both evaporative dry eye and Meibomian Gland Dysfunction (MGD).',
-    ],
-    studyReference:
-        'Journal of Ocular Pharmacology & Therapeutics Multi-Center Dry Eye Trial (p < 0.001)',
-    helpfulCount: 48,
-    communityResponseCount: 14,
-  );
-
   @override
   Future<ObjectionOfTheMonthDto> getObjectionOfTheMonth() async {
     if (simulateError) {
@@ -131,11 +110,11 @@ class ChallengesRemoteDatasourceImpl implements ChallengesRemoteDatasource {
           Map<String, dynamic>.from(raw.first as Map),
         );
       }
-      return defaultRohtoObjection;
+      throw const NotFoundException('No objection of the month published');
     } on DioException catch (e) {
       // Fallback to default objection only if endpoint returns 404
       if (e.response?.statusCode == 404) {
-        return defaultRohtoObjection;
+        throw const NotFoundException('No objection of the month published');
       }
       rethrow;
     }
