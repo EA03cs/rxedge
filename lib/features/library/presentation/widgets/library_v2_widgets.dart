@@ -9,6 +9,9 @@ const Color kLibInk = Color(0xFF12263D);
 const Color kLibMuted = Color(0xFF52677D);
 const Color kLibLabel = Color(0xFF8499AE);
 const Color kLibBlue = Color(0xFF005CA8);
+const Color kLibAction = Color(0xFF1F7FD0);
+const Color kLibTeal = Color(0xFF2FB8D0);
+const Color kLibPillOff = Color(0xFFEAF2F8);
 
 class LibraryV2SectionLabel extends StatelessWidget {
   final String text;
@@ -17,13 +20,13 @@ class LibraryV2SectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(20.0, 14.0, 20.0, 8.0),
+      padding: const EdgeInsetsDirectional.fromSTEB(20.0, 8.0, 20.0, 8.0),
       child: Text(
         text.toUpperCase(),
         style: const TextStyle(
-          fontSize: 10.5,
+          fontSize: 9.5,
           fontWeight: FontWeight.w700,
-          letterSpacing: 1.0,
+          letterSpacing: 0.9,
           color: kLibLabel,
         ),
       ),
@@ -59,19 +62,19 @@ class LibraryV2ProductPills extends StatelessWidget {
               onTap: () => onSelected(n),
               child: Container(
                 padding: const EdgeInsetsDirectional.symmetric(
-                  horizontal: 14.0,
-                  vertical: 8.0,
+                  horizontal: 12.0,
+                  vertical: 6.0,
                 ),
                 decoration: BoxDecoration(
-                  color: sel == n ? kLibBlue : Colors.white.withValues(alpha: 0.9),
+                  color: sel == n ? kLibBlue : kLibPillOff,
                   borderRadius: BorderRadius.circular(999.0),
                 ),
                 child: Text(
                   n,
                   style: TextStyle(
-                    fontSize: 12.0,
-                    fontWeight: FontWeight.w700,
-                    color: sel == n ? Colors.white : kLibBlue,
+                    fontSize: 11.0,
+                    fontWeight: sel == n ? FontWeight.w700 : FontWeight.w600,
+                    color: sel == n ? Colors.white : kLibMuted,
                   ),
                 ),
               ),
@@ -91,7 +94,7 @@ class LibraryV2MaterialRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final available = item.fileUrl?.trim().isNotEmpty ?? false;
     final isSlides = item.fileType == MaterialFileType.edetailSlides;
-    final tint = isSlides ? const Color(0xFF2DB7C9) : kLibBlue;
+    final tint = isSlides ? kLibTeal : kLibAction;
     final l10n = context.l10n;
     final subtitle = switch (item.fileType) {
       MaterialFileType.pdf => 'PDF',
@@ -155,7 +158,7 @@ class LibraryV2MaterialRow extends StatelessWidget {
                     width: 26.0,
                     height: 26.0,
                     decoration: BoxDecoration(
-                      color: kLibBlue,
+                      color: kLibAction,
                       borderRadius: BorderRadius.circular(8.0),
                     ),
                     child: Icon(
@@ -239,19 +242,22 @@ class LibraryV2FooterNote extends StatelessWidget {
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(16.0, 6.0, 16.0, 24.0),
       child: Container(
-        padding: const EdgeInsetsDirectional.all(12.0),
+        padding: const EdgeInsetsDirectional.symmetric(
+          horizontal: 12.0,
+          vertical: 10.0,
+        ),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.7),
+          color: kLibPillOff.withValues(alpha: 0.85),
           borderRadius: BorderRadius.circular(14.0),
         ),
         child: Row(
           children: [
-            const Icon(LucideIcons.clock, size: 14.0, color: kLibBlue),
+            const Icon(LucideIcons.clock, size: 12.0, color: kLibAction),
             const SizedBox(width: 8.0),
             Expanded(
               child: Text(
                 text,
-                style: const TextStyle(fontSize: 10.5, color: kLibMuted),
+                style: const TextStyle(fontSize: 10.0, color: kLibMuted),
               ),
             ),
           ],
