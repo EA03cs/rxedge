@@ -74,8 +74,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Recent Searches'), findsOneWidget);
-      expect(find.text('Rohto Dry Aid'), findsNWidgets(2)); // Recent search chip + Suggested topic
-      expect(find.text('Suggested Topics'), findsOneWidget);
+      expect(find.text('Rohto Dry Aid'), findsOneWidget); // recent search chip only
+      expect(find.text('Suggested Topics'), findsNothing);
     });
 
     testWidgets('entering query displays grouped search results', (tester) async {
