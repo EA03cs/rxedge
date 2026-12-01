@@ -26,17 +26,21 @@ class QuickQuizScreen extends ConsumerStatefulWidget {
   final QuickQuizEntity quiz;
   final QuizSubmissionResultEntity? initialReviewResult;
 
+  /// Opens [initialReviewResult] on the score summary instead of the review.
+  final bool showSummaryFirst;
+
   const QuickQuizScreen({
     super.key,
     required this.quiz,
     this.initialReviewResult,
+    this.showSummaryFirst = false,
   });
 
   @override
   ConsumerState<QuickQuizScreen> createState() => _QuickQuizScreenState();
 }
 
-enum QuizBreakdownFilter { all, incorrectOnly }
+enum QuizBreakdownFilter { all, incorrectOnly, correctOnly }
 
 class _QuestionEvaluationData {
   final int index;
@@ -77,6 +81,13 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
   Timer? _ticker;
   bool _isFinished = false;
   QuizBreakdownFilter _breakdownFilter = QuizBreakdownFilter.all;
+  bool _showReview = false;
+  bool _reviewIsRoot = false;
+
+  QuizBreakdownFilter _defaultFilter(QuizSubmissionResultEntity r) =>
+      r.answers.any((a) => !a.isCorrect)
+          ? QuizBreakdownFilter.incorrectOnly
+          : QuizBreakdownFilter.all;
 
   @override
   void initState() {
@@ -87,6 +98,9 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
     if (review != null) {
       _serverResult = review;
       _isFinished = true;
+      _showReview = !widget.showSummaryFirst;
+      _reviewIsRoot = !widget.showSummaryFirst;
+      _breakdownFilter = _defaultFilter(review);
       for (int i = 0; i < _quiz.questions.length; i++) {
         final q = _quiz.questions[i];
         final match = review.answers.where((a) => a.questionId == q.id);
@@ -179,6 +193,9 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
           _quiz = _quiz.copyWith(isCompleted: true);
           _serverResult = review;
           _isFinished = true;
+          _showReview = true;
+          _reviewIsRoot = true;
+          _breakdownFilter = _defaultFilter(review);
           _isLoadingQuiz = false;
           _isSubmitting = false;
         });
@@ -338,6 +355,9 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                   _quiz = _quiz.copyWith(isCompleted: true);
                   _serverResult = review;
                   _isFinished = true;
+                  _showReview = true;
+                  _reviewIsRoot = true;
+                  _breakdownFilter = _defaultFilter(review);
                   _isSubmitting = false;
                   _submitError = null;
                 });
@@ -396,7 +416,9 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
   @override
   Widget build(BuildContext context) {
     if (_isFinished && _serverResult != null) {
-      return _buildResultScreen(context);
+      return _showReview
+          ? _buildReviewScreen(context)
+          : _buildResultScreen(context);
     }
 
     if (_submitError != null) {
@@ -468,8 +490,6 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
   }
 
   Widget _buildQuestionScreen(BuildContext context) {
-    final l10n = context.l10n;
-    final colors = context.rxColors;
     final textTheme = Theme.of(context).textTheme;
 
     final currentQuestion = _quiz.questions[_currentIndex];
@@ -502,7 +522,7 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
             Expanded(
               child: ProgressBar(
                 value: progress,
-                height: 6.0,
+                height: 4.0,
                 color: const Color(0xFF005CA8),
               ),
             ),
@@ -526,61 +546,45 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Question Counter & Timer
+                  // v2 Clear Sight: quiz chip + pass mark
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        l10n.quizQuestionProgress(_currentIndex + 1, totalQuestions),
-                        style: textTheme.labelSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: colors.primary,
+                      Flexible(
+                        child: Container(
+                          padding: const EdgeInsetsDirectional.symmetric(
+                            horizontal: RxSpacing.s10,
+                            vertical: 4.0,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.85),
+                            borderRadius: BorderRadius.circular(999.0),
+                          ),
+                          child: Text(
+                            _quiz.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: textTheme.labelSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: _blue,
+                            ),
+                          ),
                         ),
                       ),
-                      Row(
-                        children: [
-                          Icon(LucideIcons.clock4, size: 14.0, color: colors.textSecondary),
-                          const SizedBox(width: RxSpacing.s4),
-                          Text(
-                            _formatDuration(_stopwatch.elapsed),
-                            style: textTheme.labelSmall?.copyWith(color: colors.textSecondary),
-                          ),
-                        ],
+                      const SizedBox(width: RxSpacing.s8),
+                      Text(
+                        'Pass mark 70%',
+                        style: textTheme.labelSmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: const Color(0xFF6B7D91),
+                        ),
                       ),
                     ],
-                  ),
-                  const SizedBox(height: RxSpacing.s16),
-
-                  // Question Text
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Container(
-                      padding: const EdgeInsetsDirectional.symmetric(
-                        horizontal: RxSpacing.s10,
-                        vertical: 4.0,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.85),
-                        borderRadius: BorderRadius.circular(999.0),
-                      ),
-                      child: Text(
-                        _quiz.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: textTheme.labelSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: const Color(0xFF005CA8),
-                        ),
-                      ),
-                    ),
                   ),
                   const SizedBox(height: RxSpacing.s12),
                   Text(
                     currentQuestion.question,
-                    style: RxTypography.display(
-                      22.0,
-                      color: const Color(0xFF00467F),
-                    ),
+                    style: RxTypography.display(19.0, color: _ink),
                   ),
                   const SizedBox(height: RxSpacing.s24),
 
@@ -602,37 +606,50 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                   if (_isAnswerSubmitted) ...[
                     _buildFeedbackBox(context, currentQuestion),
                     const SizedBox(height: RxSpacing.s20),
-
-                    // Next / Finish Button
-                    AppButton(
-                      text: _currentIndex < totalQuestions - 1
-                          ? l10n.btnNextQuestion
-                          : l10n.btnFinishQuiz,
-                      variant: AppButtonVariant.primary,
-                      isLoading: _isSubmitting,
-                      trailingIcon: _currentIndex < totalQuestions - 1
-                          ? context.arrowForward
-                          : LucideIcons.checkCircle,
-                      onPressed: _isSubmitting ? null : _onNext,
-                    ),
-                  ] else if (currentQuestion.isServerEvaluated &&
-                      _selectedOptionIndex != null) ...[
-                    const SizedBox(height: RxSpacing.s8),
-                    AppButton(
-                      text: _currentIndex < totalQuestions - 1
-                          ? l10n.btnNextQuestion
-                          : l10n.btnFinishQuiz,
-                      variant: AppButtonVariant.primary,
-                      isLoading: _isSubmitting,
-                      trailingIcon: _currentIndex < totalQuestions - 1
-                          ? context.arrowForward
-                          : LucideIcons.checkCircle,
-                      onPressed: _isSubmitting ? null : _onNext,
-                    ),
                   ],
                   const SizedBox(height: RxSpacing.s24),
                 ],
               ),
+            ),
+          ),
+          // v2 Clear Sight sticky footer: Back + Next
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(16.0, 8.0, 16.0, 16.0),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 96.0,
+                  child: _pillButton(
+                    text: 'Back',
+                    primary: false,
+                    onPressed: _currentIndex == 0
+                        ? () => Navigator.of(context).pop()
+                        : () {},
+                  ),
+                ),
+                const SizedBox(width: 12.0),
+                Expanded(
+                  child: Opacity(
+                    opacity: (_isAnswerSubmitted ||
+                            (currentQuestion.isServerEvaluated &&
+                                _selectedOptionIndex != null))
+                        ? 1.0
+                        : 0.45,
+                    child: _pillButton(
+                      text: _currentIndex < totalQuestions - 1
+                          ? 'Next'
+                          : 'Finish',
+                      primary: true,
+                      onPressed: (_isSubmitting ||
+                              !(_isAnswerSubmitted ||
+                                  (currentQuestion.isServerEvaluated &&
+                                      _selectedOptionIndex != null)))
+                          ? () {}
+                          : _onNext,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -682,7 +699,10 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
         borderRadius: RxRadii.borderCard,
         child: Container(
           width: double.infinity,
-          padding: const EdgeInsetsDirectional.all(RxSpacing.s16),
+          padding: const EdgeInsetsDirectional.symmetric(
+            horizontal: RxSpacing.s16,
+            vertical: 13.0,
+          ),
           decoration: BoxDecoration(
             color: bg,
             borderRadius: RxRadii.borderCard,
@@ -715,7 +735,7 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                 child: Text(
                   optionText,
                   style: textTheme.bodyMedium?.copyWith(
-                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                    fontWeight: FontWeight.w700,
                     color: text,
                     height: 1.4,
                   ),
@@ -786,11 +806,105 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
     );
   }
 
+  static const Color _ink = Color(0xFF12263D);
+  static const Color _muted = Color(0xFF52677D);
+  static const Color _blue = Color(0xFF005CA8);
+  static const Color _green = Color(0xFF2DAE86);
+  static const Color _red = Color(0xFFE8444F);
+
+  Widget _pillButton({
+    required String text,
+    required bool primary,
+    required VoidCallback onPressed,
+  }) {
+    return SizedBox(
+      width: double.infinity,
+      height: 48.0,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: primary
+              ? const LinearGradient(
+                  colors: [Color(0xFF1E7FD0), Color(0xFF005CA8)],
+                )
+              : null,
+          color: primary ? null : Colors.white.withValues(alpha: 0.7),
+          borderRadius: BorderRadius.circular(24.0),
+          border: primary
+              ? null
+              : Border.all(color: const Color(0xFFD4E2EE), width: 1.0),
+          boxShadow: primary
+              ? [
+                  BoxShadow(
+                    color: _blue.withValues(alpha: 0.28),
+                    blurRadius: 14.0,
+                    offset: const Offset(0, 6),
+                  ),
+                ]
+              : null,
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(24.0),
+            onTap: onPressed,
+            child: Center(
+              child: Text(
+                text,
+                style: TextStyle(
+                  fontSize: 14.0,
+                  fontWeight: FontWeight.w700,
+                  color: primary ? Colors.white : _ink,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _scoreChip(String text, Color color) {
+    return Container(
+      padding: const EdgeInsetsDirectional.symmetric(
+        horizontal: 14.0,
+        vertical: 7.0,
+      ),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.55),
+        borderRadius: BorderRadius.circular(999.0),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: 12.5,
+          fontWeight: FontWeight.w700,
+          color: color,
+        ),
+      ),
+    );
+  }
+
+  Widget _resultStatusSquare(bool ok, {double size = 33.0}) {
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: ok ? _green : _red,
+        borderRadius: BorderRadius.circular(size * 0.3),
+      ),
+      child: Icon(
+        ok ? LucideIcons.check : LucideIcons.x,
+        size: size * 0.5,
+        color: Colors.white,
+      ),
+    );
+  }
+
   Widget _buildResultScreen(BuildContext context) {
     final l10n = context.l10n;
-    final colors = context.rxColors;
-    final textTheme = Theme.of(context).textTheme;
     final serverResult = _serverResult!;
+    final evaluations = _allEvaluations(l10n);
 
     final hasEvaluatedAnswers = serverResult.answers.isNotEmpty;
     final total = hasEvaluatedAnswers
@@ -802,247 +916,159 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
             ? ((serverResult.scorePercentage / 100.0) * total).round()
             : 0);
     final percent = (serverResult.scorePercentage / 100.0).clamp(0.0, 1.0);
-    final isHighScore = serverResult.isPassed;
+    final passed = serverResult.isPassed;
     final pointsEarned = serverResult.pointsAwarded;
+    final incorrectCount = evaluations.where((e) => !e.isCorrect).length;
+    final passMark = serverResult.passingScore;
 
     return AppScaffold(
-      appBar: AppBar(
-        title: Text(
-          widget.initialReviewResult != null
-              ? _quiz.title
-              : l10n.quizScoreTitle,
-          style: RxTypography.display(
-            22.0,
-            color: const Color(0xFF00467F),
-          ),
-        ),
-        automaticallyImplyLeading: widget.initialReviewResult != null,
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsetsDirectional.all(RxSpacing.s20),
-        child: Column(
-          children: [
-            const SizedBox(height: RxSpacing.s12),
-
-            // Score & Metric Card
-            AppCard(
+      body: CustomScrollView(
+        slivers: [
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(16.0, 24.0, 16.0, 20.0),
               child: Column(
                 children: [
-                  // Single Subtle Celebration Badge on High Scores only (NO confetti spam)
-                  if (isHighScore) ...[
-                    Container(
-                      padding: const EdgeInsetsDirectional.symmetric(
-                        horizontal: RxSpacing.s12,
-                        vertical: RxSpacing.s6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: colors.primarySoft,
-                        borderRadius: BorderRadius.circular(999.0),
-                        border: Border.all(
-                          color: colors.primary.withValues(alpha: 0.35),
-                          width: RxShadows.hairlineBorderWidth,
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(LucideIcons.award, size: 14.0, color: colors.primary),
-                          const SizedBox(width: RxSpacing.s6),
-                          Flexible(
-                            child: Text(
-                              l10n.highScoreBadge,
-                              style: textTheme.labelSmall?.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: colors.accent,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: RxSpacing.s16),
-                  ],
-
-                  // Circular Progress Ring showing Score
-                  ProgressRing(
-                    value: percent,
-                    size: 104.0,
-                    strokeWidth: 8.0,
-                    color: isHighScore ? const Color(0xFF005CA8) : colors.warning,
-                    center: Text(
-                      '${(percent * 100).toInt()}%',
-                      style: RxTypography.display(
-                        22.0,
-                        color: const Color(0xFF00467F),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: RxSpacing.s16),
-
+                  // Badge, score and headline
+                  _ResultBadge(passed: passed),
+                  const SizedBox(height: 10.0),
                   Text(
-                    l10n.scoreCorrectOfTotal(score, total),
-                    style: textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: colors.textPrimary,
+                    '${(percent * 100).toInt()}%',
+                    style: RxTypography.display(44.0, color: _ink),
+                  ),
+                  const SizedBox(height: 2.0),
+                  Text(
+                    passed ? 'You passed!' : 'Not passed yet',
+                    style: RxTypography.display(26.0, color: _ink),
+                  ),
+                  const SizedBox(height: 6.0),
+                  Text(
+                    '$score of $total right \u00b7 your score is saved',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 14.0,
+                      fontWeight: FontWeight.w500,
+                      color: _muted,
                     ),
                   ),
-                  const SizedBox(height: RxSpacing.s16),
-                  Divider(
-                    height: 1.0,
-                    thickness: RxShadows.hairlineBorderWidth,
-                    color: colors.border,
-                  ),
-                  const SizedBox(height: RxSpacing.s12),
-
-                  // Stats Row: Points + Time
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  const SizedBox(height: 18.0),
+                  Wrap(
+                    spacing: 10.0,
+                    runSpacing: 8.0,
+                    alignment: WrapAlignment.center,
                     children: [
-                      Expanded(
-                        child: Column(
-                          children: [
-                            Text(
-                              l10n.pointsEarnedLabel,
-                              textAlign: TextAlign.center,
-                              style: textTheme.bodySmall?.copyWith(color: colors.textSecondary),
-                            ),
-                            const SizedBox(height: 4.0),
-                            StatusBadge(
-                              label: pointsEarned > 0
-                                  ? l10n.pointsPlusValue(pointsEarned)
-                                  : (serverResult.isPassed
-                                      ? 'Claimed'
-                                      : l10n.pointsPlusValue(0)),
-                              variant: pointsEarned > 0
-                                  ? StatusBadgeVariant.accent
-                                  : StatusBadgeVariant.neutral,
-                            ),
-                          ],
-                        ),
+                      _scoreChip(
+                        pointsEarned > 0
+                            ? '+$pointsEarned credits'
+                            : (passed ? 'Claimed' : '+0 credits'),
+                        pointsEarned > 0 ? const Color(0xFF1F9E75) : _muted,
                       ),
-                      Container(
-                        width: 1.0,
-                        height: 36.0,
-                        color: colors.border,
-                      ),
-                      Expanded(
-                        child: Column(
-                          children: [
-                            Text(
-                              l10n.timeElapsedLabel,
-                              textAlign: TextAlign.center,
-                              style: textTheme.bodySmall?.copyWith(color: colors.textSecondary),
-                            ),
-                            const SizedBox(height: 4.0),
-                            Text(
-                              _formatDuration(_stopwatch.elapsed),
-                              style: textTheme.labelLarge?.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: colors.textPrimary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                      _scoreChip('Pass mark $passMark%', _blue),
                     ],
                   ),
-                  const SizedBox(height: RxSpacing.s16),
+                  const SizedBox(height: 22.0),
+
+                  // Your answers
                   Container(
                     width: double.infinity,
-                    padding: const EdgeInsetsDirectional.all(RxSpacing.s10),
+                    padding: const EdgeInsetsDirectional.fromSTEB(16.0, 14.0, 16.0, 6.0),
                     decoration: BoxDecoration(
-                      color: colors.surfaceMuted,
-                      borderRadius: RxRadii.borderCard,
-                      border: Border.all(
-                        color: colors.border,
-                        width: RxShadows.hairlineBorderWidth,
-                      ),
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(LucideIcons.info, size: 15.0, color: colors.textSecondary),
-                        const SizedBox(width: RxSpacing.s8),
-                        Expanded(
-                          child: Text(
-                            l10n.quizSingleAttemptNote,
-                            style: textTheme.bodySmall?.copyWith(
-                              color: colors.textSecondary,
-                              fontSize: 11.5,
-                              height: 1.4,
-                            ),
-                          ),
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20.0),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF00467F).withValues(alpha: 0.08),
+                          blurRadius: 18.0,
+                          offset: const Offset(0, 6),
                         ),
                       ],
                     ),
-                  ),
-                  if (serverResult.isPassed && _quiz.lessonId != null && _quiz.lessonId!.isNotEmpty) ...[
-                    const SizedBox(height: RxSpacing.s12),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsetsDirectional.all(RxSpacing.s10),
-                      decoration: BoxDecoration(
-                        color: colors.successSoft,
-                        borderRadius: RxRadii.borderCard,
-                        border: Border.all(
-                          color: colors.success.withValues(alpha: 0.35),
-                          width: RxShadows.hairlineBorderWidth,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'YOUR ANSWERS',
+                          style: TextStyle(
+                            fontSize: 11.0,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 1.1,
+                            color: Color(0xFF8499AE),
+                          ),
                         ),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(LucideIcons.checkCheck, size: 16.0, color: colors.success),
-                          const SizedBox(width: RxSpacing.s8),
-                          Expanded(
-                            child: Text(
-                              'Quiz passed! The associated lesson has been automatically marked as complete.',
-                              style: textTheme.bodySmall?.copyWith(
-                                color: colors.textPrimary,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 12.0,
+                        const SizedBox(height: 6.0),
+                        for (int i = 0; i < evaluations.length; i++) ...[
+                          if (i > 0)
+                            const Divider(
+                              height: 1.0,
+                              thickness: 1.0,
+                              color: Color(0xFFE6EEF5),
+                            ),
+                          InkWell(
+                            onTap: () => setState(() {
+                              _breakdownFilter = QuizBreakdownFilter.all;
+                              _showReview = true;
+                            }),
+                            child: Padding(
+                              padding: const EdgeInsetsDirectional.symmetric(
+                                vertical: 8.5,
+                              ),
+                              child: Row(
+                                children: [
+                                  _resultStatusSquare(evaluations[i].isCorrect),
+                                  const SizedBox(width: 14.0),
+                                  Expanded(
+                                    child: Text(
+                                      evaluations[i].question.question,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 16.0,
+                                        fontWeight: FontWeight.w600,
+                                        color: _ink,
+                                      ),
+                                    ),
+                                  ),
+                                  Icon(
+                                    Directionality.of(context) == TextDirection.rtl
+                                        ? LucideIcons.chevronLeft
+                                        : LucideIcons.chevronRight,
+                                    size: 18.0,
+                                    color: const Color(0xFF6B7F93),
+                                  ),
+                                ],
                               ),
                             ),
                           ),
                         ],
-                      ),
+                      ],
                     ),
-                  ],
+                  ),
+                  const Spacer(),
+                  const SizedBox(height: 20.0),
+                  _pillButton(
+                    text: incorrectCount > 0
+                        ? 'Review incorrect answers'
+                        : 'Review answers',
+                    primary: false,
+                    onPressed: () => setState(() {
+                      _breakdownFilter = incorrectCount > 0
+                          ? QuizBreakdownFilter.incorrectOnly
+                          : QuizBreakdownFilter.all;
+                      _showReview = true;
+                    }),
+                  ),
+                  const SizedBox(height: 10.0),
+                  _pillButton(
+                    text: 'Back to dashboard',
+                    primary: true,
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
                 ],
               ),
             ),
-            const SizedBox(height: RxSpacing.s24),
-
-            // Per-question Breakdown Section (All questions by default, filterable to Incorrect only)
-            _buildQuestionsBreakdownSection(context),
-            const SizedBox(height: RxSpacing.s20),
-
-            // 2 Actions: Review Mistakes / Show All Questions, Back to learning
-            AppButton(
-              text: _breakdownFilter == QuizBreakdownFilter.incorrectOnly
-                  ? l10n.btnShowAllQuestions
-                  : l10n.btnReviewMistakes,
-              leadingIcon: _breakdownFilter == QuizBreakdownFilter.incorrectOnly
-                  ? LucideIcons.layers
-                  : LucideIcons.fileSearch,
-              variant: AppButtonVariant.secondary,
-              onPressed: () {
-                setState(() {
-                  _breakdownFilter = _breakdownFilter == QuizBreakdownFilter.incorrectOnly
-                      ? QuizBreakdownFilter.all
-                      : QuizBreakdownFilter.incorrectOnly;
-                });
-              },
-            ),
-            const SizedBox(height: RxSpacing.s10),
-            AppButton(
-              text: l10n.btnBackToLearning,
-              leadingIcon: context.arrowBack,
-              variant: AppButtonVariant.primary,
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-            const SizedBox(height: RxSpacing.s24),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -1100,12 +1126,8 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
     );
   }
 
-  Widget _buildQuestionsBreakdownSection(BuildContext context) {
-    final l10n = context.l10n;
-    final colors = context.rxColors;
-    final textTheme = Theme.of(context).textTheme;
-
-    final evaluations = _quiz.questions.isNotEmpty
+  List<_QuestionEvaluationData> _allEvaluations(AppLocalizations l10n) {
+    return _quiz.questions.isNotEmpty
         ? List.generate(
             _quiz.questions.length,
             (i) => _evaluateQuestion(i),
@@ -1131,427 +1153,323 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                 explanation: _serverResult!.answers[i].explanation ?? '',
               ),
           ];
+  }
 
+  Widget _buildReviewScreen(BuildContext context) {
+    final l10n = context.l10n;
+    final serverResult = _serverResult!;
+    final evaluations = _allEvaluations(l10n);
     final totalCount = evaluations.length;
     final incorrectCount = evaluations.where((e) => !e.isCorrect).length;
+    final correctCount = totalCount - incorrectCount;
+    final displayed = switch (_breakdownFilter) {
+      QuizBreakdownFilter.incorrectOnly =>
+        evaluations.where((e) => !e.isCorrect).toList(),
+      QuizBreakdownFilter.correctOnly =>
+        evaluations.where((e) => e.isCorrect).toList(),
+      QuizBreakdownFilter.all => evaluations,
+    };
+    final passMark = serverResult.passingScore;
 
-    final displayedEvaluations =
-        _breakdownFilter == QuizBreakdownFilter.incorrectOnly
-            ? evaluations.where((e) => !e.isCorrect).toList()
-            : evaluations;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Expanded(
-              child: Text(
-                l10n.questionsBreakdownTitle,
-                style: RxTypography.display(
-                  18.0,
-                  color: const Color(0xFF00467F),
-                ),
+    Widget tab(String label, QuizBreakdownFilter f) {
+      final selected = _breakdownFilter == f;
+      return Padding(
+        padding: const EdgeInsetsDirectional.only(end: 8.0),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(999.0),
+          onTap: () => setState(() => _breakdownFilter = f),
+          child: Container(
+            padding: const EdgeInsetsDirectional.symmetric(
+              horizontal: 12.0,
+              vertical: 5.5,
+            ),
+            decoration: BoxDecoration(
+              color: selected ? _blue : const Color(0xFFE5EEF4),
+              borderRadius: BorderRadius.circular(999.0),
+            ),
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+                color: selected ? Colors.white : const Color(0xFF455C72),
               ),
             ),
-          ],
+          ),
         ),
-        const SizedBox(height: RxSpacing.s10),
+      );
+    }
 
-        // Filter Controls Row (All vs Incorrect only)
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
+    return AppScaffold(
+      body: ListView(
+        padding: const EdgeInsetsDirectional.fromSTEB(16.0, 14.0, 16.0, 24.0),
+        children: [
+          Row(
             children: [
-              _buildBreakdownFilterChip(
-                context: context,
-                label: l10n.filterAllCount(totalCount),
-                icon: LucideIcons.layers,
-                isSelected: _breakdownFilter == QuizBreakdownFilter.all,
+              InkWell(
+                customBorder: const CircleBorder(),
                 onTap: () {
-                  if (_breakdownFilter != QuizBreakdownFilter.all) {
-                    setState(() {
-                      _breakdownFilter = QuizBreakdownFilter.all;
-                    });
+                  if (_reviewIsRoot) {
+                    Navigator.of(context).pop();
+                  } else {
+                    setState(() => _showReview = false);
                   }
                 },
+                child: Container(
+                  width: 34.0,
+                  height: 34.0,
+                  alignment: Alignment.center,
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(context.arrowBack, size: 18.0, color: _ink),
+                ),
               ),
-              const SizedBox(width: RxSpacing.s8),
-              _buildBreakdownFilterChip(
-                context: context,
-                label: l10n.filterIncorrectCount(incorrectCount),
-                icon: LucideIcons.alertCircle,
-                isSelected: _breakdownFilter == QuizBreakdownFilter.incorrectOnly,
-                onTap: () {
-                  if (_breakdownFilter != QuizBreakdownFilter.incorrectOnly) {
-                    setState(() {
-                      _breakdownFilter = QuizBreakdownFilter.incorrectOnly;
-                    });
-                  }
-                },
+              const SizedBox(width: 12.0),
+              Text(
+                'Review answers',
+                style: RxTypography.display(18.0, color: _ink),
               ),
             ],
           ),
-        ),
-        const SizedBox(height: RxSpacing.s14),
-
-        // Empty state when filtering incorrect only and zero mistakes exist
-        if (_breakdownFilter == QuizBreakdownFilter.incorrectOnly &&
-            incorrectCount == 0) ...[
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsetsDirectional.all(RxSpacing.s16),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF0FDF4),
-              borderRadius: RxRadii.borderCard,
-              border: Border.all(color: const Color(0xFFBBF7D0)),
-            ),
+          const SizedBox(height: 14.0),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
             child: Row(
               children: [
-                const Icon(
-                  LucideIcons.checkCircle2,
-                  color: Color(0xFF16A34A),
-                  size: 18.0,
-                ),
-                const SizedBox(width: RxSpacing.s10),
-                Expanded(
-                  child: Text(
-                    l10n.flawlessAnswersMsg,
-                    style: textTheme.bodySmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: const Color(0xFF15803D),
-                    ),
-                  ),
-                ),
+                tab('Incorrect ($incorrectCount)', QuizBreakdownFilter.incorrectOnly),
+                tab('Correct ($correctCount)', QuizBreakdownFilter.correctOnly),
+                tab('All $totalCount', QuizBreakdownFilter.all),
               ],
             ),
           ),
-        ] else ...[
-          // Render each question breakdown card
-          ...displayedEvaluations.map((item) {
-            return Padding(
-              padding: const EdgeInsetsDirectional.only(bottom: RxSpacing.s12),
-              child: _buildBreakdownQuestionCard(
-                context: context,
-                data: item,
-                l10n: l10n,
-                colors: colors,
-                textTheme: textTheme,
+          const SizedBox(height: 14.0),
+          if (displayed.isEmpty)
+            Container(
+              padding: const EdgeInsetsDirectional.all(16.0),
+              decoration: BoxDecoration(
+                color: const Color(0xFFE8F6F1),
+                borderRadius: BorderRadius.circular(14.0),
               ),
-            );
-          }),
-        ],
-      ],
-    );
-  }
-
-  Widget _buildBreakdownFilterChip({
-    required BuildContext context,
-    required String label,
-    required IconData icon,
-    required bool isSelected,
-    required VoidCallback onTap,
-  }) {
-    final colors = context.rxColors;
-    final textTheme = Theme.of(context).textTheme;
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(20.0),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          padding: const EdgeInsetsDirectional.symmetric(
-            horizontal: RxSpacing.s12,
-            vertical: RxSpacing.s6,
-          ),
-          decoration: BoxDecoration(
-            color: isSelected ? colors.primary : colors.surfaceMuted,
-            borderRadius: BorderRadius.circular(20.0),
-            border: Border.all(
-              color: isSelected ? colors.primary : colors.border,
-              width: 1.0,
+              child: Row(
+                children: [
+                  const Icon(LucideIcons.checkCircle2, color: _green, size: 18.0),
+                  const SizedBox(width: 10.0),
+                  Expanded(
+                    child: Text(
+                      _breakdownFilter == QuizBreakdownFilter.incorrectOnly
+                          ? l10n.flawlessAnswersMsg
+                          : '',
+                      style: const TextStyle(
+                        fontSize: 13.0,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF22A47C),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else
+            for (final item in displayed)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(bottom: 11.0),
+                child: _buildReviewCard(context, item, l10n),
+              ),
+          const SizedBox(height: 4.0),
+          Text(
+            'Score ${serverResult.scorePercentage.round()}% \u00b7 pass mark $passMark% \u00b7 one attempt, no retakes',
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 11.0,
+              fontWeight: FontWeight.w500,
+              color: Color(0xFF6B7D91),
             ),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                icon,
-                size: 14.0,
-                color: isSelected ? Colors.white : colors.textSecondary,
-              ),
-              const SizedBox(width: RxSpacing.s6),
-              Text(
-                label,
-                style: textTheme.labelSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: isSelected ? Colors.white : colors.textPrimary,
-                ),
-              ),
-            ],
-          ),
-        ),
+        ],
       ),
     );
   }
 
-  Widget _buildBreakdownQuestionCard({
-    required BuildContext context,
-    required _QuestionEvaluationData data,
-    required AppLocalizations l10n,
-    required RxColors colors,
-    required TextTheme textTheme,
-  }) {
+  Widget _buildReviewCard(
+    BuildContext context,
+    _QuestionEvaluationData data,
+    AppLocalizations l10n,
+  ) {
     final isCorrect = data.isCorrect;
     final selectedText = data.selectedAnswerText ?? l10n.notAnsweredLabel;
     final correctAnswer = data.correctAnswerText;
 
-    return AppCard(
+    Widget answerBox(String label, String text, Color labelColor, Color bg) {
+      return Container(
+        width: double.infinity,
+        margin: const EdgeInsetsDirectional.only(top: 7.0),
+        padding: const EdgeInsetsDirectional.symmetric(
+          horizontal: 10.0,
+          vertical: 7.0,
+        ),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(8.0),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 10.5,
+                fontWeight: FontWeight.w700,
+                color: labelColor,
+              ),
+            ),
+            const SizedBox(height: 1.0),
+            Text(
+              text,
+              style: const TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w500,
+                color: Color(0xFF414E60),
+                height: 1.3,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsetsDirectional.all(12.0),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14.0),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF00467F).withValues(alpha: 0.07),
+            blurRadius: 14.0,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header: Question number badge & Status Badge (Icon + Label, accessible)
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Flexible(
-                child: Container(
-                  padding: const EdgeInsetsDirectional.symmetric(
-                    horizontal: RxSpacing.s8,
-                    vertical: RxSpacing.s4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: colors.surfaceMuted,
-                    borderRadius: BorderRadius.circular(6.0),
-                    border: Border.all(
-                      color: colors.border,
-                      width: RxShadows.hairlineBorderWidth,
-                    ),
-                  ),
-                  child: Text(
-                    l10n.questionNumber(data.index + 1),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: textTheme.labelSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: colors.textSecondary,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: RxSpacing.s8),
-              // Dual indicator: Icon AND Text Label (ensures accessible readability beyond color)
-              Flexible(
-                child: Container(
-                  padding: const EdgeInsetsDirectional.symmetric(
-                    horizontal: RxSpacing.s8,
-                    vertical: RxSpacing.s4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: isCorrect
-                        ? const Color(0xFFECFDF5) // Emerald 50
-                        : const Color(0xFFFEF2F2), // Red 50
-                    borderRadius: BorderRadius.circular(999.0),
-                    border: Border.all(
-                      color: isCorrect
-                          ? const Color(0xFFA7F3D0) // Emerald 200
-                          : const Color(0xFFFECACA), // Red 200
-                      width: 1.0,
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        isCorrect ? LucideIcons.checkCircle2 : LucideIcons.xCircle,
-                        size: 13.0,
-                        color: isCorrect
-                            ? const Color(0xFF059669) // Emerald 600
-                            : const Color(0xFFDC2626), // Red 600
-                      ),
-                      const SizedBox(width: 4.0),
-                      Flexible(
-                        child: Text(
-                          isCorrect ? l10n.statusCorrect : l10n.statusIncorrect,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 11.0,
-                            fontWeight: FontWeight.w700,
-                            color: isCorrect
-                                ? const Color(0xFF047857)
-                                : const Color(0xFFB91C1C),
-                          ),
-                        ),
-                      ),
-                    ],
+              _resultStatusSquare(isCorrect, size: 22.0),
+              const SizedBox(width: 9.0),
+              Expanded(
+                child: Text(
+                  '${data.index + 1}. ${data.question.question}',
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: _ink,
+                    height: 1.3,
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: RxSpacing.s10),
-
-          // Question Text
-          Text(
-            data.question.question,
-            style: textTheme.labelMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: colors.textPrimary,
-              height: 1.35,
-            ),
-          ),
-          const SizedBox(height: RxSpacing.s10),
-
-          // Rep's Selected Answer
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsetsDirectional.all(RxSpacing.s10),
-            decoration: BoxDecoration(
-              color: isCorrect
-                  ? const Color(0xFFF0FDF4)
-                  : const Color(0xFFFFF1F2),
-              borderRadius: BorderRadius.circular(8.0),
-              border: Border.all(
-                color: isCorrect
-                    ? const Color(0xFFBBF7D0)
-                    : const Color(0xFFFECDD3),
-                width: 1.0,
-              ),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 31.0),
+            child: Column(
               children: [
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(top: 2.0),
-                  child: Icon(
-                    isCorrect ? LucideIcons.check : LucideIcons.x,
-                    size: 15.0,
-                    color: isCorrect
-                        ? const Color(0xFF16A34A)
-                        : const Color(0xFFE11D48),
+                if (!isCorrect)
+                  answerBox(
+                    'Your answer',
+                    selectedText,
+                    const Color(0xFFE42F41),
+                    const Color(0xFFFDEEEF),
                   ),
-                ),
-                const SizedBox(width: RxSpacing.s8),
-                Expanded(
-                  child: Text(
-                    l10n.yourAnswerPrefix(selectedText),
-                    style: textTheme.bodySmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: isCorrect
-                          ? const Color(0xFF15803D)
-                          : const Color(0xFFBE123C),
-                      height: 1.35,
-                    ),
+                if (correctAnswer != null && correctAnswer.isNotEmpty)
+                  answerBox(
+                    'Correct answer',
+                    correctAnswer,
+                    const Color(0xFF22A47C),
+                    const Color(0xFFE8F6F1),
+                  )
+                else if (isCorrect)
+                  answerBox(
+                    'Your answer',
+                    selectedText,
+                    const Color(0xFF22A47C),
+                    const Color(0xFFE8F6F1),
                   ),
-                ),
               ],
             ),
           ),
-
-          // If incorrect, show the Correct Answer explicitly
-          if (!isCorrect && correctAnswer != null && correctAnswer.isNotEmpty) ...[
-            const SizedBox(height: RxSpacing.s8),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsetsDirectional.all(RxSpacing.s10),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF0FDF4),
-                borderRadius: BorderRadius.circular(8.0),
-                border: Border.all(
-                  color: const Color(0xFFBBF7D0),
-                  width: 1.0,
-                ),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Padding(
-                    padding: EdgeInsetsDirectional.only(top: 2.0),
-                    child: Icon(
-                      LucideIcons.checkCheck,
-                      size: 15.0,
-                      color: Color(0xFF16A34A),
-                    ),
-                  ),
-                  const SizedBox(width: RxSpacing.s8),
-                  Expanded(
-                    child: Text(
-                      l10n.correctAnswerPrefix(correctAnswer),
-                      style: textTheme.bodySmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: const Color(0xFF15803D),
-                        height: 1.35,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-
-          // Explanation Box
-          if (data.explanation.isNotEmpty) ...[
-            const SizedBox(height: RxSpacing.s10),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsetsDirectional.all(RxSpacing.s10),
-              decoration: BoxDecoration(
-                color: colors.surfaceMuted,
-                borderRadius: BorderRadius.circular(8.0),
-                border: Border.all(
-                  color: colors.border,
-                  width: RxShadows.hairlineBorderWidth,
-                ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Icon(
-                        LucideIcons.sparkles,
-                        size: 13.0,
-                        color: colors.textSecondary,
-                      ),
-                      const SizedBox(width: RxSpacing.s6),
-                      Expanded(
-                        child: Text(
-                          l10n.explanationHeader,
-                          style: textTheme.labelSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: colors.textSecondary,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: RxSpacing.s4),
-                  Text(
-                    data.explanation,
-                    style: textTheme.bodySmall?.copyWith(
-                      color: colors.textPrimary,
-                      fontSize: 12.0,
-                      height: 1.4,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
         ],
       ),
     );
   }
 
-  String _formatDuration(Duration d) {
-    final m = d.inMinutes;
-    final s = d.inSeconds % 60;
-    return '${m}m ${s}s';
+}
+
+/// Hexagon badge used on the quiz result hero (stands in for the v2 3D badge).
+class _ResultBadge extends StatelessWidget {
+  final bool passed;
+  const _ResultBadge({required this.passed});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 64.0,
+      height: 72.0,
+      child: CustomPaint(
+        painter: _HexPainter(passed: passed),
+        child: Center(
+          child: Icon(
+            passed ? LucideIcons.droplet : LucideIcons.rotateCcw,
+            size: 26.0,
+            color: Colors.white.withValues(alpha: 0.92),
+          ),
+        ),
+      ),
+    );
   }
+}
+
+class _HexPainter extends CustomPainter {
+  final bool passed;
+  _HexPainter({required this.passed});
+
+  Path _hex(Size s, double inset) {
+    final w = s.width;
+    final h = s.height;
+    return Path()
+      ..moveTo(w / 2, inset)
+      ..lineTo(w - inset, h * 0.25 + inset * 0.3)
+      ..lineTo(w - inset, h * 0.75 - inset * 0.3)
+      ..lineTo(w / 2, h - inset)
+      ..lineTo(inset, h * 0.75 - inset * 0.3)
+      ..lineTo(inset, h * 0.25 + inset * 0.3)
+      ..close();
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawShadow(
+      _hex(size, 0),
+      const Color(0xFF00467F).withValues(alpha: 0.35),
+      6.0,
+      false,
+    );
+    canvas.drawPath(_hex(size, 0), Paint()..color = const Color(0xFFE9EEF3));
+    canvas.drawPath(
+      _hex(size, 6),
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF6CC0F0), Color(0xFF3A9BE0)],
+        ).createShader(Offset.zero & size),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _HexPainter old) => old.passed != passed;
 }
