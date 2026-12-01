@@ -35,6 +35,9 @@ class HomeDashboardDto {
               title: m['title']?.toString(),
               targetRoute:
                   (m['targetRoute'] ?? m['target_route'])?.toString(),
+              subtitle: m['subtitle']?.toString(),
+              buttonLabel: (m['buttonLabel'] ?? m['button_label'])?.toString(),
+              placement: m['placement']?.toString(),
             ))
         .where((b) => b.imageUrl.isNotEmpty)
         .toList();
@@ -371,6 +374,7 @@ class MonthlyChallengeDto {
   final int currentRank;
   final int totalParticipants;
   final String scopeName;
+  final String? imageUrl;
 
   const MonthlyChallengeDto({
     required this.id,
@@ -380,6 +384,7 @@ class MonthlyChallengeDto {
     required this.currentRank,
     required this.totalParticipants,
     this.scopeName = 'Company',
+    this.imageUrl,
   });
 
   factory MonthlyChallengeDto.fromJson(Map<String, dynamic> json) {
@@ -431,6 +436,7 @@ class MonthlyChallengeDto {
           (json['totalParticipants'] as num?)?.toInt() ??
           0,
       scopeName: scopeName,
+      imageUrl: (json['imageUrl'] ?? json['image_url'])?.toString(),
     );
   }
 
@@ -442,6 +448,7 @@ class MonthlyChallengeDto {
         'current_rank': currentRank,
         'total_participants': totalParticipants,
         'scope_name': scopeName,
+        if (imageUrl != null) 'image_url': imageUrl,
       };
 
   MonthlyChallengeEntity toDomain() => MonthlyChallengeEntity(
@@ -452,6 +459,7 @@ class MonthlyChallengeDto {
         currentRank: currentRank,
         totalParticipants: totalParticipants,
         scopeName: scopeName,
+        imageUrl: imageUrl,
       );
 }
 
