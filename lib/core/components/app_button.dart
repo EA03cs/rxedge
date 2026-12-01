@@ -70,7 +70,7 @@ class AppButton extends StatelessWidget {
 
     switch (variant) {
       case AppButtonVariant.primary:
-        backgroundColor = isEnabled ? colors.brandRed : colors.surfaceMuted;
+        backgroundColor = isEnabled ? colors.primary : colors.surfaceMuted;
         foregroundColor = isEnabled ? Colors.white : colors.textTertiary;
         break;
 
