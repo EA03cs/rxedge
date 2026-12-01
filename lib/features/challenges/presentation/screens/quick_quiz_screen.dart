@@ -502,6 +502,7 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
   Widget _buildQuestionScreen(BuildContext context) {
     final colors = context.rxColors;
     final textTheme = Theme.of(context).textTheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final currentQuestion = _quiz.questions[_currentIndex];
     final totalQuestions = _quiz.questions.length;
@@ -568,7 +569,9 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                             vertical: 4.0,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.85),
+                            color: isDark
+                                ? Colors.white.withValues(alpha: 0.08)
+                                : Colors.white.withValues(alpha: 0.85),
                             borderRadius: BorderRadius.circular(999.0),
                           ),
                           child: Text(
@@ -577,7 +580,9 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                             overflow: TextOverflow.ellipsis,
                             style: textTheme.labelSmall?.copyWith(
                               fontWeight: FontWeight.w700,
-                              color: colors.primary,
+                              color: isDark
+                                  ? colors.textSecondary
+                                  : colors.primary,
                             ),
                           ),
                         ),
@@ -876,14 +881,14 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
     );
   }
 
-  Widget _scoreChip(String text, Color color) {
+  Widget _scoreChip(String text, Color color, {Color? background}) {
     return Container(
       padding: const EdgeInsetsDirectional.symmetric(
         horizontal: 14.0,
         vertical: 7.0,
       ),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.55),
+        color: background ?? Colors.white.withValues(alpha: 0.55),
         borderRadius: BorderRadius.circular(999.0),
       ),
       child: Text(
@@ -983,8 +988,19 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                             ? context.l10n.quizCreditsEarned(pointsEarned)
                             : (passed ? context.l10n.quizCreditsClaimed : context.l10n.quizCreditsNone),
                         pointsEarned > 0 ? greenOk : colors.textSecondary,
+                        background: isDark
+                            ? (pointsEarned > 0
+                                ? colors.successSoft
+                                : Colors.white.withValues(alpha: 0.08))
+                            : null,
                       ),
-                      _scoreChip(context.l10n.quizPassMark(passMark), colors.primary),
+                      _scoreChip(
+                        context.l10n.quizPassMark(passMark),
+                        isDark ? colors.textSecondary : colors.primary,
+                        background: isDark
+                            ? Colors.white.withValues(alpha: 0.08)
+                            : null,
+                      ),
                     ],
                   ),
                   const SizedBox(height: 22.0),
