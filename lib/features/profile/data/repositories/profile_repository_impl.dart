@@ -64,6 +64,25 @@ class ProfileRepositoryImpl implements ProfileRepository {
   }
 
   @override
+  Future<Result<String>> updateAvatarPhoto({
+    required List<int> bytes,
+    required String filename,
+  }) async {
+    try {
+      final url = await _remoteDatasource.uploadAvatar(
+        bytes: bytes,
+        filename: filename,
+      );
+      await _remoteDatasource.updateAvatar(url);
+      // Force a fresh profile read so every consumer sees the new avatar.
+      _memoryProfile = null;
+      return Result.success(url);
+    } catch (e, st) {
+      return Result.failure(ExceptionMapper.map(e, st));
+    }
+  }
+
+  @override
   Future<Result<List<BadgeEntity>>> getMyBadges() async {
     try {
       final badgeDtos = await _remoteDatasource.getMyBadges();
