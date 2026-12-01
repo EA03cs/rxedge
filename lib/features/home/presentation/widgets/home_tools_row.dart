@@ -12,6 +12,7 @@ class HomeToolsRow extends StatelessWidget {
   Widget _tile(
     BuildContext context, {
     required String label,
+    required String asset,
     required Widget Function() destination,
   }) {
     return Expanded(
@@ -29,7 +30,7 @@ class HomeToolsRow extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  const HomePhoto(url: null),
+                  HomePhoto(url: null, asset: asset),
                   DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
@@ -75,18 +76,21 @@ class HomeToolsRow extends StatelessWidget {
           _tile(
             context,
             label: 'Visual Aid',
+            asset: 'assets/images/14-home_tool_aid.jpg',
             destination: () => const LibraryScreen(),
           ),
           const SizedBox(width: 10),
           _tile(
             context,
             label: 'Quick Quiz',
+            asset: 'assets/images/16-home_tool_voice.jpg',
             destination: () => const ChallengesScreen(initialTabIndex: 1),
           ),
           const SizedBox(width: 10),
           _tile(
             context,
             label: 'Log Voice',
+            asset: 'assets/images/13-home_new_c.jpg',
             destination: () => const FeedbackScreen(),
           ),
         ],
