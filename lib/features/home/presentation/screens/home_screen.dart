@@ -91,10 +91,8 @@ class HomeScreen extends ConsumerWidget {
                         ],
                       ),
                       const SizedBox(height: 50),
-                      if (carouselBanners.isNotEmpty) ...[
-                        HomeBannerCarousel(banners: carouselBanners),
-                        const SizedBox(height: RxSpacing.s16),
-                      ],
+                      HomeBannerCarousel(banners: carouselBanners),
+                      const SizedBox(height: RxSpacing.s16),
 
                       // 2. Quick start bento
                       Padding(
@@ -106,7 +104,10 @@ class HomeScreen extends ConsumerWidget {
                             children: [
                               TextSpan(
                                 text: 'Quick ',
-                                style: RxTypography.display(22),
+                                style: RxTypography.display(
+                                  22,
+                                  color: context.rxColors.textPrimary,
+                                ),
                               ),
                               TextSpan(
                                 text: 'start',
