@@ -64,6 +64,58 @@ void main() {
     await renderAt(tester, app, name: 'profile', width: 390);
   });
 
+
+  testWidgets('profile dark renders at 390', (tester) async {
+    GoogleFonts.config.allowRuntimeFetching = false;
+    await loadRenderFonts();
+    final repo = _Repo();
+    when(() => repo.getProfile()).thenAnswer(
+      (_) async => Result.success(
+        UserProfileEntity(
+          id: 'u1',
+          displayName: 'Ahmed Mansour',
+          email: 'a@b.c',
+          employeeId: 'MR-1',
+          territory: 'Cairo',
+          role: 'Medical Representative',
+          points: 120,
+          badges: [
+            BadgeEntity(
+              id: 'b',
+              name: 'B',
+              description: '',
+              earnedAt: DateTime(2026, 1, 1),
+            ),
+          ],
+        ),
+      ),
+    );
+    final app = renderApp(
+      Builder(
+        builder: (c) => MediaQuery(
+          data: MediaQuery.of(c).copyWith(padding: const EdgeInsets.only(top: 44)),
+          child: const ProfileScreen(),
+        ),
+      ),
+      dark: true,
+      overrides: [
+        profileRepositoryProvider.overrideWithValue(repo),
+        companyRankingProvider.overrideWith(
+          (ref, id) async => buildCompanyRanking({
+            'totalParticipants': 30,
+            'currentUser': {'rank': 8, 'totalChallengeMarks': 120},
+            'leaderboard': [
+              {'rank': 7, 'id': 'x', 'name': 'Mona S.', 'totalChallengeMarks': 140},
+              {'rank': 8, 'id': 'u1', 'name': 'Ahmed Mansour', 'totalChallengeMarks': 120},
+              {'rank': 9, 'id': 'y', 'name': 'Karim A.', 'totalChallengeMarks': 110},
+            ],
+          }, myUserId: id),
+        ),
+      ],
+    );
+    await renderAt(tester, app, name: 'profile_dark', width: 390);
+  });
+
   test('buildCompanyRanking picks neighbours and handles unranked', () {
     final lb = [
       for (var i = 1; i <= 5; i++)
