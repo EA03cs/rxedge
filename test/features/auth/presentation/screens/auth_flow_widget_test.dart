@@ -94,6 +94,7 @@ void main() {
       expect(find.text('Forgot password?'), findsOneWidget);
 
       // Tap Sign In with empty fields -> inline errors appear
+      await tester.ensureVisible(find.byType(AppButton));
       await tester.tap(find.byType(AppButton));
       await tester.pumpAndSettle();
 
@@ -188,6 +189,7 @@ void main() {
 
       await tester.enterText(find.byType(TextFormField).at(0), 'REP-101');
       await tester.enterText(find.byType(TextFormField).at(1), '123');
+      await tester.ensureVisible(find.byType(AppButton));
       await tester.tap(find.byType(AppButton));
       await tester.pumpAndSettle();
 
@@ -216,6 +218,7 @@ void main() {
 
       await tester.enterText(find.byType(TextFormField).at(0), 'rep@rxedge.com');
       await tester.enterText(find.byType(TextFormField).at(1), 'secret123');
+      await tester.ensureVisible(find.byType(AppButton));
       await tester.tap(find.byType(AppButton));
       await tester.pumpAndSettle();
 
@@ -233,6 +236,7 @@ void main() {
         ),
       );
 
+      await tester.ensureVisible(find.byType(AppButton));
       await tester.tap(find.byType(AppButton));
       await tester.pumpAndSettle();
 
