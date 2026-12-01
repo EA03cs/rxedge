@@ -1825,4 +1825,128 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quarterlyBadgesEmpty => 'Quarterly badges will appear here';
+
+  @override
+  String get eyeKnowHeroNoQuiz => 'No quiz this month yet';
+
+  @override
+  String eyeKnowQuestionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count questions',
+      one: '1 question',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eyeKnowWindowDays(int days) {
+    return '$days-day window';
+  }
+
+  @override
+  String eyeKnowPassMark(int score) {
+    return 'pass mark $score%';
+  }
+
+  @override
+  String get eyeKnowOneAttempt => 'one attempt';
+
+  @override
+  String get eyeKnowStartQuiz => 'Start the quiz';
+
+  @override
+  String get eyeKnowCompleted => 'Completed';
+
+  @override
+  String eyeKnowCompletedScore(int score, int total) {
+    return 'Completed · $score/$total';
+  }
+
+  @override
+  String eyeKnowOpensOn(String date) {
+    return 'Opens $date';
+  }
+
+  @override
+  String get eyeKnowQuizClosed => 'Quiz closed';
+
+  @override
+  String get eyeKnowNoRetakes =>
+      'No retakes. Answer everything before you leave.';
+
+  @override
+  String eyeKnowTimeLeft(String value) {
+    return '$value left';
+  }
+
+  @override
+  String eyeKnowDaysShort(int n) {
+    return '${n}d';
+  }
+
+  @override
+  String eyeKnowHoursShort(int n) {
+    return '${n}h';
+  }
+
+  @override
+  String eyeKnowMinutesShort(int n) {
+    return '${n}m';
+  }
+
+  @override
+  String get eyeKnowRingDone => 'done';
+
+  @override
+  String get eyeKnowRingSoon => 'soon';
+
+  @override
+  String get eyeKnowRingClosed => 'closed';
+
+  @override
+  String get eyeKnowStatPending => 'Pending';
+
+  @override
+  String get eyeKnowStatDone => 'Done';
+
+  @override
+  String get eyeKnowStatSoon => 'Soon';
+
+  @override
+  String get eyeKnowStatMissed => 'Missed';
+
+  @override
+  String get eyeKnowThisMonth => 'This month';
+
+  @override
+  String get eyeKnowCreditsEarned => 'Credits earned';
+
+  @override
+  String get eyeKnowAchievements => 'Achievements';
+
+  @override
+  String get eyeKnowQuarterlyBadge => 'Quarterly badge';
+
+  @override
+  String get eyeKnowBadgeAnnounced => 'Title and criteria will be announced';
+
+  @override
+  String get eyeKnowMonthlySubmissions => 'MONTHLY SUBMISSIONS';
+
+  @override
+  String get eyeKnowNoSubmissions => 'No submissions yet';
+
+  @override
+  String eyeKnowYourMonthQuiz(String month) {
+    return 'Your $month quiz';
+  }
+
+  @override
+  String get challengeNoneTitle => 'No active challenge';
+
+  @override
+  String get challengeNoneDesc =>
+      'A new monthly challenge will appear here when it starts.';
 }
