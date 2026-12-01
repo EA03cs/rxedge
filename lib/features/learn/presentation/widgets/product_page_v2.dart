@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../app/theme/theme.dart';
+import '../../../../core/network/url_resolver.dart';
 import '../../../../core/utils/in_app_document_url.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../library/domain/entities/material_item_entity.dart';
@@ -112,7 +113,7 @@ class _ProductPageV2State extends State<ProductPageV2> {
   String get _tech => (widget.product.technologyTag ?? '').trim();
 
   Future<void> _openStudy(SupportingStudyEntity s) async {
-    final url = s.fileUrl.trim();
+    final url = UrlResolver.resolve(s.fileUrl) ?? '';
     if (!(url.startsWith('http://') || url.startsWith('https://'))) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
