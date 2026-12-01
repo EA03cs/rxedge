@@ -165,22 +165,9 @@ class LibraryScreen extends ConsumerWidget {
     final stateAsync = ref.watch(libraryControllerProvider);
 
     return Scaffold(
-      backgroundColor: Colors.white,
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFFE6F0F8),
-              Color(0xFFEBF6FD),
-              Color(0xFFF1F7FD),
-              Color(0xFFF4F7FA),
-              Color(0xFFF4F7FA),
-            ],
-            stops: [0.0, 0.16, 0.32, 0.55, 1.0],
-          ),
-        ),
+      backgroundColor: colors.background,
+      body: ColoredBox(
+        color: colors.background,
         child: SafeArea(
           bottom: false,
           child: stateAsync.when(
@@ -267,49 +254,65 @@ class LibraryScreen extends ConsumerWidget {
                         ),
                       ),
 
-                    // 3. Header Banner: "Marketing Hub" + Subtitle + 3D Folder Illustration
+                    // 3. Hero header: title + quarterly note + product visual
                     SliverToBoxAdapter(
                       child: Padding(
-                        padding: const EdgeInsetsDirectional.fromSTEB(20.0, 4.0, 20.0, 14.0),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    l10n.libraryTitle,
-                                    style: const TextStyle(
-                                      fontSize: 27.0,
-                                      fontWeight: FontWeight.w800,
-                                      color: Color(0xFF142433),
-                                      letterSpacing: -0.6,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 5.0),
-                                  Text(
-                                    l10n.materialsUpdatedQuarterly,
-                                    style: const TextStyle(
-                                      fontSize: 13.0,
-                                      color: Color(0xFF455C72),
-                                      height: 1.35,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                ],
+                        padding: const EdgeInsetsDirectional.fromSTEB(16.0, 4.0, 16.0, 16.0),
+                        child: Container(
+                          padding: const EdgeInsetsDirectional.fromSTEB(20.0, 18.0, 12.0, 18.0),
+                          decoration: BoxDecoration(
+                            borderRadius: RxRadii.borderHero,
+                            gradient: const RadialGradient(
+                              center: Alignment(0.9, -0.9),
+                              radius: 1.6,
+                              colors: [Color(0xFF2F8FD6), Color(0xFF0A6FBC), Color(0xFF005CA8), Color(0xFF00467F)],
+                              stops: [0.0, 0.38, 0.62, 1.0],
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(0xFF00386E).withValues(alpha: 0.22),
+                                blurRadius: 24.0,
+                                offset: const Offset(0, 10),
                               ),
-                            ),
-                            const SizedBox(width: 8.0),
-                            Image.asset(
-                              'assets/images/marketing_folder_3d.png',
-                              width: 105.0,
-                              height: 90.0,
-                              fit: BoxFit.contain,
-                              errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                            ),
-                          ],
+                            ],
+                          ),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      l10n.libraryTitle,
+                                      style: const TextStyle(
+                                        fontSize: 26.0,
+                                        fontWeight: FontWeight.w600,
+                                        color: Colors.white,
+                                        letterSpacing: -0.6,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 6.0),
+                                    Text(
+                                      l10n.materialsUpdatedQuarterly,
+                                      style: TextStyle(
+                                        fontSize: 13.0,
+                                        color: Colors.white.withValues(alpha: 0.78),
+                                        height: 1.35,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 8.0),
+                              ProductVisual(
+                                name: state.selectedProduct?.toString() ?? '',
+                                height: 96.0,
+                                rotation: 0.14,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
