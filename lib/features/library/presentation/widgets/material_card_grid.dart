@@ -77,15 +77,15 @@ class MaterialCardGrid extends StatelessWidget {
       opacity: isVisiblyDisabled ? 0.45 : 1.0,
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: colors.surface,
           borderRadius: BorderRadius.circular(18.0),
           border: Border.all(
-            color: const Color(0xFFD4E2EE).withValues(alpha: 0.6),
+            color: colors.border.withValues(alpha: 0.6),
             width: 1.0,
           ),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF142433).withValues(alpha: 0.05),
+              color: Colors.black.withValues(alpha: 0.05),
               blurRadius: 10.0,
               offset: const Offset(0, 3),
             ),
@@ -131,12 +131,12 @@ class MaterialCardGrid extends StatelessWidget {
                                   fallbackIcon: _getTypeIcon(item.fileType),
                                 )
                               : Container(
-                                  color: const Color(0xFFE6F0F8),
+                                  color: colors.primarySoft,
                                   alignment: Alignment.center,
                                   child: Icon(
                                     _getTypeIcon(item.fileType),
                                     size: 32.0,
-                                    color: const Color(0xFF005CA8),
+                                    color: colors.primary,
                                   ),
                                 ),
                         ),
@@ -152,7 +152,7 @@ class MaterialCardGrid extends StatelessWidget {
                             vertical: 2.5,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFE6F0F8),
+                            color: colors.primarySoft,
                             borderRadius: BorderRadius.circular(6.0),
                             boxShadow: [
                               BoxShadow(
@@ -172,8 +172,8 @@ class MaterialCardGrid extends StatelessWidget {
                                         : (item.quarter != null
                                             ? 'Q${item.quarter} ${item.year ?? ''}'.trim()
                                             : 'NEW'))),
-                            style: const TextStyle(
-                              color: Color(0xFF005CA8),
+                            style: TextStyle(
+                              color: colors.primary,
                               fontSize: 9.5,
                               fontWeight: FontWeight.w800,
                               letterSpacing: 0.4,
@@ -207,8 +207,8 @@ class MaterialCardGrid extends StatelessWidget {
                               item.isFavorite ? Icons.bookmark : Icons.bookmark_border,
                               size: 17.0,
                               color: item.isFavorite
-                                  ? const Color(0xFF005CA8)
-                                  : const Color(0xFF142433),
+                                  ? colors.primary
+                                  : colors.textPrimary,
                             ),
                           ),
                         ),
@@ -261,26 +261,26 @@ class MaterialCardGrid extends StatelessWidget {
                               vertical: 2.0,
                             ),
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: colors.surface,
                               borderRadius: BorderRadius.circular(4.0),
                               border: Border.all(
-                                color: const Color(0xFFD4E2EE),
+                                color: colors.border,
                                 width: 1.0,
                               ),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(
+                                Icon(
                                   LucideIcons.cloudOff,
                                   size: 10.0,
-                                  color: Color(0xFF455C72),
+                                  color: colors.textSecondary,
                                 ),
                                 const SizedBox(width: 3.0),
                                 Text(
                                   l10n.onlineOnlyStatusBadge,
-                                  style: const TextStyle(
-                                    color: Color(0xFF455C72),
+                                  style: TextStyle(
+                                    color: colors.textSecondary,
                                     fontSize: 9.0,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -303,10 +303,10 @@ class MaterialCardGrid extends StatelessWidget {
                         // Title
                         Text(
                           item.title,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w800,
-                            color: Color(0xFF142433),
+                            color: colors.textPrimary,
                             letterSpacing: -0.2,
                           ),
                           maxLines: 1,
@@ -318,9 +318,9 @@ class MaterialCardGrid extends StatelessWidget {
                         Expanded(
                           child: Text(
                             item.description,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11.0,
-                              color: Color(0xFF455C72),
+                              color: colors.textSecondary,
                               height: 1.25,
                             ),
                             maxLines: 2,
@@ -331,33 +331,33 @@ class MaterialCardGrid extends StatelessWidget {
                         // Meta Row: File icon + Size + Date + More
                         Row(
                           children: [
-                            const Icon(
+                            Icon(
                               LucideIcons.fileText,
                               size: 13.0,
-                              color: Color(0xFF005CA8),
+                              color: colors.primary,
                             ),
                             const SizedBox(width: 4.0),
                             Text(
                               item.formattedSize,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 10.5,
-                                color: Color(0xFF455C72),
+                                color: colors.textSecondary,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
-                            const Text(
+                            Text(
                               ' • ',
                               style: TextStyle(
-                                color: Color(0xFF859CB0),
+                                color: colors.textTertiary,
                                 fontSize: 10.0,
                               ),
                             ),
                             Expanded(
                               child: Text(
                                 _formatDate(context, item.updatedAt),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 10.5,
-                                  color: Color(0xFF455C72),
+                                  color: colors.textSecondary,
                                 ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -366,10 +366,10 @@ class MaterialCardGrid extends StatelessWidget {
                             GestureDetector(
                               onTap: onMoreActions,
                               behavior: HitTestBehavior.opaque,
-                              child: const Icon(
+                              child: Icon(
                                 LucideIcons.moreHorizontal,
                                 size: 16.0,
-                                color: Color(0xFF455C72),
+                                color: colors.textSecondary,
                               ),
                             ),
                           ],
@@ -402,8 +402,8 @@ class MaterialCardGrid extends StatelessWidget {
                           _CardActionPill(
                             icon: LucideIcons.externalLink,
                             label: l10n.actionOpenOnline,
-                            foregroundColor: const Color(0xFF005CA8),
-                            backgroundColor: const Color(0xFFE6F0F8),
+                            foregroundColor: colors.primary,
+                            backgroundColor: colors.primarySoft,
                             onTap: isVisiblyDisabled ? null : (onOpenOnline ?? onTap),
                           ),
                         ],
