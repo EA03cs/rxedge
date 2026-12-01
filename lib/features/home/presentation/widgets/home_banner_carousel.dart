@@ -176,8 +176,8 @@ class _BannerCard extends StatelessWidget {
                 begin: Alignment.centerLeft,
                 end: Alignment.centerRight,
                 colors: [
-                  const Color(0xFF00305A).withValues(alpha: 0.92),
-                  context.rxColors.primary.withValues(alpha: 0.45),
+                  const Color(0xFF00305A).withValues(alpha: 0.6),
+                  context.rxColors.primary.withValues(alpha: 0.25),
                 ],
               ),
             ),
