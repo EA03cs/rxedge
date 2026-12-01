@@ -96,7 +96,7 @@ class LibraryScreen extends ConsumerWidget {
                     width: 36.0,
                     height: 4.0,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE2E8F0),
+                      color: const Color(0xFFD4E2EE),
                       borderRadius: BorderRadius.circular(2.0),
                     ),
                   ),
@@ -107,14 +107,14 @@ class LibraryScreen extends ConsumerWidget {
                   style: TextStyle(
                     fontSize: 17.0,
                     fontWeight: FontWeight.w800,
-                    color: Color(0xFF0F172A),
+                    color: Color(0xFF142433),
                   ),
                 ),
                 const SizedBox(height: 14.0),
                 ListTile(
                   leading: Icon(
                     state.isGridView ? LucideIcons.list : LucideIcons.layoutGrid,
-                    color: const Color(0xFF0284C7),
+                    color: const Color(0xFF005CA8),
                   ),
                   title: Text(state.isGridView ? 'Switch to List View' : 'Switch to Grid View'),
                   onTap: () {
@@ -128,7 +128,7 @@ class LibraryScreen extends ConsumerWidget {
                   style: TextStyle(
                     fontSize: 14.0,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF64748B),
+                    color: Color(0xFF455C72),
                   ),
                 ),
                 ...LibrarySortOption.values.map((sort) {
@@ -142,7 +142,7 @@ class LibraryScreen extends ConsumerWidget {
                               : 'Alphabetical (A-Z)'),
                     ),
                     trailing: isSelected
-                        ? const Icon(LucideIcons.check, color: Color(0xFF0284C7), size: 18.0)
+                        ? const Icon(LucideIcons.check, color: Color(0xFF005CA8), size: 18.0)
                         : null,
                     onTap: () {
                       controller.setSortOption(sort);
@@ -172,11 +172,11 @@ class LibraryScreen extends ConsumerWidget {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xFFE0F2FE),
+              Color(0xFFE6F0F8),
               Color(0xFFEBF6FD),
               Color(0xFFF1F7FD),
-              Color(0xFFF8FAFC),
-              Color(0xFFF8FAFC),
+              Color(0xFFF4F7FA),
+              Color(0xFFF4F7FA),
             ],
             stops: [0.0, 0.16, 0.32, 0.55, 1.0],
           ),
@@ -225,7 +225,7 @@ class LibraryScreen extends ConsumerWidget {
                                   color: Colors.white,
                                   shape: BoxShape.circle,
                                   border: Border.all(
-                                    color: const Color(0xFFE2E8F0),
+                                    color: const Color(0xFFD4E2EE),
                                     width: 1.0,
                                   ),
                                   boxShadow: [
@@ -240,7 +240,7 @@ class LibraryScreen extends ConsumerWidget {
                                   icon: Icon(
                                     state.isOffline ? LucideIcons.cloudOff : LucideIcons.downloadCloud,
                                     size: 18.0,
-                                    color: state.isOffline ? colors.warning : const Color(0xFF0F172A),
+                                    color: state.isOffline ? colors.warning : const Color(0xFF142433),
                                   ),
                                   padding: EdgeInsets.zero,
                                   tooltip: state.isOffline ? 'Online Mode' : 'Simulate Offline Mode',
@@ -284,7 +284,7 @@ class LibraryScreen extends ConsumerWidget {
                                     style: const TextStyle(
                                       fontSize: 27.0,
                                       fontWeight: FontWeight.w800,
-                                      color: Color(0xFF0F172A),
+                                      color: Color(0xFF142433),
                                       letterSpacing: -0.6,
                                     ),
                                   ),
@@ -293,7 +293,7 @@ class LibraryScreen extends ConsumerWidget {
                                     l10n.materialsUpdatedQuarterly,
                                     style: const TextStyle(
                                       fontSize: 13.0,
-                                      color: Color(0xFF64748B),
+                                      color: Color(0xFF455C72),
                                       height: 1.35,
                                       fontWeight: FontWeight.w500,
                                     ),
@@ -473,7 +473,7 @@ class LibraryScreen extends ConsumerWidget {
             child: Container(
               padding: const EdgeInsets.all(12.0),
               decoration: BoxDecoration(
-                color: const Color(0xFFEFF6FF), // Blue 50
+                color: const Color(0xFFE6F0F8), // Blue 50
                 borderRadius: BorderRadius.circular(10.0),
                 border: Border.all(color: const Color(0xFFBFDBFE), width: 1.0),
               ),
@@ -589,7 +589,7 @@ class LibraryScreen extends ConsumerWidget {
                 style: const TextStyle(
                   fontSize: 16.0,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF0F172A),
+                  color: Color(0xFF142433),
                 ),
               ),
               const SizedBox(width: 8.0),
@@ -597,8 +597,8 @@ class LibraryScreen extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 7.0, vertical: 2.0),
                 decoration: BoxDecoration(
                   color: sectionItems.isNotEmpty
-                      ? const Color(0xFFE0F2FE)
-                      : const Color(0xFFF1F5F9),
+                      ? const Color(0xFFE6F0F8)
+                      : const Color(0xFFEAF1F7),
                   borderRadius: BorderRadius.circular(10.0),
                 ),
                 child: Text(
@@ -611,8 +611,8 @@ class LibraryScreen extends ConsumerWidget {
                     fontSize: 11.0,
                     fontWeight: FontWeight.w600,
                     color: sectionItems.isNotEmpty
-                        ? const Color(0xFF0284C7)
-                        : const Color(0xFF64748B),
+                        ? const Color(0xFF005CA8)
+                        : const Color(0xFF455C72),
                   ),
                 ),
               ),
