@@ -3314,197 +3314,119 @@ abstract class AppLocalizations {
   /// **'Quarterly badges will appear here'**
   String get quarterlyBadgesEmpty;
 
-  /// No description provided for @eyeKnowHeroNoQuiz.
+  /// No description provided for @loginWelcomeBack.
   ///
   /// In en, this message translates to:
-  /// **'No quiz this month yet'**
-  String get eyeKnowHeroNoQuiz;
+  /// **'Welcome back'**
+  String get loginWelcomeBack;
 
-  /// No description provided for @eyeKnowQuestionsCount.
+  /// No description provided for @loginSubtitleV2.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 question} other{{count} questions}}'**
-  String eyeKnowQuestionsCount(int count);
+  /// **'Sign in with the account Marketing created for you.'**
+  String get loginSubtitleV2;
 
-  /// No description provided for @eyeKnowWindowDays.
+  /// No description provided for @loginWorkEmail.
   ///
   /// In en, this message translates to:
-  /// **'{days}-day window'**
-  String eyeKnowWindowDays(int days);
+  /// **'Work email'**
+  String get loginWorkEmail;
 
-  /// No description provided for @eyeKnowPassMark.
+  /// No description provided for @loginEmailHint.
   ///
   /// In en, this message translates to:
-  /// **'pass mark {score}%'**
-  String eyeKnowPassMark(int score);
+  /// **'name@company.com'**
+  String get loginEmailHint;
 
-  /// No description provided for @eyeKnowOneAttempt.
+  /// No description provided for @loginPasswordHintV2.
   ///
   /// In en, this message translates to:
-  /// **'one attempt'**
-  String get eyeKnowOneAttempt;
+  /// **'Your password'**
+  String get loginPasswordHintV2;
 
-  /// No description provided for @eyeKnowStartQuiz.
+  /// No description provided for @loginForgotV2.
   ///
   /// In en, this message translates to:
-  /// **'Start the quiz'**
-  String get eyeKnowStartQuiz;
+  /// **'Forgot it? Ask your supervisor to reset it.'**
+  String get loginForgotV2;
 
-  /// No description provided for @eyeKnowCompleted.
+  /// No description provided for @loginTagline.
   ///
   /// In en, this message translates to:
-  /// **'Completed'**
-  String get eyeKnowCompleted;
+  /// **'Your edge in every doctor visit'**
+  String get loginTagline;
 
-  /// No description provided for @eyeKnowCompletedScore.
+  /// No description provided for @profileCredits.
   ///
   /// In en, this message translates to:
-  /// **'Completed · {score}/{total}'**
-  String eyeKnowCompletedScore(int score, int total);
+  /// **'Credits'**
+  String get profileCredits;
 
-  /// No description provided for @eyeKnowOpensOn.
+  /// No description provided for @profileRank.
   ///
   /// In en, this message translates to:
-  /// **'Opens {date}'**
-  String eyeKnowOpensOn(String date);
+  /// **'Rank'**
+  String get profileRank;
 
-  /// No description provided for @eyeKnowQuizClosed.
+  /// No description provided for @profileBadges.
   ///
   /// In en, this message translates to:
-  /// **'Quiz closed'**
-  String get eyeKnowQuizClosed;
+  /// **'Badges'**
+  String get profileBadges;
 
-  /// No description provided for @eyeKnowNoRetakes.
+  /// No description provided for @profileCompanyRanking.
   ///
   /// In en, this message translates to:
-  /// **'No retakes. Answer everything before you leave.'**
-  String get eyeKnowNoRetakes;
+  /// **'COMPANY RANKING'**
+  String get profileCompanyRanking;
 
-  /// No description provided for @eyeKnowTimeLeft.
+  /// No description provided for @profileYou.
   ///
   /// In en, this message translates to:
-  /// **'{value} left'**
-  String eyeKnowTimeLeft(String value);
+  /// **'You'**
+  String get profileYou;
 
-  /// No description provided for @eyeKnowDaysShort.
+  /// No description provided for @profileLanguage.
   ///
   /// In en, this message translates to:
-  /// **'{n}d'**
-  String eyeKnowDaysShort(int n);
+  /// **'Language'**
+  String get profileLanguage;
 
-  /// No description provided for @eyeKnowHoursShort.
+  /// No description provided for @profileNotifications.
   ///
   /// In en, this message translates to:
-  /// **'{n}h'**
-  String eyeKnowHoursShort(int n);
+  /// **'Notifications'**
+  String get profileNotifications;
 
-  /// No description provided for @eyeKnowMinutesShort.
+  /// No description provided for @profileDarkMode.
   ///
   /// In en, this message translates to:
-  /// **'{n}m'**
-  String eyeKnowMinutesShort(int n);
+  /// **'Dark mode'**
+  String get profileDarkMode;
 
-  /// No description provided for @eyeKnowRingDone.
+  /// No description provided for @profileContactMarketing.
   ///
   /// In en, this message translates to:
-  /// **'done'**
-  String get eyeKnowRingDone;
+  /// **'Contact Marketing'**
+  String get profileContactMarketing;
 
-  /// No description provided for @eyeKnowRingSoon.
+  /// No description provided for @profileOn.
   ///
   /// In en, this message translates to:
-  /// **'soon'**
-  String get eyeKnowRingSoon;
+  /// **'On'**
+  String get profileOn;
 
-  /// No description provided for @eyeKnowRingClosed.
+  /// No description provided for @profileOff.
   ///
   /// In en, this message translates to:
-  /// **'closed'**
-  String get eyeKnowRingClosed;
+  /// **'Off'**
+  String get profileOff;
 
-  /// No description provided for @eyeKnowStatPending.
+  /// No description provided for @profileAuto.
   ///
   /// In en, this message translates to:
-  /// **'Pending'**
-  String get eyeKnowStatPending;
-
-  /// No description provided for @eyeKnowStatDone.
-  ///
-  /// In en, this message translates to:
-  /// **'Done'**
-  String get eyeKnowStatDone;
-
-  /// No description provided for @eyeKnowStatSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Soon'**
-  String get eyeKnowStatSoon;
-
-  /// No description provided for @eyeKnowStatMissed.
-  ///
-  /// In en, this message translates to:
-  /// **'Missed'**
-  String get eyeKnowStatMissed;
-
-  /// No description provided for @eyeKnowThisMonth.
-  ///
-  /// In en, this message translates to:
-  /// **'This month'**
-  String get eyeKnowThisMonth;
-
-  /// No description provided for @eyeKnowCreditsEarned.
-  ///
-  /// In en, this message translates to:
-  /// **'Credits earned'**
-  String get eyeKnowCreditsEarned;
-
-  /// No description provided for @eyeKnowAchievements.
-  ///
-  /// In en, this message translates to:
-  /// **'Achievements'**
-  String get eyeKnowAchievements;
-
-  /// No description provided for @eyeKnowQuarterlyBadge.
-  ///
-  /// In en, this message translates to:
-  /// **'Quarterly badge'**
-  String get eyeKnowQuarterlyBadge;
-
-  /// No description provided for @eyeKnowBadgeAnnounced.
-  ///
-  /// In en, this message translates to:
-  /// **'Title and criteria will be announced'**
-  String get eyeKnowBadgeAnnounced;
-
-  /// No description provided for @eyeKnowMonthlySubmissions.
-  ///
-  /// In en, this message translates to:
-  /// **'MONTHLY SUBMISSIONS'**
-  String get eyeKnowMonthlySubmissions;
-
-  /// No description provided for @eyeKnowNoSubmissions.
-  ///
-  /// In en, this message translates to:
-  /// **'No submissions yet'**
-  String get eyeKnowNoSubmissions;
-
-  /// No description provided for @eyeKnowYourMonthQuiz.
-  ///
-  /// In en, this message translates to:
-  /// **'Your {month} quiz'**
-  String eyeKnowYourMonthQuiz(String month);
-
-  /// No description provided for @challengeNoneTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'No active challenge'**
-  String get challengeNoneTitle;
-
-  /// No description provided for @challengeNoneDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'A new monthly challenge will appear here when it starts.'**
-  String get challengeNoneDesc;
+  /// **'Auto'**
+  String get profileAuto;
 }
 
 class _AppLocalizationsDelegate
