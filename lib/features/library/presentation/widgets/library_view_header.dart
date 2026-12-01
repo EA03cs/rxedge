@@ -59,7 +59,7 @@ class LibraryViewHeader extends StatelessWidget {
                     size: 17.0,
                     color: context.rxColors.textPrimary,
                   ),
-                  tooltip: 'Filter options',
+                  tooltip: context.l10n.libraryFilterOptions,
                   onPressed: onFilterTap,
                   constraints: const BoxConstraints(minWidth: 36.0, minHeight: 36.0),
                 ),
