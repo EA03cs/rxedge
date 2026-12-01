@@ -103,22 +103,13 @@ class _ProductPageV2State extends State<ProductPageV2> {
     if (mounted) setState(() => _active = i);
   }
 
-  String get _meta {
-    final p = widget.product;
-    final all = [
-      ...p.positioning.keyMessaging,
-      ...p.positioning.dosageHighlights,
-    ].join(' ');
-    final m = RegExp(r'(\d+)\s*mLs?', caseSensitive: false).firstMatch(all);
-    final kind = (p.kind ?? '').trim();
-    final base = kind.isNotEmpty ? kind : 'Eye drops';
-    return m == null ? base : '$base \u00b7 ${m.group(1)} mL';
-  }
+  /// "Eye drops · 10 mL": the product's kind and pack size fields.
+  String get _meta => [
+        (widget.product.kind ?? '').trim(),
+        (widget.product.packSize ?? '').trim(),
+      ].where((e) => e.isNotEmpty).join(' \u00b7 ');
 
-  bool get _hasTearshield => [
-    widget.product.productOverview ?? '',
-    ...widget.product.positioning.keyMessaging,
-  ].join(' ').toLowerCase().contains('tearshield');
+  String get _tech => (widget.product.technologyTag ?? '').trim();
 
   Future<void> _openStudy(SupportingStudyEntity s) async {
     final url = s.fileUrl.trim();
@@ -319,7 +310,7 @@ class _ProductPageV2State extends State<ProductPageV2> {
                   _meta,
                   style: const TextStyle(fontSize: 11.5, color: _muted),
                 ),
-                if (_hasTearshield) ...[
+                if (_tech.isNotEmpty) ...[
                   const SizedBox(height: 6),
                   Container(
                     padding: const EdgeInsets.symmetric(
@@ -330,9 +321,9 @@ class _ProductPageV2State extends State<ProductPageV2> {
                       color: const Color(0xFFE9F1F8),
                       borderRadius: BorderRadius.circular(999),
                     ),
-                    child: const Text(
-                      'Tearshield\u2122 Technology',
-                      style: TextStyle(
+                    child: Text(
+                      _tech,
+                      style: const TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.w600,
                         color: Color(0xFF455C72),
