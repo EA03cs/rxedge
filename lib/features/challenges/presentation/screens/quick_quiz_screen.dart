@@ -273,6 +273,21 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
   Future<void> _finishQuiz() async {
     if (_isSubmitting || _quiz.questions.isEmpty) return;
 
+    // A question was left unanswered: say so and jump to it instead of doing nothing.
+    for (int i = 0; i < _quiz.questions.length; i++) {
+      if (_userAnswers[i] == null) {
+        setState(() {
+          _currentIndex = i;
+          _selectedOptionIndex = null;
+          _isAnswerSubmitted = false;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.quizAnswerAllQuestions)),
+        );
+        return;
+      }
+    }
+
     _stopwatch.stop();
     _ticker?.cancel();
 
