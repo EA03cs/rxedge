@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:lucide_icons/lucide_icons.dart';
+import '../../../../app/l10n/l10n.dart';
 import '../../domain/entities/material_item_entity.dart';
 
 /// v2 Clear Sight building blocks for the Marketing Hub (Library) page.
@@ -90,10 +92,11 @@ class LibraryV2MaterialRow extends StatelessWidget {
     final available = item.fileUrl?.trim().isNotEmpty ?? false;
     final isSlides = item.fileType == MaterialFileType.edetailSlides;
     final tint = isSlides ? const Color(0xFF2DB7C9) : kLibBlue;
+    final l10n = context.l10n;
     final subtitle = switch (item.fileType) {
       MaterialFileType.pdf => 'PDF',
-      MaterialFileType.image => 'Image',
-      MaterialFileType.edetailSlides => 'Supporting studies',
+      MaterialFileType.image => l10n.libraryV2TypeImage,
+      MaterialFileType.edetailSlides => l10n.libraryV2TypeSupportingStudies,
     };
     final color = available ? tint : const Color(0xFF8A9AAB);
     return Padding(
@@ -138,7 +141,7 @@ class LibraryV2MaterialRow extends StatelessWidget {
                       ),
                       const SizedBox(height: 1.0),
                       Text(
-                        available ? subtitle : 'Not available yet',
+                        available ? subtitle : l10n.libraryV2NotAvailableYet,
                         style: const TextStyle(
                           fontSize: 10.5,
                           color: kLibMuted,
@@ -173,9 +176,9 @@ class LibraryV2MaterialRow extends StatelessWidget {
                       color: const Color(0xFFE5EEF4),
                       borderRadius: BorderRadius.circular(999.0),
                     ),
-                    child: const Text(
-                      'Soon',
-                      style: TextStyle(
+                    child: Text(
+                      l10n.libraryV2Soon,
+                      style: const TextStyle(
                         fontSize: 10.0,
                         fontWeight: FontWeight.w700,
                         color: kLibMuted,
@@ -221,14 +224,18 @@ class LibraryV2EmptyCard extends StatelessWidget {
 }
 
 class LibraryV2FooterNote extends StatelessWidget {
-  final String? lastUpdateMonth;
-  const LibraryV2FooterNote({super.key, this.lastUpdateMonth});
+  final DateTime? lastUpdate;
+  const LibraryV2FooterNote({super.key, this.lastUpdate});
 
   @override
   Widget build(BuildContext context) {
-    final text = lastUpdateMonth == null
-        ? 'Materials are updated every quarter.'
-        : 'Materials are updated every quarter. Last update: $lastUpdateMonth.';
+    final l10n = context.l10n;
+    final locale = Localizations.localeOf(context).toString();
+    final text = lastUpdate == null
+        ? l10n.libraryV2FooterNote
+        : l10n.libraryV2FooterNoteWithDate(
+            DateFormat.MMMM(locale).format(lastUpdate!),
+          );
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(16.0, 6.0, 16.0, 24.0),
       child: Container(
