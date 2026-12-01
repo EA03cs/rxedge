@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rxedge/core/components/app_bottom_nav.dart';
 
@@ -39,8 +38,10 @@ void main() {
     TextDirection textDirection = TextDirection.ltr,
     int currentIndex = 0,
     ValueChanged<int>? onTap,
+    ThemeData? theme,
   }) {
     return MaterialApp(
+      theme: theme,
       home: Directionality(
         textDirection: textDirection,
         child: MediaQuery(
@@ -60,38 +61,76 @@ void main() {
     );
   }
 
-  group('AppBottomNav Phase 1 Verification', () {
-    testWidgets('renders all 5 tabs with exact labels in order', (tester) async {
+  group('AppBottomNav Figma pill style', () {
+    testWidgets('shows label only on the selected tab', (tester) async {
       await tester.pumpWidget(buildNavHarness(width: 390.0));
       await tester.pumpAndSettle();
 
       expect(find.text('Home'), findsOneWidget);
-      expect(find.text('Product Navigator'), findsOneWidget);
-      expect(find.text('Marketing Hub'), findsOneWidget);
-      expect(find.text('Eye-Know Challenges'), findsOneWidget);
-      expect(find.text('Rep Voice'), findsOneWidget);
+      // Unselected tabs are icon-only: their labels are not visible text.
+      expect(find.text('Product Navigator'), findsNothing);
+      expect(find.text('Marketing Hub'), findsNothing);
+      expect(find.text('Eye-Know Challenges'), findsNothing);
+      expect(find.text('Rep Voice'), findsNothing);
     });
 
-    testWidgets('Eye-Know Challenges wraps to 2 lines on compact screen', (tester) async {
+    testWidgets('every tab label renders when that tab is selected', (
+      tester,
+    ) async {
+      const labels = [
+        'Home',
+        'Product Navigator',
+        'Marketing Hub',
+        'Eye-Know Challenges',
+        'Rep Voice',
+      ];
+      for (var i = 0; i < labels.length; i++) {
+        await tester.pumpWidget(
+          buildNavHarness(width: 390.0, currentIndex: i),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text(labels[i]), findsOneWidget, reason: labels[i]);
+      }
+    });
+
+    testWidgets('unselected tabs keep their labels for semantics', (
+      tester,
+    ) async {
+      await tester.pumpWidget(buildNavHarness(width: 390.0));
+      await tester.pumpAndSettle();
+
+      expect(find.bySemanticsLabel('Product Navigator'), findsOneWidget);
+      expect(find.bySemanticsLabel('Marketing Hub'), findsOneWidget);
+      expect(find.bySemanticsLabel('Eye-Know Challenges'), findsOneWidget);
+      expect(find.bySemanticsLabel('Rep Voice'), findsOneWidget);
+    });
+
+    testWidgets('long selected label fits on compact 360dp screen', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(360, 800);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
 
-      await tester.pumpWidget(buildNavHarness(width: 360.0));
+      await tester.pumpWidget(
+        buildNavHarness(width: 360.0, currentIndex: 3),
+      );
       await tester.pumpAndSettle();
 
-      final renderParagraph = tester.renderObject<RenderParagraph>(find.text('Eye-Know Challenges'));
-      // A single line of 10pt text is ~12-14px tall. 2 lines are > 20px tall.
-      expect(renderParagraph.size.height, greaterThan(20.0),
-          reason: 'Eye-Know Challenges should wrap to two lines instead of shrinking to 1 line');
+      expect(find.text('Eye-Know Challenges'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
-    testWidgets('works without overflow on small 320dp screen width', (tester) async {
+    testWidgets('works without overflow on small 320dp screen width', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(320, 600);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
 
-      await tester.pumpWidget(buildNavHarness(width: 320.0));
+      await tester.pumpWidget(
+        buildNavHarness(width: 320.0, currentIndex: 3),
+      );
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
@@ -102,19 +141,25 @@ void main() {
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
 
-      await tester.pumpWidget(buildNavHarness(width: 360.0, textScale: 1.3));
+      await tester.pumpWidget(
+        buildNavHarness(width: 360.0, textScale: 1.3, currentIndex: 3),
+      );
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('works in RTL directionality (Arabic locale layout)', (tester) async {
+    testWidgets('works in RTL directionality', (tester) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
 
       await tester.pumpWidget(
-        buildNavHarness(width: 390.0, textDirection: TextDirection.rtl),
+        buildNavHarness(
+          width: 390.0,
+          textDirection: TextDirection.rtl,
+          currentIndex: 3,
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -122,8 +167,22 @@ void main() {
       expect(find.text('Eye-Know Challenges'), findsOneWidget);
     });
 
-    testWidgets('tapping tab invokes onTap callback', (tester) async {
-      int selected = 0;
+    testWidgets('works in dark mode without overflow', (tester) async {
+      await tester.pumpWidget(
+        buildNavHarness(
+          width: 390.0,
+          currentIndex: 3,
+          theme: ThemeData.dark(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Eye-Know Challenges'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('tapping an unselected tab icon invokes onTap', (tester) async {
+      var selected = 0;
       await tester.pumpWidget(
         buildNavHarness(
           width: 390.0,
@@ -132,7 +191,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Eye-Know Challenges'));
+      await tester.tap(find.byIcon(Icons.emoji_events_outlined));
       await tester.pumpAndSettle();
 
       expect(selected, 3);
