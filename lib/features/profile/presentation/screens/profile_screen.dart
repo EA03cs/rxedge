@@ -242,10 +242,7 @@ class ProfileScreen extends ConsumerWidget {
                   children: [
                     Text(
                       l10n.statPoints(profile.points),
-                      style: textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: colors.textPrimary,
-                      ),
+                      style: RxTypography.display(22.0, color: colors.textPrimary),
                     ),
                     Text(
                       l10n.topTenTerritoryBadge,
