@@ -58,15 +58,15 @@ class _LibrarySearchBarState extends State<LibrarySearchBar> {
       child: Container(
         height: 50.0,
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: colors.surface,
           borderRadius: BorderRadius.circular(25.0),
           border: Border.all(
-            color: const Color(0xFFD4E2EE).withValues(alpha: 0.8),
+            color: colors.border.withValues(alpha: 0.8),
             width: 1.0,
           ),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF142433).withValues(alpha: 0.04),
+              color: Colors.black.withValues(alpha: 0.04),
               blurRadius: 10.0,
               offset: const Offset(0, 3),
             ),
@@ -75,10 +75,10 @@ class _LibrarySearchBarState extends State<LibrarySearchBar> {
         padding: const EdgeInsetsDirectional.symmetric(horizontal: 16.0),
         child: Row(
           children: [
-            const Icon(
+            Icon(
               LucideIcons.search,
               size: 19.0,
-              color: Color(0xFF455C72),
+              color: colors.textSecondary,
             ),
             const SizedBox(width: 10.0),
             Expanded(
@@ -86,14 +86,14 @@ class _LibrarySearchBarState extends State<LibrarySearchBar> {
                 controller: _controller,
                 onChanged: widget.onChanged,
                 style: textTheme.bodyMedium?.copyWith(
-                  color: const Color(0xFF142433),
+                  color: colors.textPrimary,
                   fontSize: 14.0,
                   fontWeight: FontWeight.w500,
                 ),
                 decoration: InputDecoration(
                   hintText: 'Search materials, monographs, trials...',
                   hintStyle: textTheme.bodyMedium?.copyWith(
-                    color: const Color(0xFF859CB0),
+                    color: colors.textTertiary,
                     fontSize: 13.5,
                   ),
                   border: InputBorder.none,
