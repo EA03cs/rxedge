@@ -254,9 +254,7 @@ class _FeedbackFormScreenState extends ConsumerState<FeedbackFormScreen> {
                             width: 30.0,
                             height: 30.0,
                             child: Icon(
-                              Directionality.of(context) == TextDirection.rtl
-                                  ? LucideIcons.chevronRight
-                                  : LucideIcons.chevronLeft,
+                              LucideIcons.chevronLeft,
                               size: 16.0,
                               color: colors.textPrimary,
                             ),
