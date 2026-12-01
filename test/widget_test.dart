@@ -64,8 +64,8 @@ void main() {
               return MaterialApp(
                 locale: activeLocale,
                 themeMode: activeThemeMode,
-                theme: RxTheme.light(isArabic: activeLocale.languageCode == 'ar'),
-                darkTheme: RxTheme.dark(isArabic: activeLocale.languageCode == 'ar'),
+                theme: RxTheme.light(),
+                darkTheme: RxTheme.dark(),
                 localizationsDelegates: AppLocalizations.localizationsDelegates,
                 supportedLocales: AppLocalizations.supportedLocales,
                 home: const DesignSystemShowcaseScreen(),

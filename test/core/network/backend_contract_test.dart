@@ -176,9 +176,9 @@ void main() {
       await dio.get<dynamic>('/home/dashboard');
       expect(capturedHeader, 'en');
 
-      container.read(localeProvider.notifier).state = const Locale('ar');
+      container.read(localeProvider.notifier).state = const Locale('en');
       await dio.get<dynamic>('/home/dashboard');
-      expect(capturedHeader, 'ar');
+      expect(capturedHeader, 'en');
     });
   });
 

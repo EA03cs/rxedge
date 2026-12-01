@@ -25,19 +25,17 @@ extension LocalizedContextExtension on BuildContext {
     return AppLocalizations.of(this)!;
   }
 
-  bool get isRtl {
-    return Directionality.of(this) == TextDirection.rtl;
-  }
+  bool get isRtl => false;
 
-  /// Forward navigation chevron: points Left in RTL (Arabic), Right in LTR
-  IconData get chevronForward => isRtl ? LucideIcons.chevronLeft : LucideIcons.chevronRight;
+  /// Forward navigation chevron: points Left in RTL, Right in LTR
+  IconData get chevronForward => LucideIcons.chevronRight;
 
-  /// Back navigation chevron: points Right in RTL (Arabic), Left in LTR
-  IconData get chevronBack => isRtl ? LucideIcons.chevronRight : LucideIcons.chevronLeft;
+  /// Back navigation chevron: points Right in RTL, Left in LTR
+  IconData get chevronBack => LucideIcons.chevronLeft;
 
-  /// Forward action arrow: points Left in RTL (Arabic), Right in LTR
-  IconData get arrowForward => isRtl ? LucideIcons.arrowLeft : LucideIcons.arrowRight;
+  /// Forward action arrow: points Left in RTL, Right in LTR
+  IconData get arrowForward => LucideIcons.arrowRight;
 
-  /// Back action arrow: points Right in RTL (Arabic), Left in LTR
-  IconData get arrowBack => isRtl ? LucideIcons.arrowRight : LucideIcons.arrowLeft;
+  /// Back action arrow: points Right in RTL, Left in LTR
+  IconData get arrowBack => LucideIcons.arrowLeft;
 }

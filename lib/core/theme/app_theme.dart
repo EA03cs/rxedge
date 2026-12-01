@@ -9,12 +9,11 @@ import 'app_typography.dart';
 /// RxEdge Design System Theme Factory
 abstract final class RxTheme {
   /// Build Light ThemeData
-  static ThemeData light({bool isArabic = false}) {
+  static ThemeData light() {
     const colors = RxColors.light;
     final textTheme = RxTypography.createTextTheme(
       colors.textPrimary,
       colors.textSecondary,
-      isArabic: isArabic,
     );
 
     return ThemeData(
@@ -132,12 +131,11 @@ abstract final class RxTheme {
   }
 
   /// Build Dark ThemeData
-  static ThemeData dark({bool isArabic = false}) {
+  static ThemeData dark() {
     const colors = RxColors.dark;
     final textTheme = RxTypography.createTextTheme(
       colors.textPrimary,
       colors.textSecondary,
-      isArabic: isArabic,
     );
 
     return ThemeData(

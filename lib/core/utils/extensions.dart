@@ -19,7 +19,6 @@ extension BuildContextUtils on BuildContext {
   bool get isDarkMode => Theme.of(this).brightness == Brightness.dark;
 
   /// Whether layout direction is RTL
-  bool get isRtlDirection => Directionality.of(this) == TextDirection.rtl;
 
   /// Screen size shortcuts
   double get screenWidth => MediaQuery.sizeOf(this).width;
