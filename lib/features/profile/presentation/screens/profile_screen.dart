@@ -6,6 +6,9 @@ import '../../../../app/theme/theme.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
+import '../../../home/presentation/controllers/home_controller.dart';
+import '../../../home/presentation/widgets/personal_dashboard_card.dart';
+import '../../../home/presentation/widgets/slim_stats_strip.dart';
 import '../../domain/entities/profile_entities.dart';
 import '../controllers/profile_controller.dart';
 
@@ -20,6 +23,8 @@ class ProfileScreen extends ConsumerWidget {
     final l10n = context.l10n;
 
     final profileAsync = ref.watch(profileControllerProvider);
+    // Rep stats moved here from Home (Home v3). Shown once the dashboard has loaded.
+    final repStats = ref.watch(homeControllerProvider).valueOrNull?.stats;
 
     return AppScaffold(
       appBar: AppBar(
@@ -52,6 +57,13 @@ class ProfileScreen extends ConsumerWidget {
                 // 1. Rep Profile Card
                 _buildRepCard(context, profile),
                 const SizedBox(height: RxSpacing.s16),
+
+                if (repStats != null) ...[
+                  SlimStatsStrip(stats: repStats),
+                  const SizedBox(height: RxSpacing.s12),
+                  PersonalDashboardCard(stats: repStats),
+                  const SizedBox(height: RxSpacing.s16),
+                ],
 
                 // 2. Points, Streak & Badges (Amber Accent Strictly Here)
                 _buildPointsAndBadgesCard(context, profile),
