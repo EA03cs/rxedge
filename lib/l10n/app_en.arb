@@ -772,5 +772,6 @@
   "libraryV2TypeSupportingStudies": "Supporting studies",
   "libraryV2FooterNote": "Materials are updated every quarter.",
   "libraryV2FooterNoteWithDate": "Materials are updated every quarter. Last update: {month}.",
-  "@libraryV2FooterNoteWithDate": {"placeholders": {"month": {"type": "String"}}}
+  "@libraryV2FooterNoteWithDate": {"placeholders": {"month": {"type": "String"}}},
+  "libraryV2VisualAidsEmpty": "Visual aids will be developed later"
 }
