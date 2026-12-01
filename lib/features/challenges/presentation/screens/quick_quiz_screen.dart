@@ -257,6 +257,16 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
     }
   }
 
+  void _onBack() {
+    if (_currentIndex == 0 || _isSubmitting) return;
+    setState(() {
+      _currentIndex--;
+      _selectedOptionIndex = _userAnswers[_currentIndex];
+      _isAnswerSubmitted = _selectedOptionIndex != null &&
+          !_quiz.questions[_currentIndex].isServerEvaluated;
+    });
+  }
+
   Future<void> _finishQuiz() async {
     if (_isSubmitting || _quiz.questions.isEmpty) return;
 
@@ -572,13 +582,14 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                         ),
                       ),
                       const SizedBox(width: RxSpacing.s8),
-                      Text(
-                        'Pass mark 70%',
-                        style: textTheme.labelSmall?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: const Color(0xFF6B7D91),
+                      if (_quiz.passingScore != null)
+                        Text(
+                          'Pass mark ${_quiz.passingScore}%',
+                          style: textTheme.labelSmall?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFF6B7D91),
+                          ),
                         ),
-                      ),
                     ],
                   ),
                   const SizedBox(height: RxSpacing.s12),
@@ -624,7 +635,7 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                     primary: false,
                     onPressed: _currentIndex == 0
                         ? () => Navigator.of(context).pop()
-                        : () {},
+                        : _onBack,
                   ),
                 ),
                 const SizedBox(width: 12.0),
@@ -1398,6 +1409,28 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                     selectedText,
                     const Color(0xFF22A47C),
                     const Color(0xFFE8F6F1),
+                  ),
+                if (data.explanation.trim().isNotEmpty)
+                  Container(
+                    width: double.infinity,
+                    margin: const EdgeInsetsDirectional.only(top: 7.0),
+                    padding: const EdgeInsetsDirectional.symmetric(
+                      horizontal: 10.0,
+                      vertical: 7.0,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFEEF5FB),
+                      borderRadius: BorderRadius.circular(8.0),
+                    ),
+                    child: Text(
+                      data.explanation.trim(),
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w500,
+                        color: Color(0xFF52677D),
+                        height: 1.35,
+                      ),
+                    ),
                   ),
               ],
             ),
