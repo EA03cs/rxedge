@@ -15,8 +15,8 @@ abstract final class RxRadii {
   static const double pill = 999.0;
   static const BorderRadius borderPill = BorderRadius.all(Radius.circular(pill));
 
-  /// 8.0 dp - Cards and primary containers (Unified Card Radius)
-  static const double card = 8.0;
+  /// 16.0 dp - Cards and primary containers (Unified Card Radius)
+  static const double card = 16.0;
   static const Radius rCard = Radius.circular(card);
   static const BorderRadius borderCard = BorderRadius.all(rCard);
 
