@@ -4,7 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 /// RxEdge Design System Typography Tokens
 ///
 /// Fonts:
-/// - Inter for Latin / English
+/// - Poppins for Latin / English
 /// - IBM Plex Sans Arabic for Arabic
 ///
 /// Hierarchy:
@@ -44,7 +44,7 @@ abstract final class RxTypography {
           fontFeatures: const [FontFeature.tabularFigures()],
         );
       }
-      return GoogleFonts.inter(
+      return GoogleFonts.poppins(
         fontSize: size,
         fontWeight: weight,
         height: height,
