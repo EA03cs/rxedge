@@ -31,17 +31,21 @@ class LibraryV2SectionLabel extends StatelessWidget {
 
 class LibraryV2ProductPills extends StatelessWidget {
   final String? selectedProduct;
+  final List<String> products;
   final ValueChanged<String> onSelected;
   const LibraryV2ProductPills({
     super.key,
     required this.selectedProduct,
+    required this.products,
     required this.onSelected,
   });
 
   @override
   Widget build(BuildContext context) {
-    const names = ['Rohto Dry Aid', 'Rohto Cool', 'Rohto Aqua'];
-    final sel = selectedProduct ?? 'Rohto Dry Aid';
+    // Product names come from the materials returned by the server.
+    final names = products;
+    final sel = selectedProduct ?? (names.isEmpty ? '' : names.first);
+    if (names.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsetsDirectional.symmetric(horizontal: 20.0),
       child: Wrap(

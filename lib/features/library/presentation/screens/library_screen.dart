@@ -284,6 +284,7 @@ class LibraryScreen extends ConsumerWidget {
                     SliverToBoxAdapter(
                       child: LibraryV2ProductPills(
                         selectedProduct: state.selectedProduct,
+                        products: state.availableProducts,
                         onSelected: (prod) => controller.setProduct(prod),
                       ),
                     ),
