@@ -211,7 +211,9 @@ class ObjectionQuoteCard extends StatelessWidget {
                   ),
                   const SizedBox(height: RxSpacing.s10),
                   Text(
-                    '${objection.doctorName} • ${objection.specialty}',
+                    [objection.doctorName, objection.specialty]
+                        .where((part) => part.trim().isNotEmpty)
+                        .join(' • '),
                     style: const TextStyle(color: Color(0xFFDCE8F4), fontSize: 12.5),
                   ),
                   const SizedBox(height: RxSpacing.s14),
