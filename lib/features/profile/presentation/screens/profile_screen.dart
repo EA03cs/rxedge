@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../app/l10n/l10n.dart';
 import '../../../../app/theme/theme.dart';
+import '../../../../core/localization/app_locale_provider.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
+import '../../data/repositories/profile_repository_impl.dart';
 import '../../domain/entities/profile_entities.dart';
 import '../controllers/company_ranking_provider.dart';
 import '../controllers/profile_controller.dart';
@@ -30,62 +32,89 @@ class ProfileScreen extends ConsumerWidget {
     final profileAsync = ref.watch(profileControllerProvider);
 
     return AppScaffold(
-      body: SafeArea(
-        bottom: false,
-        child: profileAsync.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (err, _) => ErrorState(
-            title: l10n.unableLoadProfile,
-            description: err.toString().replaceAll('Exception: ', ''),
-            retryText: l10n.retry,
-            onRetry: () =>
-                ref.read(profileControllerProvider.notifier).refresh(),
-          ),
-          data: (profile) {
-            final ranking = ref.watch(companyRankingProvider(profile.id));
-            final rankData = ranking.valueOrNull;
-            return RefreshIndicator(
-              color: _P.blue,
-              onRefresh: () async {
-                ref.invalidate(companyRankingProvider(profile.id));
-                await ref.read(profileControllerProvider.notifier).refresh();
-              },
-              child: SingleChildScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(20.0, 0.0, 20.0, 24.0),
-                child: Column(
-                  children: [
-                    _buildHeader(context, profile),
-                    const SizedBox(height: 16.0),
-                    _buildStats(profile, rankData),
-                    if (rankData != null) ...[
-                      const SizedBox(height: 14.0),
-                      _buildRanking(rankData),
+      body: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned(
+            left: 0,
+            right: 0,
+            top: -100,
+            height: 400,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      const Color(0xFFB4DAF5),
+                      const Color(0xFFB4DAF5).withValues(alpha: 0.0),
                     ],
-                    const SizedBox(height: 14.0),
-                    _buildSettings(context, ref, profile),
-                    const SizedBox(height: 22.0),
-                    const MentholatumLogo(height: 24.0),
-                    const SizedBox(height: 10.0),
-                    TextButton.icon(
-                      onPressed: () => _confirmLogout(context, ref),
-                      icon: const Icon(LucideIcons.logOut, size: 15.0),
-                      label: Text(l10n.logoutTitle),
-                      style: TextButton.styleFrom(
-                        foregroundColor: _P.muted,
-                        textStyle: const TextStyle(
-                          fontFamily: RxTypography.fontInter,
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
-            );
-          },
-        ),
+            ),
+          ),
+          SafeArea(
+            bottom: false,
+            child: profileAsync.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (err, _) => ErrorState(
+                title: l10n.unableLoadProfile,
+                description: err.toString().replaceAll('Exception: ', ''),
+                retryText: l10n.retry,
+                onRetry: () =>
+                    ref.read(profileControllerProvider.notifier).refresh(),
+              ),
+              data: (profile) {
+                final ranking = ref.watch(companyRankingProvider(profile.id));
+                final rankData = ranking.valueOrNull;
+                return RefreshIndicator(
+                  color: _P.blue,
+                  onRefresh: () async {
+                    ref.invalidate(companyRankingProvider(profile.id));
+                    await ref
+                        .read(profileControllerProvider.notifier)
+                        .refresh();
+                  },
+                  child: SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(20.0, 0.0, 20.0, 24.0),
+                    child: Column(
+                      children: [
+                        _buildHeader(context, profile),
+                        const SizedBox(height: 16.0),
+                        _buildStats(profile, rankData),
+                        if (rankData != null) ...[
+                          const SizedBox(height: 14.0),
+                          _buildRanking(rankData),
+                        ],
+                        const SizedBox(height: 14.0),
+                        _buildSettings(context, ref, profile),
+                        const SizedBox(height: 22.0),
+                        const MentholatumLogo(height: 24.0),
+                        const SizedBox(height: 10.0),
+                        TextButton.icon(
+                          onPressed: () => _confirmLogout(context, ref),
+                          icon: const Icon(LucideIcons.logOut, size: 15.0),
+                          label: Text(l10n.logoutTitle),
+                          style: TextButton.styleFrom(
+                            foregroundColor: _P.muted,
+                            textStyle: const TextStyle(
+                              fontFamily: RxTypography.fontInter,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -121,7 +150,7 @@ class ProfileScreen extends ConsumerWidget {
             ),
           ),
         ),
-        const SizedBox(height: 14.0),
+        const SizedBox(height: 12.0),
         Text(
           profile.displayName,
           textAlign: TextAlign.center,
@@ -148,44 +177,44 @@ class ProfileScreen extends ConsumerWidget {
 
   Widget _buildStats(UserProfileEntity profile, CompanyRankingEntity? rank) {
     Widget card(String value, String label) => Expanded(
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 62.0),
-            padding: const EdgeInsets.symmetric(vertical: 6.0),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.92),
-              borderRadius: BorderRadius.circular(18.0),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF0A3A6B).withValues(alpha: 0.08),
-                  blurRadius: 16.0,
-                  offset: const Offset(0, 5),
-                ),
-              ],
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 62.0),
+        padding: const EdgeInsets.symmetric(vertical: 6.0),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.92),
+          borderRadius: BorderRadius.circular(18.0),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF0A3A6B).withValues(alpha: 0.08),
+              blurRadius: 16.0,
+              offset: const Offset(0, 5),
             ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  value,
-                  style: RxTypography.display(
-                    20.0,
-                    color: _P.ink,
-                    weight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 1.0),
-                Text(
-                  label,
-                  style: const TextStyle(
-                    fontFamily: RxTypography.fontInter,
-                    fontSize: 11.0,
-                    color: _P.label,
-                  ),
-                ),
-              ],
+          ],
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              value,
+              style: RxTypography.display(
+                20.0,
+                color: _P.ink,
+                weight: FontWeight.w700,
+              ),
             ),
-          ),
-        );
+            const SizedBox(height: 1.0),
+            Text(
+              label,
+              style: const TextStyle(
+                fontFamily: RxTypography.fontInter,
+                fontSize: 11.0,
+                color: _P.label,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
 
     return Row(
       children: [
@@ -201,7 +230,7 @@ class ProfileScreen extends ConsumerWidget {
   Widget _buildRanking(CompanyRankingEntity ranking) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(16.0, 14.0, 16.0, 10.0),
+      padding: const EdgeInsets.fromLTRB(16.0, 14.0, 16.0, 8.0),
       decoration: _cardDecoration(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -216,7 +245,7 @@ class ProfileScreen extends ConsumerWidget {
               color: _P.label,
             ),
           ),
-          const SizedBox(height: 8.0),
+          const SizedBox(height: 4.0),
           for (final row in ranking.rows) _rankRow(row),
         ],
       ),
@@ -256,7 +285,9 @@ class ProfileScreen extends ConsumerWidget {
             height: 30.0,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: row.isMe ? _P.blue : _P.cyan,
+              color: row.isMe
+                  ? _P.blue
+                  : (row.rank.isEven ? const Color(0xFF6F86A6) : _P.cyan),
             ),
             alignment: Alignment.center,
             child: Text(
@@ -302,7 +333,8 @@ class ProfileScreen extends ConsumerWidget {
     UserProfileEntity profile,
   ) {
     final prefs = profile.notificationPreferences;
-    final anyOn = prefs.newMaterials ||
+    final anyOn =
+        prefs.newMaterials ||
         prefs.monthlyChallenges ||
         prefs.feedbackReplies ||
         prefs.quizReminders;
@@ -313,11 +345,36 @@ class ProfileScreen extends ConsumerWidget {
       child: Column(
         children: [
           _settingRow(
+            icon: LucideIcons.globe,
+            color: const Color(0xFF1E7FD0),
+            title: 'Language',
+            trailing: _chip(
+              ref.watch(localeProvider).languageCode == 'ar'
+                  ? '\u0627\u0644\u0639\u0631\u0628\u064a\u0629'
+                  : 'English',
+            ),
+            onTap: () => _showLanguageSheet(context, ref),
+          ),
+          _settingRow(
             icon: LucideIcons.bell,
             color: _P.cyan,
             title: 'Notifications',
             trailing: _chip(anyOn ? 'On' : 'Off', filled: anyOn),
             onTap: () => _showNotificationsSheet(context),
+          ),
+          // Dark mode: disabled until the dark theme and its persistence
+          // provider land (owned by the Dark mode task).
+          Opacity(
+            opacity: 0.45,
+            child: IgnorePointer(
+              child: _settingRow(
+                icon: LucideIcons.moon,
+                color: const Color(0xFF5D7390),
+                title: 'Dark mode',
+                trailing: _chip('Auto'),
+                onTap: () {},
+              ),
+            ),
           ),
           _settingRow(
             icon: LucideIcons.lifeBuoy,
@@ -397,16 +454,97 @@ class ProfileScreen extends ConsumerWidget {
   }
 
   BoxDecoration _cardDecoration() => BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.92),
-        borderRadius: BorderRadius.circular(22.0),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF0A3A6B).withValues(alpha: 0.08),
-            blurRadius: 18.0,
-            offset: const Offset(0, 6),
+    color: Colors.white.withValues(alpha: 0.92),
+    borderRadius: BorderRadius.circular(22.0),
+    boxShadow: [
+      BoxShadow(
+        color: const Color(0xFF0A3A6B).withValues(alpha: 0.08),
+        blurRadius: 18.0,
+        offset: const Offset(0, 6),
+      ),
+    ],
+  );
+
+  Future<void> _pickOption(
+    BuildContext context, {
+    required String title,
+    required List<(String, bool, VoidCallback)> options,
+  }) {
+    return showModalBottomSheet<void>(
+      context: context,
+      shape: const RoundedRectangleBorder(borderRadius: RxRadii.borderSheet),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 12.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: RxTypography.display(
+                  18.0,
+                  color: _P.ink,
+                  weight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 8.0),
+              for (final o in options)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(
+                    o.$1,
+                    style: const TextStyle(
+                      fontFamily: RxTypography.fontInter,
+                      fontSize: 14.0,
+                      fontWeight: FontWeight.w600,
+                      color: _P.ink,
+                    ),
+                  ),
+                  trailing: o.$2
+                      ? const Icon(
+                          LucideIcons.check,
+                          size: 18.0,
+                          color: _P.blue,
+                        )
+                      : null,
+                  onTap: () {
+                    Navigator.of(ctx).pop();
+                    o.$3();
+                  },
+                ),
+            ],
           ),
-        ],
-      );
+        ),
+      ),
+    );
+  }
+
+  void _showLanguageSheet(BuildContext context, WidgetRef ref) {
+    final current = ref.read(localeProvider).languageCode;
+    Future<void> choose(String code) async {
+      if (code == current) return;
+      ref.read(localeProvider.notifier).state = Locale(code);
+      // Persist on the server (users.language) so it follows the rep.
+      final result = await ref
+          .read(profileRepositoryProvider)
+          .updateLanguagePreference(code);
+      result.when(success: (_) {}, failure: (_) {});
+    }
+
+    _pickOption(
+      context,
+      title: 'Language',
+      options: [
+        ('English', current == 'en', () => choose('en')),
+        (
+          '\u0627\u0644\u0639\u0631\u0628\u064a\u0629',
+          current == 'ar',
+          () => choose('ar'),
+        ),
+      ],
+    );
+  }
 
   void _showNotificationsSheet(BuildContext context) {
     showModalBottomSheet<void>(
