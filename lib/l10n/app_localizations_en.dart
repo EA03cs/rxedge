@@ -208,7 +208,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get getStarted => 'Get started';
 
   @override
-  String get loginTitle => 'Sign in to RxEdge';
+  String get loginTitle => 'Welcome to Mentholatum';
 
   @override
   String get loginSubtitle => 'Access your approved clinical detailing tools';
