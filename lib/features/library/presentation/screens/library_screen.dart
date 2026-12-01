@@ -263,7 +263,7 @@ class LibraryScreen extends ConsumerWidget {
                             ),
                             const SizedBox(height: 4.0),
                             Text(
-                              'Brochures, visual aids and e-detailed slides. Updated quarterly.',
+                              l10n.libraryV2Subtitle,
                               style: TextStyle(
                                 fontSize: 11.5,
                                 color: colors.textSecondary,
@@ -278,8 +278,8 @@ class LibraryScreen extends ConsumerWidget {
                     // 4. v2: numbered product step (search, filter chips and the
                     // grid/list header are not part of the v2 page and are not shown;
                     // their widgets and controller state are kept).
-                    const SliverToBoxAdapter(
-                      child: LibraryV2SectionLabel('1 \u00b7 Select a product'),
+                    SliverToBoxAdapter(
+                      child: LibraryV2SectionLabel(l10n.libraryV2SelectProduct),
                     ),
                     SliverToBoxAdapter(
                       child: LibraryV2ProductPills(
@@ -288,8 +288,8 @@ class LibraryScreen extends ConsumerWidget {
                         onSelected: (prod) => controller.setProduct(prod),
                       ),
                     ),
-                    const SliverToBoxAdapter(
-                      child: LibraryV2SectionLabel('2 \u00b7 Brochures'),
+                    SliverToBoxAdapter(
+                      child: LibraryV2SectionLabel(l10n.libraryV2BrochuresStep),
                     ),
 
                     // 8. Materials Content: Grouped by Sections with "Coming Soon" for empty types
@@ -485,15 +485,12 @@ class LibraryScreen extends ConsumerWidget {
       ));
     }
 
-    const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
     DateTime? latest;
     for (final m in state.allMaterials) {
       if (latest == null || m.updatedAt.isAfter(latest)) latest = m.updatedAt;
     }
     slivers.add(SliverToBoxAdapter(
-      child: LibraryV2FooterNote(
-        lastUpdateMonth: latest == null ? null : months[latest.month - 1],
-      ),
+      child: LibraryV2FooterNote(lastUpdate: latest),
     ));
     return slivers;
   }
