@@ -101,6 +101,9 @@ class AppBottomNav extends StatelessWidget {
                       : inactiveColor;
 
                   return Expanded(
+                    // The selected pill grows wider so long labels sit
+                    // comfortably; the other tabs shrink a bit to compensate.
+                    flex: isSelected ? 13 : 10,
                     child: Semantics(
                       button: true,
                       selected: isSelected,
