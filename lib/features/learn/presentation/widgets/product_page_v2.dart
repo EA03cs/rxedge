@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../app/l10n/l10n.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../app/theme/theme.dart';
 import '../../../../core/network/url_resolver.dart';
@@ -116,8 +117,8 @@ class _ProductPageV2State extends State<ProductPageV2> {
     final url = UrlResolver.resolve(s.fileUrl) ?? '';
     if (!(url.startsWith('http://') || url.startsWith('https://'))) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('This file is not available yet.'),
+        SnackBar(
+          content: Text(context.l10n.learnFileNotAvailable),
           duration: Duration(seconds: 2),
         ),
       );
@@ -250,11 +251,11 @@ class _ProductPageV2State extends State<ProductPageV2> {
           _circle(
             LucideIcons.chevronLeft,
             () => Navigator.of(context).maybePop(),
-            tooltip: 'Back',
+            tooltip: context.l10n.learnBack,
           ),
           Expanded(
             child: Text(
-              'Product Navigator',
+              context.l10n.learnProductNavigator,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14,
@@ -266,7 +267,7 @@ class _ProductPageV2State extends State<ProductPageV2> {
           _circle(
             LucideIcons.listOrdered,
             widget.onLessons,
-            tooltip: 'Lessons',
+            tooltip: context.l10n.learnLessons,
           ),
         ],
       ),
@@ -488,7 +489,7 @@ class _ProductPageV2State extends State<ProductPageV2> {
         ],
       ),
     );
-    final labels = ['Front', 'Back'];
+    final labels = ['Front', context.l10n.learnBack];
     final count = shots.isEmpty ? 2 : shots.length.clamp(1, 2);
     return Row(
       children: [
@@ -631,7 +632,7 @@ class _ProductPageV2State extends State<ProductPageV2> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'They say: ${c.theirClaim}',
+                  context.l10n.learnTheySay(c.theirClaim),
                   style: TextStyle(fontSize: 11, color: _muted(context)),
                 ),
                 const SizedBox(height: 2),
