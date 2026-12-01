@@ -184,7 +184,14 @@ void main() {
             overrides: [
               challengesRepositoryProvider.overrideWithValue(mockRepo),
               eyeKnowStatsProvider.overrideWith(
-                (ref) async => const EyeKnowStats(creditsEarned: 120, achievements: 1),
+                (ref) async => const EyeKnowStats(
+                  creditsEarned: 120,
+                  achievements: 1,
+                  submissions: [
+                    QuizSubmission(title: 'October quiz', percentage: 90, passed: true),
+                    QuizSubmission(title: 'September quiz', percentage: 70, passed: true),
+                  ],
+                ),
               ),
             ],
           ),
