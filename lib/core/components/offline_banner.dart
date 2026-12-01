@@ -29,46 +29,32 @@ class OfflineBanner extends StatelessWidget {
       duration: const Duration(milliseconds: 200),
       curve: Curves.easeOut,
       width: double.infinity,
-      decoration: BoxDecoration(
-        color: colors.surfaceMuted,
-        border: Border(
-          bottom: BorderSide(
-            color: colors.border,
-            width: RxShadows.hairlineBorderWidth,
-          ),
-        ),
-      ),
-      padding: const EdgeInsetsDirectional.symmetric(
+      margin: const EdgeInsetsDirectional.symmetric(
         horizontal: RxSpacing.s16,
         vertical: RxSpacing.s8,
+      ),
+      decoration: BoxDecoration(
+        color: colors.primarySoft,
+        borderRadius: BorderRadius.circular(12.0),
+      ),
+      padding: const EdgeInsetsDirectional.symmetric(
+        horizontal: 12.0,
+        vertical: 8.0,
       ),
       child: SafeArea(
         top: false,
         bottom: false,
         child: Row(
           children: [
-            Container(
-              width: 8.0,
-              height: 8.0,
-              decoration: BoxDecoration(
-                color: colors.warning,
-                shape: BoxShape.circle,
-              ),
-            ),
-            const SizedBox(width: RxSpacing.s8),
-            Icon(
-              LucideIcons.wifiOff,
-              size: 15.0,
-              color: colors.textSecondary,
-            ),
+            Icon(LucideIcons.wifi, size: 14.0, color: colors.primary),
             const SizedBox(width: RxSpacing.s8),
             Expanded(
               child: Text(
-                message ?? "You're offline. Changes are saved locally.",
+                message ?? "You're offline. Saved content still works.",
                 style: textTheme.bodySmall?.copyWith(
-                  color: colors.textSecondary,
-                  fontWeight: FontWeight.w500,
-                  fontSize: 12.5,
+                  color: colors.textPrimary,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 10.5,
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -80,7 +66,10 @@ class OfflineBanner extends StatelessWidget {
                 onTap: onRetry,
                 borderRadius: RxRadii.borderButton,
                 child: Padding(
-                  padding: const EdgeInsetsDirectional.symmetric(horizontal: RxSpacing.s6, vertical: RxSpacing.s2),
+                  padding: const EdgeInsetsDirectional.symmetric(
+                    horizontal: RxSpacing.s6,
+                    vertical: RxSpacing.s2,
+                  ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
