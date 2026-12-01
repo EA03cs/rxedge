@@ -15,7 +15,11 @@ void main() {
     for (final tab in [0, 1, 2]) {
       testWidgets('product detail tab $tab at ${w.toInt()}', (tester) async {
         await loadRenderFonts();
-        final product = RohtoSeedData.products.first.toDomain();
+        final product = RohtoSeedData.products.first.toDomain().copyWith(
+          kind: 'Eye drops',
+          packSize: '10 mL',
+          technologyTag: 'Tearshield\u2122 Technology',
+        );
         await renderAt(
           tester,
           renderApp(ProductLearningScreen(product: product, initialTab: tab)),
