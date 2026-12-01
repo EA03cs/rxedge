@@ -356,9 +356,10 @@ class _StatTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.rxColors;
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
-      decoration: _cardDecoration(12),
+      decoration: _cardDecoration(context, 12),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -366,14 +367,14 @@ class _StatTile extends StatelessWidget {
             value,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: RxTypography.display(20, color: const Color(0xFF005CA8)),
+            style: RxTypography.display(20, color: colors.primary),
           ),
           const SizedBox(height: 2),
           Text(
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 9.5, color: Color(0xFF455C72)),
+            style: TextStyle(fontSize: 9.5, color: colors.textSecondary),
           ),
         ],
       ),
@@ -381,13 +382,13 @@ class _StatTile extends StatelessWidget {
   }
 }
 
-BoxDecoration _cardDecoration(double radius) => BoxDecoration(
-  color: Colors.white.withValues(alpha: 0.92),
+BoxDecoration _cardDecoration(BuildContext context, double radius) => BoxDecoration(
+  color: context.rxColors.surface.withValues(alpha: 0.92),
   borderRadius: BorderRadius.circular(radius),
-  border: Border.all(color: const Color(0xFFD4E2EE)),
+  border: Border.all(color: context.rxColors.border),
   boxShadow: [
     BoxShadow(
-      color: const Color(0xFF142433).withValues(alpha: 0.04),
+      color: Colors.black.withValues(alpha: 0.04),
       blurRadius: 10,
       offset: const Offset(0, 3),
     ),
@@ -400,13 +401,15 @@ class _BadgeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.rxColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final b = badge;
     final earned = b?.earned ?? false;
     final title = b == null ? context.l10n.eyeKnowBadgeAnnounced : b.title;
     final sub = b == null ? null : (b.criteria.isNotEmpty ? b.criteria : null);
     return Container(
       padding: const EdgeInsets.all(12),
-      decoration: _cardDecoration(14),
+      decoration: _cardDecoration(context, 14),
       child: Row(
         children: [
           SizedBox(
@@ -460,10 +463,10 @@ class _BadgeCard extends StatelessWidget {
               children: [
                 Text(
                   context.l10n.eyeKnowQuarterlyBadge,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF142433),
+                    color: colors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -471,9 +474,9 @@ class _BadgeCard extends StatelessWidget {
                   sub == null ? title : '$title · $sub',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
-                    color: Color(0xFF455C72),
+                    color: colors.textSecondary,
                     height: 1.3,
                   ),
                 ),
@@ -483,7 +486,7 @@ class _BadgeCard extends StatelessWidget {
           Icon(
             earned ? LucideIcons.checkCircle2 : LucideIcons.lock,
             size: 15,
-            color: earned ? const Color(0xFF1E8E5A) : const Color(0xFF8A9BAC),
+            color: earned ? (isDark ? colors.success : const Color(0xFF1E8E5A)) : colors.textTertiary,
           ),
         ],
       ),
@@ -496,11 +499,15 @@ class _HexIcon extends StatelessWidget {
   const _HexIcon({required this.earned});
 
   @override
-  Widget build(BuildContext context) => Icon(
-    LucideIcons.hexagon,
-    size: 40,
-    color: earned ? const Color(0xFF005CA8) : const Color(0xFFB8C4CF),
-  );
+  Widget build(BuildContext context) {
+    final colors = context.rxColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Icon(
+      LucideIcons.hexagon,
+      size: 40,
+      color: earned ? colors.primary : (isDark ? colors.border : const Color(0xFFB8C4CF)),
+    );
+  }
 }
 
 class _SubmissionsCard extends StatelessWidget {
@@ -509,20 +516,22 @@ class _SubmissionsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.rxColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
-      decoration: _cardDecoration(14),
+      decoration: _cardDecoration(context, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             context.l10n.eyeKnowMonthlySubmissions,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 9,
               letterSpacing: 0.6,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF8A9BAC),
+              color: colors.textTertiary,
             ),
           ),
           const SizedBox(height: 8),
@@ -531,11 +540,11 @@ class _SubmissionsCard extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 8),
               child: Text(
                 context.l10n.eyeKnowNoSubmissions,
-                style: const TextStyle(fontSize: 12, color: Color(0xFF455C72)),
+                style: TextStyle(fontSize: 12, color: colors.textSecondary),
               ),
             ),
           for (var i = 0; i < submissions.length; i++) ...[
-            if (i > 0) const Divider(height: 1, color: Color(0xFFE6EEF5)),
+            if (i > 0) Divider(height: 1, color: isDark ? colors.border : const Color(0xFFE6EEF5)),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: Row(
@@ -550,15 +559,15 @@ class _SubmissionsCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: RxTypography.display(
                             13,
-                            color: const Color(0xFF142433),
+                            color: colors.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 1),
                         Text(
                           context.l10n.eyeKnowCompleted,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 10,
-                            color: Color(0xFF455C72),
+                            color: colors.textSecondary,
                           ),
                         ),
                       ],
@@ -571,8 +580,8 @@ class _SubmissionsCard extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: submissions[i].passed
-                          ? const Color(0xFFE3F5EC)
-                          : const Color(0xFFFCEBD9),
+                          ? (isDark ? colors.successSoft : const Color(0xFFE3F5EC))
+                          : (isDark ? colors.surfaceMuted : const Color(0xFFFCEBD9)),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
@@ -581,8 +590,8 @@ class _SubmissionsCard extends StatelessWidget {
                         fontSize: 10.5,
                         fontWeight: FontWeight.w700,
                         color: submissions[i].passed
-                            ? const Color(0xFF1E8E5A)
-                            : const Color(0xFFB4661B),
+                            ? (isDark ? colors.success : const Color(0xFF1E8E5A))
+                            : (isDark ? colors.textTertiary : const Color(0xFFB4661B)),
                       ),
                     ),
                   ),

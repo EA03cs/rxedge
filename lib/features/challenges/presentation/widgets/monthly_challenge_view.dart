@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../app/l10n/l10n.dart';
+import '../../../../app/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../domain/entities/challenges_entities.dart';
 
@@ -23,6 +24,7 @@ class MonthlyChallengeView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.rxColors;
     final l10n = context.l10n;
 
     // The server returns no active challenge: show an empty state, never a
@@ -44,15 +46,15 @@ class MonthlyChallengeView extends StatelessWidget {
           // 1. Overview & Rules Card
           Container(
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: colors.surface,
               borderRadius: BorderRadius.circular(18.0),
               border: Border.all(
-                color: const Color(0xFFD4E2EE).withValues(alpha: 0.9),
+                color: colors.border.withValues(alpha: 0.9),
                 width: 1.0,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF142433).withValues(alpha: 0.04),
+                  color: Colors.black.withValues(alpha: 0.04),
                   blurRadius: 10.0,
                   offset: const Offset(0, 3),
                 ),
@@ -88,10 +90,10 @@ class MonthlyChallengeView extends StatelessWidget {
                 const SizedBox(height: 14.0),
                 Text(
                   challenge.title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 19.0,
                     fontWeight: FontWeight.w800,
-                    color: Color(0xFF142433),
+                    color: colors.textPrimary,
                     letterSpacing: -0.4,
                     height: 1.3,
                   ),
@@ -103,10 +105,10 @@ class MonthlyChallengeView extends StatelessWidget {
                   width: double.infinity,
                   padding: const EdgeInsetsDirectional.all(14.0),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF4F7FA),
+                    color: colors.background,
                     borderRadius: BorderRadius.circular(14.0),
                     border: Border.all(
-                      color: const Color(0xFFD4E2EE),
+                      color: colors.border,
                       width: 1.0,
                     ),
                   ),
@@ -115,15 +117,15 @@ class MonthlyChallengeView extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          const Icon(LucideIcons.fileText, size: 15.0, color: Color(0xFF005CA8)),
+                          Icon(LucideIcons.fileText, size: 15.0, color: colors.primary),
                           const SizedBox(width: 7.0),
                           Expanded(
                             child: Text(
                               l10n.rulesTitle,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontWeight: FontWeight.w700,
                                 fontSize: 13.0,
-                                color: Color(0xFF142433),
+                                color: colors.textPrimary,
                               ),
                             ),
                           ),
@@ -136,20 +138,20 @@ class MonthlyChallengeView extends StatelessWidget {
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Padding(
-                                padding: EdgeInsetsDirectional.only(top: 2.0),
+                              Padding(
+                                padding: const EdgeInsetsDirectional.only(top: 2.0),
                                 child: Icon(
                                   LucideIcons.checkCircle2,
                                   size: 15.0,
-                                  color: Color(0xFF005CA8),
+                                  color: colors.primary,
                                 ),
                               ),
                               const SizedBox(width: 8.0),
                               Expanded(
                                 child: Text(
                                   rule,
-                                  style: const TextStyle(
-                                    color: Color(0xFF142433),
+                                  style: TextStyle(
+                                    color: colors.textPrimary,
                                     fontSize: 12.5,
                                     height: 1.45,
                                     fontWeight: FontWeight.w500,
@@ -178,10 +180,10 @@ class MonthlyChallengeView extends StatelessWidget {
                         children: [
                           Text(
                             l10n.myProgressTitle,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13.5,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF142433),
+                              color: colors.textPrimary,
                             ),
                           ),
                           Container(
@@ -190,10 +192,10 @@ class MonthlyChallengeView extends StatelessWidget {
                               vertical: 2.0,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFE6F0F8),
+                              color: colors.primarySoft,
                               borderRadius: BorderRadius.circular(6.0),
                               border: Border.all(
-                                color: const Color(0xFFD4E2EE),
+                                color: colors.border,
                                 width: 0.8,
                               ),
                             ),
@@ -201,8 +203,8 @@ class MonthlyChallengeView extends StatelessWidget {
                               challenge.userRank > 0
                                   ? 'Sprint Rank #${challenge.userRank}'
                                   : 'Unranked',
-                              style: const TextStyle(
-                                color: Color(0xFF005CA8),
+                              style: TextStyle(
+                                color: colors.primary,
                                 fontSize: 11.0,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -214,10 +216,10 @@ class MonthlyChallengeView extends StatelessWidget {
                     const SizedBox(width: 8.0),
                     Text(
                       '${challenge.completedMilestones}/${challenge.totalMilestones}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.w800,
                         fontSize: 13.5,
-                        color: Color(0xFF005CA8),
+                        color: colors.primary,
                       ),
                     ),
                   ],
@@ -228,30 +230,30 @@ class MonthlyChallengeView extends StatelessWidget {
                   child: LinearProgressIndicator(
                     value: challenge.currentProgress.clamp(0.0, 1.0),
                     minHeight: 7.0,
-                    backgroundColor: const Color(0xFFD4E2EE),
-                    valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF005CA8)),
+                    backgroundColor: colors.border,
+                    valueColor: AlwaysStoppedAnimation<Color>(colors.primary),
                   ),
                 ),
                 const SizedBox(height: 16.0),
 
                 // Rewards Section
-                const Divider(
+                Divider(
                   height: 1.0,
                   thickness: 1.0,
-                  color: Color(0xFFEAF1F7),
+                  color: colors.surfaceMuted,
                 ),
                 const SizedBox(height: 12.0),
                 Row(
                   children: [
-                    const Icon(LucideIcons.award, size: 16.0, color: Color(0xFF005CA8)),
+                    Icon(LucideIcons.award, size: 16.0, color: colors.primary),
                     const SizedBox(width: 7.0),
                     Expanded(
                       child: Text(
                         l10n.rewardsTitle,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13.0,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF142433),
+                          color: colors.textPrimary,
                         ),
                       ),
                     ),
@@ -283,18 +285,18 @@ class MonthlyChallengeView extends StatelessWidget {
           // 2. Territory Leaderboard Header & Pinned My Rank Card
           Text(
             l10n.leaderboardTitle,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16.0,
               fontWeight: FontWeight.w800,
-              color: Color(0xFF142433),
+              color: colors.textPrimary,
             ),
           ),
           const SizedBox(height: 4.0),
           Text(
             l10n.leaderboardUpdateCaption,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12.0,
-              color: Color(0xFF455C72),
+              color: colors.textSecondary,
             ),
           ),
           const SizedBox(height: 12.0),
@@ -322,10 +324,10 @@ class MonthlyChallengeView extends StatelessWidget {
               return Container(
                 padding: const EdgeInsetsDirectional.all(12.0),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE6F0F8),
+                  color: colors.primarySoft,
                   borderRadius: BorderRadius.circular(14.0),
                   border: Border.all(
-                    color: const Color(0xFFD4E2EE),
+                    color: colors.border,
                     width: 1.0,
                   ),
                 ),
@@ -335,8 +337,8 @@ class MonthlyChallengeView extends StatelessWidget {
                       width: 34.0,
                       height: 34.0,
                       alignment: Alignment.center,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFF005CA8),
+                      decoration: BoxDecoration(
+                        color: colors.primary,
                         shape: BoxShape.circle,
                       ),
                       child: Text(
@@ -358,10 +360,10 @@ class MonthlyChallengeView extends StatelessWidget {
                               Flexible(
                                 child: Text(
                                   l10n.pinnedMyRank,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontWeight: FontWeight.w700,
                                     fontSize: 13.5,
-                                    color: Color(0xFF142433),
+                                    color: colors.textPrimary,
                                   ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
@@ -374,7 +376,7 @@ class MonthlyChallengeView extends StatelessWidget {
                                   vertical: 1.5,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF005CA8),
+                                  color: colors.primary,
                                   borderRadius: BorderRadius.circular(4.0),
                                 ),
                                 child: Text(
@@ -398,8 +400,8 @@ class MonthlyChallengeView extends StatelessWidget {
                                 : (userRank <= 0
                                     ? l10n.unrankedLabel
                                     : l10n.statPoints(userPoints)),
-                            style: const TextStyle(
-                              color: Color(0xFF455C72),
+                            style: TextStyle(
+                              color: colors.textSecondary,
                               fontSize: 12.0,
                             ),
                           ),
@@ -420,15 +422,15 @@ class MonthlyChallengeView extends StatelessWidget {
           // Leaderboard List (Top 10)
           Container(
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: colors.surface,
               borderRadius: BorderRadius.circular(18.0),
               border: Border.all(
-                color: const Color(0xFFD4E2EE).withValues(alpha: 0.9),
+                color: colors.border.withValues(alpha: 0.9),
                 width: 1.0,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF142433).withValues(alpha: 0.04),
+                  color: Colors.black.withValues(alpha: 0.04),
                   blurRadius: 10.0,
                   offset: const Offset(0, 3),
                 ),
@@ -446,7 +448,7 @@ class MonthlyChallengeView extends StatelessWidget {
                     children: [
                       Container(
                         color: rep.isCurrentUser
-                            ? const Color(0xFFE6F0F8).withValues(alpha: 0.6)
+                            ? colors.primarySoft.withValues(alpha: 0.6)
                             : Colors.transparent,
                         padding: const EdgeInsetsDirectional.symmetric(
                           horizontal: 16.0,
@@ -473,7 +475,7 @@ class MonthlyChallengeView extends StatelessWidget {
                                                 ? FontWeight.w800
                                                 : FontWeight.w600,
                                             fontSize: 13.5,
-                                            color: const Color(0xFF142433),
+                                            color: colors.textPrimary,
                                           ),
                                           overflow: TextOverflow.ellipsis,
                                         ),
@@ -490,8 +492,8 @@ class MonthlyChallengeView extends StatelessWidget {
                                   const SizedBox(height: 2.0),
                                   Text(
                                     rep.territory,
-                                    style: const TextStyle(
-                                      color: Color(0xFF455C72),
+                                    style: TextStyle(
+                                      color: colors.textSecondary,
                                       fontSize: 12.0,
                                     ),
                                     overflow: TextOverflow.ellipsis,
@@ -512,10 +514,10 @@ class MonthlyChallengeView extends StatelessWidget {
                         ),
                       ),
                       if (!isLast)
-                        const Divider(
+                        Divider(
                           height: 1.0,
                           thickness: 1.0,
-                          color: Color(0xFFEAF1F7),
+                          color: colors.surfaceMuted,
                         ),
                     ],
                   );
@@ -530,29 +532,30 @@ class MonthlyChallengeView extends StatelessWidget {
   }
 
   Widget _buildRankIndicator(BuildContext context, int rank) {
+    final colors = context.rxColors;
     Color bg;
     Color fg;
     Border? border;
 
     switch (rank) {
       case 1:
-        bg = const Color(0xFFE6F0F8);
-        fg = const Color(0xFF004987);
-        border = Border.all(color: const Color(0xFFD4E2EE), width: 1.0);
+        bg = colors.primarySoft;
+        fg = colors.primaryPressed;
+        border = Border.all(color: colors.border, width: 1.0);
         break;
       case 2:
-        bg = const Color(0xFFEAF1F7);
-        fg = const Color(0xFF455C72);
-        border = Border.all(color: const Color(0xFFD4E2EE), width: 1.0);
+        bg = colors.surfaceMuted;
+        fg = colors.textSecondary;
+        border = Border.all(color: colors.border, width: 1.0);
         break;
       case 3:
-        bg = const Color(0xFFE6F0F8);
-        fg = const Color(0xFF005CA8);
-        border = Border.all(color: const Color(0xFFD4E2EE), width: 1.0);
+        bg = colors.primarySoft;
+        fg = colors.primary;
+        border = Border.all(color: colors.border, width: 1.0);
         break;
       default:
         bg = Colors.transparent;
-        fg = const Color(0xFF859CB0);
+        fg = colors.textTertiary;
         border = null;
     }
 

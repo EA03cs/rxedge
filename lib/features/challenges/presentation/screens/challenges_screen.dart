@@ -109,15 +109,15 @@ class _ChallengesScreenState extends ConsumerState<ChallengesScreen> {
                                         l10n.challengesTitle,
                                         style: RxTypography.display(
                                           26.0,
-                                          color: const Color(0xFF00467F),
+                                          color: colors.primaryPressed,
                                         ),
                                       ),
                                       const SizedBox(height: 4.0),
                                       Text(
                                         l10n.eyeKnowYourMonthQuiz(heroMonthName(context, pickHeroQuiz(state.quizzes))),
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 13.0,
-                                          color: Color(0xFF455C72),
+                                          color: colors.textSecondary,
                                           height: 1.35,
                                           fontWeight: FontWeight.w400,
                                         ),
@@ -130,17 +130,15 @@ class _ChallengesScreenState extends ConsumerState<ChallengesScreen> {
                                   width: 38.0,
                                   height: 38.0,
                                   decoration: BoxDecoration(
-                                    color: Colors.white,
+                                    color: colors.surface,
                                     shape: BoxShape.circle,
                                     border: Border.all(
-                                      color: const Color(0xFFD4E2EE),
+                                      color: colors.border,
                                       width: 1.0,
                                     ),
                                     boxShadow: [
                                       BoxShadow(
-                                        color: const Color(
-                                          0xFF005CA8,
-                                        ).withValues(alpha: 0.10),
+                                        color: colors.primary.withValues(alpha: 0.10),
                                         blurRadius: 8.0,
                                         offset: const Offset(0, 2),
                                       ),
@@ -151,7 +149,7 @@ class _ChallengesScreenState extends ConsumerState<ChallengesScreen> {
                                       LucideIcons.history,
                                       size: 18.0,
                                     ),
-                                    color: const Color(0xFF142433),
+                                    color: colors.textPrimary,
                                     padding: EdgeInsets.zero,
                                     tooltip: l10n.btnHistory,
                                     onPressed: () {
@@ -270,6 +268,7 @@ class _ChallengePillTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.rxColors;
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -281,15 +280,15 @@ class _ChallengePillTab extends StatelessWidget {
           height: 38.0,
           padding: const EdgeInsets.symmetric(horizontal: 14.0),
           decoration: BoxDecoration(
-            color: isSelected ? const Color(0xFF005CA8) : Colors.white,
+            color: isSelected ? colors.primary : colors.surface,
             borderRadius: BorderRadius.circular(22.0),
             border: isSelected
                 ? null
-                : Border.all(color: const Color(0xFFD4E2EE), width: 1.2),
+                : Border.all(color: colors.border, width: 1.2),
             boxShadow: [
               if (isSelected)
                 BoxShadow(
-                  color: const Color(0xFF005CA8).withValues(alpha: 0.28),
+                  color: colors.primary.withValues(alpha: 0.28),
                   blurRadius: 8.0,
                   offset: const Offset(0, 2),
                 )
@@ -307,13 +306,13 @@ class _ChallengePillTab extends StatelessWidget {
               Icon(
                 icon,
                 size: 15.0,
-                color: isSelected ? Colors.white : const Color(0xFF142433),
+                color: isSelected ? Colors.white : colors.textPrimary,
               ),
               const SizedBox(width: 6.0),
               Text(
                 label,
                 style: TextStyle(
-                  color: isSelected ? Colors.white : const Color(0xFF142433),
+                  color: isSelected ? Colors.white : colors.textPrimary,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                   fontSize: 13.0,
                 ),
