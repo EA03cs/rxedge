@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/material.dart' show Locale;
 import '../../../../core/error/failures.dart';
+import '../../../../core/localization/app_locale_provider.dart';
 import '../../../../core/services/logger_service.dart';
 import '../../data/repositories/auth_repository_impl.dart';
 import '../../domain/entities/user_entity.dart';
@@ -98,6 +100,10 @@ class AuthController extends Notifier<AuthState> {
 
     return result.when(
       success: (user) {
+        final lang = user.language;
+        if (lang == 'ar' || lang == 'en') {
+          ref.read(localeProvider.notifier).state = Locale(lang!);
+        }
         state = AuthAuthenticated(
           user: user,
           promptBiometrics: false,
