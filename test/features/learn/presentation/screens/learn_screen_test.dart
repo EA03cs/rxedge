@@ -100,7 +100,7 @@ void main() {
       expect(find.text('Cardura XL'), findsOneWidget);
     });
 
-    testWidgets('renders product cards with ProgressRing, tags, and completed counts', (tester) async {
+    testWidgets('renders v2 product cards with quick links and one progress line', (tester) async {
       when(() => mockRepo.getProducts(forceRefresh: any(named: 'forceRefresh')))
           .thenAnswer((_) async => Result.success(sampleProducts));
 
@@ -111,16 +111,17 @@ void main() {
       expect(find.text('Cardura XL'), findsOneWidget);
       expect(find.text('Hypertension & BPH'), findsOneWidget);
 
-      // Tags
-      expect(find.text('Recommended'), findsOneWidget);
-      expect(find.text('In Progress'), findsOneWidget);
+      // Quick links (open the product page on a tab)
+      expect(find.text('Positioning'), findsOneWidget);
+      expect(find.text('Competitive'), findsOneWidget);
+      expect(find.text('FAQs'), findsOneWidget);
 
       // Lessons completed
       expect(find.text('1/2 lessons completed'), findsOneWidget);
 
-      // ProgressRing percentage
-      expect(find.text('50%'), findsOneWidget);
-      expect(find.byType(ProgressRing), findsOneWidget);
+      // Old ring and badges are gone
+      expect(find.byType(ProgressRing), findsNothing);
+      expect(find.text('Recommended'), findsNothing);
 
       // Bookmarks pill button
       expect(find.text('Bookmarks'), findsOneWidget);
