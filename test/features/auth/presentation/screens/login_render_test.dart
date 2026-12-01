@@ -21,4 +21,22 @@ void main() {
         );
     await renderAt(tester, app(), name: 'login', width: 390);
   });
+
+
+  testWidgets('login dark renders at 390', (tester) async {
+    GoogleFonts.config.allowRuntimeFetching = false;
+    await loadRenderFonts();
+    Widget app() => renderApp(
+          Builder(
+            builder: (c) => MediaQuery(
+              data: MediaQuery.of(c).copyWith(
+                padding: const EdgeInsets.only(top: 44),
+              ),
+              child: const LoginScreen(),
+            ),
+          ),
+          dark: true,
+        );
+    await renderAt(tester, app(), name: 'login_dark', width: 390);
+  });
 }
