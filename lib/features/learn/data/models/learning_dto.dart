@@ -508,6 +508,8 @@ class ProductLearningDto {
   final bool isRecommended;
   final String? boxImageUrl;
   final String? kind;
+  final String? packSize;
+  final String? technologyTag;
   final String? brandColor;
   final String? videoUrl;
   final List<ProductPackShotDto> packShots;
@@ -525,6 +527,8 @@ class ProductLearningDto {
     required this.isRecommended,
     this.boxImageUrl,
     this.kind,
+    this.packSize,
+    this.technologyTag,
     this.brandColor,
     this.videoUrl,
     this.packShots = const [],
@@ -576,6 +580,9 @@ class ProductLearningDto {
       boxImageUrl:
           json['box_image_url']?.toString() ?? json['boxImageUrl']?.toString(),
       kind: json['kind']?.toString(),
+      packSize: (json['pack_size'] ?? json['packSize'])?.toString(),
+      technologyTag:
+          (json['technology_tag'] ?? json['technologyTag'])?.toString(),
       brandColor: (json['brand_color'] ?? json['brandColor'])?.toString(),
       videoUrl: (json['video_url'] ?? json['videoUrl'])?.toString(),
       packShots: packShots,
@@ -601,6 +608,8 @@ class ProductLearningDto {
         'is_recommended': isRecommended,
         if (boxImageUrl != null) 'box_image_url': boxImageUrl,
         if (kind != null) 'kind': kind,
+        if (packSize != null) 'pack_size': packSize,
+        if (technologyTag != null) 'technology_tag': technologyTag,
         if (brandColor != null) 'brand_color': brandColor,
         if (videoUrl != null) 'video_url': videoUrl,
         'pack_shots': packShots.map((e) => e.toJson()).toList(),
@@ -619,6 +628,8 @@ class ProductLearningDto {
         isRecommended: isRecommended,
         boxImageUrl: boxImageUrl,
         kind: kind,
+        packSize: packSize,
+        technologyTag: technologyTag,
         brandColor: brandColor,
         videoUrl: videoUrl,
         packShots: packShots.map((e) => e.toDomain()).toList(),
