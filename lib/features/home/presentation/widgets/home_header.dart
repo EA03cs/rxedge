@@ -103,7 +103,7 @@ class HomeHeader extends ConsumerWidget {
       child: Stack(
         children: [
           Positioned.fill(
-            child: HomePhoto(url: bannerImageUrl),
+            child: HomePhoto(url: bannerImageUrl, asset: 'assets/images/1-home_header.jpg'),
           ),
           Positioned.fill(
             child: DecoratedBox(
