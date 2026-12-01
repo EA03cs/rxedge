@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:rxedge/features/learn/data/datasources/rohto_seed_data.dart';
+import '../../../../support/rohto_seed_data.dart';
 import 'package:rxedge/features/learn/presentation/screens/product_learning_screen.dart';
 
 import '../../../../support/render_harness.dart';
