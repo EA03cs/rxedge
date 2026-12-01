@@ -252,14 +252,14 @@ class HomeBento extends ConsumerWidget {
             child: ColoredBox(color: const Color(0xFF0B2A4A).withValues(alpha: 0.82)),
           ),
           Padding(
-            padding: const EdgeInsetsDirectional.all(14),
+            padding: const EdgeInsetsDirectional.all(12),
             child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Container(
-              width: 30,
-              height: 30,
+              width: 26,
+              height: 26,
               decoration: const BoxDecoration(color: Color(0xFF2FB8C9), shape: BoxShape.circle),
               child: const Icon(LucideIcons.trophy, size: 16, color: Colors.white),
             ),
@@ -297,7 +297,7 @@ class HomeBento extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsetsDirectional.symmetric(horizontal: RxSpacing.s16),
       child: SizedBox(
-        height: 230,
+        height: 258,
         child: Row(
           children: [
             Expanded(child: continueTile),
