@@ -18,6 +18,25 @@ void main() {
     expect(b.single.targetRoute, '/learn');
   });
 
+  test('parseBanners reads optional subtitle, buttonLabel and placement', () {
+    final b = HomeDashboardDto.parseBanners([
+      {
+        'imageUrl': 'https://x/y.png',
+        'title': 'T',
+        'subtitle': 'S',
+        'buttonLabel': 'Go',
+        'placement': 'carousel',
+      },
+      {'imageUrl': 'https://x/z.png'},
+    ]);
+    expect(b[0].subtitle, 'S');
+    expect(b[0].buttonLabel, 'Go');
+    expect(b[0].isCarousel, isTrue);
+    expect(b[1].subtitle, isNull);
+    expect(b[1].buttonLabel, isNull);
+    expect(b[1].isCarousel, isFalse);
+  });
+
   test('product DTO reads optional kind/brandColor/videoUrl, null when absent',
       () {
     final withAll = ProductLearningDto.fromJson({
