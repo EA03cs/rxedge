@@ -53,6 +53,21 @@ class ProfileController extends AutoDisposeAsyncNotifier<UserProfileEntity> {
     );
   }
 
+  Future<Failure?> updateAvatar(List<int> bytes, String filename) async {
+    final repo = ref.read(profileRepositoryProvider);
+    final result = await repo.updateAvatarPhoto(bytes: bytes, filename: filename);
+    return result.when(
+      success: (avatarUrl) {
+        final current = state.value;
+        if (current != null) {
+          state = AsyncValue.data(current.copyWith(avatarUrl: avatarUrl));
+        }
+        return null;
+      },
+      failure: (failure) => failure,
+    );
+  }
+
   Future<void> clearDownloads() async {
     final current = state.value;
     if (current == null) return;
