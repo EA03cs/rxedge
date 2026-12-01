@@ -79,7 +79,7 @@ void main() {
 
       // Check initial LTR / English (strictly default)
       expect(container.read(localeProvider), const Locale('en'));
-      expect(container.read(themeModeProvider), ThemeMode.light);
+      expect(container.read(themeModeProvider), ThemeMode.system);
 
       // Verify no Arabic toggle button is present
       expect(find.text('العربية'), findsNothing);
