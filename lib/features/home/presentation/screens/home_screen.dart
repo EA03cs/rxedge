@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import '../widgets/home_tools_row.dart';
+import '../widgets/home_banner_carousel.dart';
+import '../widgets/home_for_you_section.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/l10n/l10n.dart';
 import '../../../../app/theme/theme.dart';
@@ -9,7 +12,6 @@ import '../widgets/home_header.dart';
 import '../widgets/home_search_bar.dart';
 import '../widgets/home_skeleton_loader.dart';
 import '../widgets/objection_quote_card.dart';
-import '../widgets/whats_new_section.dart';
 
 /// Home Tab Screen
 ///
@@ -53,6 +55,10 @@ class HomeScreen extends ConsumerWidget {
               ),
             ),
             data: (dashboard) {
+              final slotBanners =
+                  dashboard.banners.where((b) => !b.isCarousel).toList();
+              final carouselBanners =
+                  dashboard.banners.where((b) => b.isCarousel).toList();
               return RefreshIndicator(
                 color: context.rxColors.primary,
                 backgroundColor: Colors.white,
@@ -71,8 +77,8 @@ class HomeScreen extends ConsumerWidget {
                           HomeHeader(
                             productName: dashboard.recommendedProduct?.productName,
                             productImageUrl: dashboard.recommendedProduct?.boxImageUrl,
-                            bannerImageUrl: dashboard.banners.isNotEmpty
-                                ? dashboard.banners.first.imageUrl
+                            bannerImageUrl: slotBanners.isNotEmpty
+                                ? slotBanners.first.imageUrl
                                 : null,
                             stats: dashboard.stats,
                           ),
@@ -84,7 +90,9 @@ class HomeScreen extends ConsumerWidget {
                           ),
                         ],
                       ),
-                      const SizedBox(height: RxSpacing.s40),
+                      const SizedBox(height: 50),
+                      HomeBannerCarousel(banners: carouselBanners),
+                      const SizedBox(height: RxSpacing.s16),
 
                       // 2. Quick start bento
                       Padding(
@@ -115,24 +123,25 @@ class HomeScreen extends ConsumerWidget {
                         lesson: dashboard.continueLesson,
                         recommendedProduct: dashboard.recommendedProduct,
                         challenge: dashboard.challenge,
-                        continueImageUrl: dashboard.banners.length > 1
-                            ? dashboard.banners[1].imageUrl
+                        continueImageUrl: slotBanners.length > 1
+                            ? slotBanners[1].imageUrl
                             : null,
-                        libraryImageUrl: dashboard.banners.length > 2
-                            ? dashboard.banners[2].imageUrl
+                        libraryImageUrl: slotBanners.length > 2
+                            ? slotBanners[2].imageUrl
                             : null,
-                        challengeImageUrl: dashboard.banners.length > 3
-                            ? dashboard.banners[3].imageUrl
+                        challengeImageUrl: slotBanners.length > 3
+                            ? slotBanners[3].imageUrl
                             : null,
                       ),
                       const SizedBox(height: RxSpacing.s16),
-
-                      // 6. Objection of the Month
+                      const HomeToolsRow(),
+                      const SizedBox(height: RxSpacing.s20),
+                      HomeForYouSection(
+                        materials: dashboard.recentMaterials,
+                        recommendedProduct: dashboard.recommendedProduct,
+                      ),
+                      const SizedBox(height: RxSpacing.s20),
                       ObjectionQuoteCard(objection: dashboard.objection),
-                      const SizedBox(height: RxSpacing.s16),
-
-                      // 7. What's New (compact 2-3 items)
-                      WhatsNewSection(materials: dashboard.recentMaterials),
                     ],
                   ),
                 ),
