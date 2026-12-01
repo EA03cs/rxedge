@@ -37,12 +37,16 @@ Future<void> loadRenderFonts() async {
   await load('MaterialIcons', 'MaterialIcons-Regular.otf');
 }
 
-Widget renderApp(Widget child, {List<Override> overrides = const []}) {
+Widget renderApp(
+  Widget child, {
+  List<Override> overrides = const [],
+  bool dark = false,
+}) {
   return ProviderScope(
     overrides: overrides,
     child: MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: RxTheme.light(),
+      theme: dark ? RxTheme.dark() : RxTheme.light(),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: RepaintBoundary(key: _boundaryKey, child: RxBackdrop(child: child)),
