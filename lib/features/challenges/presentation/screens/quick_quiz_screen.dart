@@ -478,32 +478,47 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
 
     return AppScaffold(
       appBar: AppBar(
-        title: Text(
-          _quiz.title,
-          style: textTheme.titleSmall?.copyWith(
-            fontWeight: FontWeight.w700,
-            color: colors.textPrimary,
-          ),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+        automaticallyImplyLeading: false,
+        titleSpacing: RxSpacing.s16,
+        title: Row(
+          children: [
+            // v2 Clear Sight: round close pill, thick progress, n/N counter
+            InkWell(
+              onTap: () => Navigator.of(context).pop(),
+              customBorder: const CircleBorder(),
+              child: Container(
+                width: 36.0,
+                height: 36.0,
+                alignment: Alignment.center,
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(LucideIcons.x,
+                    size: 18.0, color: Color(0xFF00467F)),
+              ),
+            ),
+            const SizedBox(width: RxSpacing.s12),
+            Expanded(
+              child: ProgressBar(
+                value: progress,
+                height: 6.0,
+                color: const Color(0xFF005CA8),
+              ),
+            ),
+            const SizedBox(width: RxSpacing.s12),
+            Text(
+              '${_currentIndex + 1}/$totalQuestions',
+              style: textTheme.labelMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: const Color(0xFF455C72),
+              ),
+            ),
+          ],
         ),
-        actions: [
-          IconButton(
-            icon: const Icon(LucideIcons.x, size: 20.0),
-            onPressed: () => Navigator.of(context).pop(),
-          ),
-          const SizedBox(width: RxSpacing.s8),
-        ],
       ),
       body: Column(
         children: [
-          // Thin Progress Bar at top
-          ProgressBar(
-            value: progress,
-            height: 3.0,
-            color: colors.primary,
-          ),
-
           // Question Content
           Expanded(
             child: SingleChildScrollView(
@@ -537,12 +552,34 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                   const SizedBox(height: RxSpacing.s16),
 
                   // Question Text
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Container(
+                      padding: const EdgeInsetsDirectional.symmetric(
+                        horizontal: RxSpacing.s10,
+                        vertical: 4.0,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.85),
+                        borderRadius: BorderRadius.circular(999.0),
+                      ),
+                      child: Text(
+                        _quiz.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: textTheme.labelSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: const Color(0xFF005CA8),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: RxSpacing.s12),
                   Text(
                     currentQuestion.question,
-                    style: textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: colors.textPrimary,
-                      height: 1.35,
+                    style: RxTypography.display(
+                      22.0,
+                      color: const Color(0xFF00467F),
                     ),
                   ),
                   const SizedBox(height: RxSpacing.s24),
@@ -615,9 +652,10 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
     final isSelected = _selectedOptionIndex == index;
     final isCorrect = index == correctIndex;
 
-    Color bg = colors.surface;
-    Color border = colors.border;
-    Color text = colors.textPrimary;
+    final selectedPending = isSelected && !_isAnswerSubmitted;
+    Color bg = selectedPending ? const Color(0xFF005CA8) : Colors.white;
+    Color border = selectedPending ? const Color(0xFF005CA8) : Colors.transparent;
+    Color text = selectedPending ? Colors.white : colors.textPrimary;
     Widget? trailingIcon;
 
     if (_isAnswerSubmitted) {
@@ -636,9 +674,6 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
         text = colors.textTertiary;
       }
     }
-
-    final optionLetters = ['A', 'B', 'C', 'D', 'E'];
-    final letter = index < optionLetters.length ? optionLetters[index] : '${index + 1}';
 
     return Padding(
       padding: const EdgeInsetsDirectional.only(bottom: RxSpacing.s12),
@@ -660,27 +695,27 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Container(
-                width: 28.0,
-                height: 28.0,
+                width: 22.0,
+                height: 22.0,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: isSelected && !_isAnswerSubmitted ? colors.primary : colors.surfaceMuted,
+                  color: selectedPending ? Colors.white : Colors.transparent,
                   shape: BoxShape.circle,
+                  border: selectedPending
+                      ? null
+                      : Border.all(color: const Color(0xFFC3D3E2), width: 1.5),
                 ),
-                child: Text(
-                  letter,
-                  style: textTheme.labelSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: isSelected && !_isAnswerSubmitted ? Colors.white : colors.textSecondary,
-                  ),
-                ),
+                child: selectedPending
+                    ? const Icon(LucideIcons.check,
+                        size: 14.0, color: Color(0xFF005CA8))
+                    : null,
               ),
               const SizedBox(width: RxSpacing.s12),
               Expanded(
                 child: Text(
                   optionText,
                   style: textTheme.bodyMedium?.copyWith(
-                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                     color: text,
                     height: 1.4,
                   ),
@@ -776,9 +811,9 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
           widget.initialReviewResult != null
               ? _quiz.title
               : l10n.quizScoreTitle,
-          style: textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-            color: colors.textPrimary,
+          style: RxTypography.display(
+            22.0,
+            color: const Color(0xFF00467F),
           ),
         ),
         automaticallyImplyLeading: widget.initialReviewResult != null,
@@ -831,14 +866,14 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                   // Circular Progress Ring showing Score
                   ProgressRing(
                     value: percent,
-                    size: 80.0,
-                    strokeWidth: 6.0,
-                    color: isHighScore ? colors.primary : colors.warning,
+                    size: 104.0,
+                    strokeWidth: 8.0,
+                    color: isHighScore ? const Color(0xFF005CA8) : colors.warning,
                     center: Text(
                       '${(percent * 100).toInt()}%',
-                      style: textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        color: colors.textPrimary,
+                      style: RxTypography.display(
+                        22.0,
+                        color: const Color(0xFF00467F),
                       ),
                     ),
                   ),
@@ -1115,9 +1150,9 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
             Expanded(
               child: Text(
                 l10n.questionsBreakdownTitle,
-                style: textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: colors.textPrimary,
+                style: RxTypography.display(
+                  18.0,
+                  color: const Color(0xFF00467F),
                 ),
               ),
             ),
