@@ -1818,4 +1818,131 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get quarterlyBadgesEmpty => 'ستظهر الشارات ربع السنوية هنا';
+
+  @override
+  String get eyeKnowHeroNoQuiz => 'لا يوجد اختبار هذا الشهر بعد';
+
+  @override
+  String eyeKnowQuestionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count سؤال',
+      many: '$count سؤالاً',
+      few: '$count أسئلة',
+      two: 'سؤالان',
+      one: 'سؤال واحد',
+      zero: 'لا أسئلة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String eyeKnowWindowDays(int days) {
+    return 'مهلة $days أيام';
+  }
+
+  @override
+  String eyeKnowPassMark(int score) {
+    return 'درجة النجاح $score%';
+  }
+
+  @override
+  String get eyeKnowOneAttempt => 'محاولة واحدة';
+
+  @override
+  String get eyeKnowStartQuiz => 'ابدأ الاختبار';
+
+  @override
+  String get eyeKnowCompleted => 'مكتمل';
+
+  @override
+  String eyeKnowCompletedScore(int score, int total) {
+    return 'مكتمل · $score/$total';
+  }
+
+  @override
+  String eyeKnowOpensOn(String date) {
+    return 'يبدأ $date';
+  }
+
+  @override
+  String get eyeKnowQuizClosed => 'الاختبار مغلق';
+
+  @override
+  String get eyeKnowNoRetakes =>
+      'لا إعادة للمحاولة. أجب عن كل الأسئلة قبل المغادرة.';
+
+  @override
+  String eyeKnowTimeLeft(String value) {
+    return 'متبقي $value';
+  }
+
+  @override
+  String eyeKnowDaysShort(int n) {
+    return '$n ي';
+  }
+
+  @override
+  String eyeKnowHoursShort(int n) {
+    return '$n س';
+  }
+
+  @override
+  String eyeKnowMinutesShort(int n) {
+    return '$n د';
+  }
+
+  @override
+  String get eyeKnowRingDone => 'تم';
+
+  @override
+  String get eyeKnowRingSoon => 'قريباً';
+
+  @override
+  String get eyeKnowRingClosed => 'مغلق';
+
+  @override
+  String get eyeKnowStatPending => 'معلّق';
+
+  @override
+  String get eyeKnowStatDone => 'تم';
+
+  @override
+  String get eyeKnowStatSoon => 'قريباً';
+
+  @override
+  String get eyeKnowStatMissed => 'فائت';
+
+  @override
+  String get eyeKnowThisMonth => 'هذا الشهر';
+
+  @override
+  String get eyeKnowCreditsEarned => 'النقاط المكتسبة';
+
+  @override
+  String get eyeKnowAchievements => 'الإنجازات';
+
+  @override
+  String get eyeKnowQuarterlyBadge => 'الشارة ربع السنوية';
+
+  @override
+  String get eyeKnowBadgeAnnounced => 'سيتم الإعلان عن العنوان والمعايير';
+
+  @override
+  String get eyeKnowMonthlySubmissions => 'المشاركات الشهرية';
+
+  @override
+  String get eyeKnowNoSubmissions => 'لا توجد مشاركات بعد';
+
+  @override
+  String eyeKnowYourMonthQuiz(String month) {
+    return 'اختبار شهر $month';
+  }
+
+  @override
+  String get challengeNoneTitle => 'لا يوجد تحدٍّ نشط';
+
+  @override
+  String get challengeNoneDesc => 'سيظهر التحدي الشهري الجديد هنا عند بدايته.';
 }

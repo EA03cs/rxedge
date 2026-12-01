@@ -114,7 +114,7 @@ class _ChallengesScreenState extends ConsumerState<ChallengesScreen> {
                                       ),
                                       const SizedBox(height: 4.0),
                                       Text(
-                                        'Your ${heroMonthName(pickHeroQuiz(state.quizzes))} quiz',
+                                        l10n.eyeKnowYourMonthQuiz(heroMonthName(context, pickHeroQuiz(state.quizzes))),
                                         style: const TextStyle(
                                           fontSize: 13.0,
                                           color: Color(0xFF455C72),
@@ -230,18 +230,7 @@ class _ChallengesScreenState extends ConsumerState<ChallengesScreen> {
                           challenge: state.monthlyChallenge,
                         ),
                         1 => QuickQuizzesView(quizzes: state.quizzes),
-                        _ => state.objection == null
-                            ? Center(
-                                child: Padding(
-                                  padding: const EdgeInsetsDirectional.all(RxSpacing.s24),
-                                  child: EmptyState(
-                                    icon: LucideIcons.helpCircle,
-                                    title: l10n.tabObjection,
-                                    description: l10n.noMaterialAvailableYet,
-                                  ),
-                                ),
-                              )
-                            : ObjectionOfMonthView(objection: state.objection!),
+                        _ => ObjectionOfMonthView(objection: state.objection),
                       };
                     },
                   ),

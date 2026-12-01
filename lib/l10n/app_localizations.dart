@@ -3313,6 +3313,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Quarterly badges will appear here'**
   String get quarterlyBadgesEmpty;
+
+  /// No description provided for @eyeKnowHeroNoQuiz.
+  ///
+  /// In en, this message translates to:
+  /// **'No quiz this month yet'**
+  String get eyeKnowHeroNoQuiz;
+
+  /// No description provided for @eyeKnowQuestionsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 question} other{{count} questions}}'**
+  String eyeKnowQuestionsCount(int count);
+
+  /// No description provided for @eyeKnowWindowDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days}-day window'**
+  String eyeKnowWindowDays(int days);
+
+  /// No description provided for @eyeKnowPassMark.
+  ///
+  /// In en, this message translates to:
+  /// **'pass mark {score}%'**
+  String eyeKnowPassMark(int score);
+
+  /// No description provided for @eyeKnowOneAttempt.
+  ///
+  /// In en, this message translates to:
+  /// **'one attempt'**
+  String get eyeKnowOneAttempt;
+
+  /// No description provided for @eyeKnowStartQuiz.
+  ///
+  /// In en, this message translates to:
+  /// **'Start the quiz'**
+  String get eyeKnowStartQuiz;
+
+  /// No description provided for @eyeKnowCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get eyeKnowCompleted;
+
+  /// No description provided for @eyeKnowCompletedScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed · {score}/{total}'**
+  String eyeKnowCompletedScore(int score, int total);
+
+  /// No description provided for @eyeKnowOpensOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens {date}'**
+  String eyeKnowOpensOn(String date);
+
+  /// No description provided for @eyeKnowQuizClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz closed'**
+  String get eyeKnowQuizClosed;
+
+  /// No description provided for @eyeKnowNoRetakes.
+  ///
+  /// In en, this message translates to:
+  /// **'No retakes. Answer everything before you leave.'**
+  String get eyeKnowNoRetakes;
+
+  /// No description provided for @eyeKnowTimeLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} left'**
+  String eyeKnowTimeLeft(String value);
+
+  /// No description provided for @eyeKnowDaysShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}d'**
+  String eyeKnowDaysShort(int n);
+
+  /// No description provided for @eyeKnowHoursShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}h'**
+  String eyeKnowHoursShort(int n);
+
+  /// No description provided for @eyeKnowMinutesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}m'**
+  String eyeKnowMinutesShort(int n);
+
+  /// No description provided for @eyeKnowRingDone.
+  ///
+  /// In en, this message translates to:
+  /// **'done'**
+  String get eyeKnowRingDone;
+
+  /// No description provided for @eyeKnowRingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'soon'**
+  String get eyeKnowRingSoon;
+
+  /// No description provided for @eyeKnowRingClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'closed'**
+  String get eyeKnowRingClosed;
+
+  /// No description provided for @eyeKnowStatPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get eyeKnowStatPending;
+
+  /// No description provided for @eyeKnowStatDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get eyeKnowStatDone;
+
+  /// No description provided for @eyeKnowStatSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Soon'**
+  String get eyeKnowStatSoon;
+
+  /// No description provided for @eyeKnowStatMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get eyeKnowStatMissed;
+
+  /// No description provided for @eyeKnowThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get eyeKnowThisMonth;
+
+  /// No description provided for @eyeKnowCreditsEarned.
+  ///
+  /// In en, this message translates to:
+  /// **'Credits earned'**
+  String get eyeKnowCreditsEarned;
+
+  /// No description provided for @eyeKnowAchievements.
+  ///
+  /// In en, this message translates to:
+  /// **'Achievements'**
+  String get eyeKnowAchievements;
+
+  /// No description provided for @eyeKnowQuarterlyBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Quarterly badge'**
+  String get eyeKnowQuarterlyBadge;
+
+  /// No description provided for @eyeKnowBadgeAnnounced.
+  ///
+  /// In en, this message translates to:
+  /// **'Title and criteria will be announced'**
+  String get eyeKnowBadgeAnnounced;
+
+  /// No description provided for @eyeKnowMonthlySubmissions.
+  ///
+  /// In en, this message translates to:
+  /// **'MONTHLY SUBMISSIONS'**
+  String get eyeKnowMonthlySubmissions;
+
+  /// No description provided for @eyeKnowNoSubmissions.
+  ///
+  /// In en, this message translates to:
+  /// **'No submissions yet'**
+  String get eyeKnowNoSubmissions;
+
+  /// No description provided for @eyeKnowYourMonthQuiz.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {month} quiz'**
+  String eyeKnowYourMonthQuiz(String month);
+
+  /// No description provided for @challengeNoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No active challenge'**
+  String get challengeNoneTitle;
+
+  /// No description provided for @challengeNoneDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A new monthly challenge will appear here when it starts.'**
+  String get challengeNoneDesc;
 }
 
 class _AppLocalizationsDelegate

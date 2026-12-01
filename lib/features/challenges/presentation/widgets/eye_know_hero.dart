@@ -1,25 +1,12 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:lucide_icons/lucide_icons.dart';
+import '../../../../app/l10n/l10n.dart';
 import '../../../../app/theme/theme.dart';
 import '../../domain/entities/challenges_entities.dart';
 import '../controllers/eye_know_hero_provider.dart';
 import '../screens/quick_quiz_screen.dart';
-
-const _months = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
 
 /// The quiz the hero is about: the open one the user has not done yet, else
 /// the newest one the server returned.
@@ -30,12 +17,12 @@ QuickQuizEntity? pickHeroQuiz(List<QuickQuizEntity> quizzes) {
   return quizzes.isEmpty ? null : quizzes.first;
 }
 
-String heroStatusLabel(QuickQuizEntity? q) {
+String heroStatusLabel(AppLocalizations l10n, QuickQuizEntity? q) {
   if (q == null) return '-';
-  if (q.isCompleted) return 'Done';
-  if (q.isUpcoming) return 'Soon';
-  if (q.isClosed) return 'Missed';
-  return 'Pending';
+  if (q.isCompleted) return l10n.eyeKnowStatDone;
+  if (q.isUpcoming) return l10n.eyeKnowStatSoon;
+  if (q.isClosed) return l10n.eyeKnowStatMissed;
+  return l10n.eyeKnowStatPending;
 }
 
 /// Eye-Know hero (Figma v2 frame 36-10): countdown ring + Start quiz,
@@ -60,8 +47,8 @@ class EyeKnowHeader extends StatelessWidget {
             children: [
               Expanded(
                 child: _StatTile(
-                  value: heroStatusLabel(quiz),
-                  label: 'This month',
+                  value: heroStatusLabel(context.l10n, quiz),
+                  label: context.l10n.eyeKnowThisMonth,
                   serif: true,
                 ),
               ),
@@ -69,14 +56,14 @@ class EyeKnowHeader extends StatelessWidget {
               Expanded(
                 child: _StatTile(
                   value: s?.creditsEarned.toString() ?? '-',
-                  label: 'Credits earned',
+                  label: context.l10n.eyeKnowCreditsEarned,
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: _StatTile(
                   value: s?.achievements.toString() ?? '-',
-                  label: 'Achievements',
+                  label: context.l10n.eyeKnowAchievements,
                 ),
               ),
             ],
@@ -93,9 +80,9 @@ class EyeKnowHeader extends StatelessWidget {
   }
 }
 
-String heroMonthName(QuickQuizEntity? q) {
+String heroMonthName(BuildContext context, QuickQuizEntity? q) {
   final d = q?.startDate ?? DateTime.now();
-  return _months[d.month - 1];
+  return DateFormat.MMMM(Localizations.localeOf(context).toString()).format(d);
 }
 
 class _HeroCard extends StatelessWidget {
@@ -104,6 +91,7 @@ class _HeroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final q = quiz;
     final now = DateTime.now();
     DateTime? deadline;
@@ -132,35 +120,49 @@ class _HeroCard extends StatelessWidget {
     String ringBottom;
     if (open && deadline != null) {
       final days = left.inDays;
-      ringTop = days > 0 ? '${days}d' : '${left.inHours}h';
-      ringBottom =
-          '${days > 0 ? left.inHours % 24 : left.inMinutes % 60}${days > 0 ? 'h' : 'm'} left';
+      ringTop = days > 0
+          ? l10n.eyeKnowDaysShort(days)
+          : l10n.eyeKnowHoursShort(left.inHours);
+      ringBottom = l10n.eyeKnowTimeLeft(
+        days > 0
+            ? l10n.eyeKnowHoursShort(left.inHours % 24)
+            : l10n.eyeKnowMinutesShort(left.inMinutes % 60),
+      );
     } else {
       ringTop = '-';
       ringBottom = q == null
           ? ''
-          : (q.isCompleted ? 'done' : (q.isUpcoming ? 'soon' : 'closed'));
+          : (q.isCompleted
+                ? l10n.eyeKnowRingDone
+                : (q.isUpcoming
+                      ? l10n.eyeKnowRingSoon
+                      : l10n.eyeKnowRingClosed));
     }
 
     final parts = <String>[];
     if (q != null) {
-      if (q.completionWindowDays != null)
-        parts.add('${q.completionWindowDays}-day window');
-      if (q.passingScore != null) parts.add('pass mark ${q.passingScore}%');
-      parts.add('one attempt');
+      if (q.completionWindowDays != null) {
+        parts.add(l10n.eyeKnowWindowDays(q.completionWindowDays!));
+      }
+      if (q.passingScore != null) {
+        parts.add(l10n.eyeKnowPassMark(q.passingScore!));
+      }
+      parts.add(l10n.eyeKnowOneAttempt);
     }
 
-    String buttonLabel = 'Start the quiz';
+    String buttonLabel = l10n.eyeKnowStartQuiz;
     if (q != null) {
       if (q.isCompleted) {
         buttonLabel = q.lastScore != null && q.lastMaxScore != null
-            ? 'Completed · ${q.lastScore}/${q.lastMaxScore}'
-            : 'Completed';
+            ? l10n.eyeKnowCompletedScore(q.lastScore!, q.lastMaxScore!)
+            : l10n.eyeKnowCompleted;
       } else if (q.isUpcoming) {
         final d = q.startDate!;
-        buttonLabel = 'Opens ${_months[d.month - 1].substring(0, 3)} ${d.day}';
+        buttonLabel = l10n.eyeKnowOpensOn(
+          DateFormat.MMMd(Localizations.localeOf(context).toString()).format(d),
+        );
       } else if (q.isClosed) {
-        buttonLabel = 'Quiz closed';
+        buttonLabel = l10n.eyeKnowQuizClosed;
       }
     }
 
@@ -182,12 +184,12 @@ class _HeroCard extends StatelessWidget {
         ],
       ),
       child: q == null
-          ? const Padding(
-              padding: EdgeInsets.symmetric(vertical: 18),
+          ? Padding(
+              padding: const EdgeInsets.symmetric(vertical: 18),
               child: Center(
                 child: Text(
-                  'No quiz this month yet',
-                  style: TextStyle(
+                  l10n.eyeKnowHeroNoQuiz,
+                  style: const TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w600,
                     fontSize: 14,
@@ -235,7 +237,7 @@ class _HeroCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            '${q.displayQuestionCount} ${q.displayQuestionCount == 1 ? 'question' : 'questions'}',
+                            l10n.eyeKnowQuestionsCount(q.displayQuestionCount),
                             style: const TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.w700,
@@ -290,19 +292,19 @@ class _HeroCard extends StatelessWidget {
                 ),
                 if (open) ...[
                   const SizedBox(height: 10),
-                  const Row(
+                  Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(
+                      const Icon(
                         LucideIcons.alertTriangle,
                         size: 11,
                         color: Color(0xCCFFFFFF),
                       ),
-                      SizedBox(width: 5),
+                      const SizedBox(width: 5),
                       Flexible(
                         child: Text(
-                          'No retakes. Answer everything before you leave.',
-                          style: TextStyle(
+                          l10n.eyeKnowNoRetakes,
+                          style: const TextStyle(
                             color: Color(0xCCFFFFFF),
                             fontSize: 10.5,
                           ),
@@ -400,7 +402,7 @@ class _BadgeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final b = badge;
     final earned = b?.earned ?? false;
-    final title = b == null ? 'Title and criteria will be announced' : b.title;
+    final title = b == null ? context.l10n.eyeKnowBadgeAnnounced : b.title;
     final sub = b == null ? null : (b.criteria.isNotEmpty ? b.criteria : null);
     return Container(
       padding: const EdgeInsets.all(12),
@@ -456,9 +458,9 @@ class _BadgeCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Quarterly badge',
-                  style: TextStyle(
+                Text(
+                  context.l10n.eyeKnowQuarterlyBadge,
+                  style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                     color: Color(0xFF142433),
@@ -514,18 +516,23 @@ class _SubmissionsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('MONTHLY SUBMISSIONS',
-              style: TextStyle(
-                  fontSize: 9,
-                  letterSpacing: 0.6,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF8A9BAC))),
+          Text(
+            context.l10n.eyeKnowMonthlySubmissions,
+            style: const TextStyle(
+              fontSize: 9,
+              letterSpacing: 0.6,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF8A9BAC),
+            ),
+          ),
           const SizedBox(height: 8),
           if (submissions.isEmpty)
-            const Padding(
-              padding: EdgeInsets.only(bottom: 8),
-              child: Text('No submissions yet',
-                  style: TextStyle(fontSize: 12, color: Color(0xFF455C72))),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                context.l10n.eyeKnowNoSubmissions,
+                style: const TextStyle(fontSize: 12, color: Color(0xFF455C72)),
+              ),
             ),
           for (var i = 0; i < submissions.length; i++) ...[
             if (i > 0) const Divider(height: 1, color: Color(0xFFE6EEF5)),
@@ -537,31 +544,47 @@ class _SubmissionsCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(submissions[i].title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: RxTypography.display(13, color: const Color(0xFF142433))),
+                        Text(
+                          submissions[i].title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: RxTypography.display(
+                            13,
+                            color: const Color(0xFF142433),
+                          ),
+                        ),
                         const SizedBox(height: 1),
-                        const Text('Completed',
-                            style: TextStyle(fontSize: 10, color: Color(0xFF455C72))),
+                        Text(
+                          context.l10n.eyeKnowCompleted,
+                          style: const TextStyle(
+                            fontSize: 10,
+                            color: Color(0xFF455C72),
+                          ),
+                        ),
                       ],
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
                       color: submissions[i].passed
                           ? const Color(0xFFE3F5EC)
                           : const Color(0xFFFCEBD9),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: Text('${submissions[i].percentage}%',
-                        style: TextStyle(
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w700,
-                            color: submissions[i].passed
-                                ? const Color(0xFF1E8E5A)
-                                : const Color(0xFFB4661B))),
+                    child: Text(
+                      '${submissions[i].percentage}%',
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w700,
+                        color: submissions[i].passed
+                            ? const Color(0xFF1E8E5A)
+                            : const Color(0xFFB4661B),
+                      ),
+                    ),
                   ),
                 ],
               ),

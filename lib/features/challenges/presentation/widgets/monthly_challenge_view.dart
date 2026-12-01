@@ -28,10 +28,10 @@ class MonthlyChallengeView extends StatelessWidget {
     // The server returns no active challenge: show an empty state, never a
     // placeholder sprint.
     if (challenge.id == 'none' || challenge.title.isEmpty) {
-      return const EmptyState(
+      return EmptyState(
         icon: LucideIcons.trophy,
-        title: 'No active challenge',
-        description: 'A new monthly challenge will appear here when it starts.',
+        title: l10n.challengeNoneTitle,
+        description: l10n.challengeNoneDesc,
       );
     }
 
