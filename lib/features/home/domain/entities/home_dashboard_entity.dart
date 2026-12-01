@@ -230,6 +230,25 @@ class RepStatsEntity {
 }
 
 /// Aggregated Home Dashboard Entity
+/// Dashboard-managed banner shown in the Home hero.
+class HomeBannerEntity {
+  final String imageUrl;
+  final String? title;
+  final String? targetRoute;
+
+  const HomeBannerEntity({required this.imageUrl, this.title, this.targetRoute});
+
+  @override
+  bool operator ==(Object other) =>
+      other is HomeBannerEntity &&
+      imageUrl == other.imageUrl &&
+      title == other.title &&
+      targetRoute == other.targetRoute;
+
+  @override
+  int get hashCode => Object.hash(imageUrl, title, targetRoute);
+}
+
 class HomeDashboardEntity {
   final ContinueLearningEntity? continueLesson;
   final RecommendedProductEntity? recommendedProduct;
@@ -238,6 +257,7 @@ class HomeDashboardEntity {
   final List<MaterialUpdateEntity> recentMaterials;
   final RepStatsEntity stats;
   final int unreadNotificationCount;
+  final List<HomeBannerEntity> banners;
 
   const HomeDashboardEntity({
     this.continueLesson,
@@ -247,6 +267,7 @@ class HomeDashboardEntity {
     required this.recentMaterials,
     required this.stats,
     this.unreadNotificationCount = 0,
+    this.banners = const [],
   });
 
   @override
