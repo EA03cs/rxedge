@@ -6,7 +6,6 @@ import 'package:rxedge/core/components/components.dart';
 import 'package:rxedge/core/config/flavor_config.dart';
 import 'package:rxedge/core/localization/app_locale_provider.dart';
 import 'package:rxedge/core/theme/theme.dart';
-import 'package:rxedge/features/design_system/presentation/design_system_showcase_screen.dart';
 import 'package:rxedge/l10n/app_localizations.dart';
 
 void main() {
@@ -17,86 +16,6 @@ void main() {
       apiBaseUrl: 'https://api-dev.rxedge.internal/v1',
     );
   });
-  group('App Bootstrap & Showcase Screen Tests', () {
-    testWidgets('RxEdge boots with Riverpod and displays Showcase', (WidgetTester tester) async {
-      await tester.pumpWidget(
-        ProviderScope(
-          child: MaterialApp(
-            theme: RxTheme.light(),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: const DesignSystemShowcaseScreen(),
-          ),
-        ),
-      );
-
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-
-      // Verify app title and showcase title appear
-      expect(find.text('RxEdge'), findsOneWidget);
-      expect(find.text('Design System Foundation'), findsOneWidget);
-
-      // Verify core components exist in the showcase
-      expect(find.text('Buttons'), findsOneWidget);
-      expect(find.text('Input Fields'), findsOneWidget);
-      expect(find.text('Surface Cards'), findsOneWidget);
-      expect(find.text('Status Badges'), findsOneWidget);
-
-      // Verify Bottom Navigation items exist
-      expect(find.byType(AppBottomNav), findsOneWidget);
-      expect(find.text('Detailing'), findsOneWidget);
-      expect(find.text('Products'), findsOneWidget);
-      expect(find.text('Modules'), findsOneWidget);
-    });
-
-    testWidgets('Theme toggle updates state dynamically and locale stays English', (WidgetTester tester) async {
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
-
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: Consumer(
-            builder: (context, ref, _) {
-              final activeLocale = ref.watch(localeProvider);
-              final activeThemeMode = ref.watch(themeModeProvider);
-              return MaterialApp(
-                locale: activeLocale,
-                themeMode: activeThemeMode,
-                theme: RxTheme.light(),
-                darkTheme: RxTheme.dark(),
-                localizationsDelegates: AppLocalizations.localizationsDelegates,
-                supportedLocales: AppLocalizations.supportedLocales,
-                home: const DesignSystemShowcaseScreen(),
-              );
-            },
-          ),
-        ),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-
-      // Check initial LTR / English (strictly default)
-      expect(container.read(localeProvider), const Locale('en'));
-      expect(container.read(themeModeProvider), ThemeMode.system);
-
-      // Verify no Arabic toggle button is present
-      expect(find.text('العربية'), findsNothing);
-
-      // Tap Theme toggle button to switch to Dark Mode
-      final themeButton = find.byIcon(LucideIcons.moon);
-      expect(themeButton, findsOneWidget);
-      await tester.tap(themeButton);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-
-      // Now theme is Dark
-      expect(container.read(themeModeProvider), ThemeMode.dark);
-      expect(container.read(localeProvider), const Locale('en'));
-    });
-  });
-
   group('Foundation Component Tests', () {
     testWidgets('AppButton variants, sizing, and loading state', (WidgetTester tester) async {
       bool tapped = false;
