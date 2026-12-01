@@ -11,7 +11,6 @@ import '../../domain/entities/learning_entities.dart';
 import '../../domain/repositories/learn_repository.dart';
 import '../datasources/learn_local_datasource.dart';
 import '../datasources/learn_remote_datasource.dart';
-import '../datasources/rohto_seed_data.dart';
 import '../models/learning_dto.dart';
 
 /// Repository Implementation for Learn
@@ -265,7 +264,7 @@ class LearnRepositoryImpl implements LearnRepository {
     if (dtos.isNotEmpty) {
       return dtos;
     }
-    return RohtoSeedData.products;
+    return dtos;
   }
 
   Future<List<ProductLearningEntity>> _mergeWithOverrides(
