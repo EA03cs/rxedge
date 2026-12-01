@@ -22,9 +22,13 @@ import 'lesson_screen.dart';
 class ProductLearningScreen extends ConsumerWidget {
   final ProductLearningEntity product;
 
+  /// Tab opened first: 0 positioning, 1 competitive, 2 FAQs.
+  final int initialTab;
+
   const ProductLearningScreen({
     super.key,
     required this.product,
+    this.initialTab = 0,
   });
 
   @override
@@ -38,6 +42,7 @@ class ProductLearningScreen extends ConsumerWidget {
 
     return DefaultTabController(
       length: 3,
+      initialIndex: initialTab.clamp(0, 2),
       child: AppScaffold(
         appBar: AppBar(
           title: Text(
