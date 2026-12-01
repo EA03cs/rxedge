@@ -70,7 +70,7 @@ class LibraryFilterChips extends StatelessWidget {
                 ),
                 const SizedBox(height: RxSpacing.s16),
                 Text(
-                  'Filter by Pharmaceutical Product',
+                  context.l10n.libraryFilterByProduct,
                   style: textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,
                     color: colors.textPrimary,
@@ -136,7 +136,7 @@ class LibraryFilterChips extends StatelessWidget {
                 ),
                 const SizedBox(height: RxSpacing.s16),
                 Text(
-                  'Sort Materials By',
+                  context.l10n.librarySortMaterialsBy,
                   style: textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,
                     color: colors.textPrimary,
@@ -190,7 +190,7 @@ class LibraryFilterChips extends StatelessWidget {
           // 1. Favorites Chip
           _buildPillChip(
             colors: colors,
-            label: 'Favorites',
+            label: context.l10n.libraryChipFavorites,
             icon: Icons.bookmark_outline,
             isActive: isFavoritesActive,
             onTap: () => onShortcutToggled(
@@ -202,7 +202,7 @@ class LibraryFilterChips extends StatelessWidget {
           // 2. Downloaded Chip
           _buildPillChip(
             colors: colors,
-            label: 'Downloaded',
+            label: context.l10n.libraryChipDownloaded,
             icon: LucideIcons.cloud,
             isActive: isDownloadedActive,
             onTap: () => onShortcutToggled(
@@ -214,7 +214,7 @@ class LibraryFilterChips extends StatelessWidget {
           // 3. All Chip
           _buildPillChip(
             colors: colors,
-            label: 'All',
+            label: context.l10n.libraryChipAll,
             icon: LucideIcons.layoutGrid,
             isActive: isAllActive,
             onTap: () {
@@ -230,7 +230,7 @@ class LibraryFilterChips extends StatelessWidget {
           // 4. Brochures Chip
           _buildPillChip(
             colors: colors,
-            label: 'Brochures',
+            label: context.l10n.libraryChipBrochures,
             icon: LucideIcons.fileText,
             isActive: isBrochuresActive,
             onTap: () {
@@ -245,7 +245,7 @@ class LibraryFilterChips extends StatelessWidget {
           // 5. Visual Aids Chip
           _buildPillChip(
             colors: colors,
-            label: 'Visual Aids',
+            label: context.l10n.libraryChipVisualAids,
             icon: LucideIcons.image,
             isActive: isVisualAidsActive,
             onTap: () {
@@ -260,7 +260,7 @@ class LibraryFilterChips extends StatelessWidget {
           // 6. E-Detail Chip
           _buildPillChip(
             colors: colors,
-            label: 'E-Detail',
+            label: context.l10n.libraryChipEDetail,
             icon: LucideIcons.presentation,
             isActive: isEDetailActive,
             onTap: () {
