@@ -406,17 +406,6 @@ class MaterialCardGrid extends StatelessWidget {
                             backgroundColor: const Color(0xFFE6F0F8),
                             onTap: isVisiblyDisabled ? null : (onOpenOnline ?? onTap),
                           ),
-                        ] else if (item.hasDirectDownloadUrl &&
-                            !item.isDownloaded &&
-                            !isOffline) ...[
-                          const SizedBox(height: 6.0),
-                          _CardActionPill(
-                            icon: LucideIcons.downloadCloud,
-                            label: l10n.actionDownload,
-                            foregroundColor: const Color(0xFF142433),
-                            backgroundColor: const Color(0xFFEAF1F7),
-                            onTap: onDownload,
-                          ),
                         ],
                       ],
                     ),
