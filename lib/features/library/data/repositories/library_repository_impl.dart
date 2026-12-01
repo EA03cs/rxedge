@@ -25,48 +25,9 @@ class LibraryRepositoryImpl implements LibraryRepository {
   // In-memory working cache
   List<MaterialItemEntity>? _memoryItems;
 
-  static const List<MaterialItemDto> rohtoMaterials = [
-    MaterialItemDto(
-      id: 'mat_rohto_cool_brochure',
-      title: 'Rohto Cool',
-      productName: 'Rohto Cool',
-      category: 'brochure',
-      fileType: 'pdf',
-      fileSizeBytes: 957 * 1024,
-      updatedAt: '2026-11-19T11:00:00Z',
-      badge: 'new',
-      isFavorite: false,
-      isDownloaded: false,
-      viewCount: 180,
-      pageCount: 8,
-      thumbnailUrl: 'assets/images/rohto_cool.png',
-      fileUrl:
-          'https://drive.google.com/file/d/1MYbkjhlgiovvJe7AE_XIGPVhg2YlZZ9l/view?usp=sharing',
-      description: 'Rohto Cool Brochure',
-    ),
-    MaterialItemDto(
-      id: 'mat_rohto_dry_aid_brochure',
-      title: 'Rohto Dry Aid',
-      productName: 'Rohto Dry Aid',
-      category: 'brochure',
-      fileType: 'pdf',
-      fileSizeBytes: 1258291, // 1.2 MB
-      updatedAt: '2026-11-19T12:00:00Z',
-      badge: 'new',
-      isFavorite: false,
-      isDownloaded: false,
-      viewCount: 210,
-      pageCount: 10,
-      thumbnailUrl: 'assets/images/rohto_dry_aid.png',
-      fileUrl:
-          'https://drive.google.com/file/d/1jaenvaltpOhA0x82DN2OHV39twZn9ms-/view?usp=drive_link',
-      description: 'Rohto Dry Aid Brochure & Key Messages',
-    ),
-  ];
 
   List<MaterialItemDto> _ensureRohtoMaterials(List<MaterialItemDto> dtos) {
-    if (dtos.isNotEmpty) return dtos;
-    return rohtoMaterials;
+    return dtos;
   }
 
   LibraryRepositoryImpl({
