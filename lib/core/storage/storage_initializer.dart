@@ -61,7 +61,7 @@ abstract final class StorageInitializer {
     return (stored == 'ar' || stored == 'en') ? stored! : fallback;
   }
 
-  static ThemeMode readInitialThemeMode({ThemeMode fallback = ThemeMode.light}) {
+  static ThemeMode readInitialThemeMode({ThemeMode fallback = ThemeMode.system}) {
     final stored = readPreference(prefThemeModeKey);
     switch (stored) {
       case 'system':
