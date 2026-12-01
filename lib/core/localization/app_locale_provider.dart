@@ -9,9 +9,9 @@ final localeProvider = StateProvider<Locale>((ref) {
   return Locale(StorageInitializer.readInitialLocaleCode());
 });
 
-/// Theme Mode Provider (persisted via StorageInitializer, defaults to light)
+/// Theme Mode Provider (persisted via StorageInitializer, defaults to system/Auto)
 final themeModeProvider = StateProvider<ThemeMode>((ref) {
-  return StorageInitializer.readInitialThemeMode(fallback: ThemeMode.light);
+  return StorageInitializer.readInitialThemeMode(fallback: ThemeMode.system);
 });
 
 /// Offline State Provider for testing / global state
