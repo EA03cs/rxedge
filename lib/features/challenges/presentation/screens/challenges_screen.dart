@@ -60,11 +60,11 @@ class _ChallengesScreenState extends ConsumerState<ChallengesScreen> {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xFFEFF6FF), // Soft ice blue
-              Color(0xFFFEF3C7), // Champagne gold ambient trophy glow
+              Color(0xFFE6F0F8), // Soft ice blue
+              Color(0xFFE6F0F8), // Champagne gold ambient trophy glow
               Color(0xFFF1F7FD),
-              Color(0xFFF8FAFC),
-              Color(0xFFF8FAFC),
+              Color(0xFFF4F7FA),
+              Color(0xFFF4F7FA),
             ],
             stops: [0.0, 0.16, 0.32, 0.55, 1.0],
           ),
@@ -110,7 +110,7 @@ class _ChallengesScreenState extends ConsumerState<ChallengesScreen> {
                               color: Colors.white,
                               shape: BoxShape.circle,
                               border: Border.all(
-                                color: const Color(0xFFE2E8F0),
+                                color: const Color(0xFFD4E2EE),
                                 width: 1.0,
                               ),
                               boxShadow: [
@@ -123,7 +123,7 @@ class _ChallengesScreenState extends ConsumerState<ChallengesScreen> {
                             ),
                             child: IconButton(
                               icon: const Icon(LucideIcons.history, size: 18.0),
-                              color: const Color(0xFF0F172A),
+                              color: const Color(0xFF142433),
                               padding: EdgeInsets.zero,
                               tooltip: l10n.btnHistory,
                               onPressed: () {
@@ -153,7 +153,7 @@ class _ChallengesScreenState extends ConsumerState<ChallengesScreen> {
                                   style: const TextStyle(
                                     fontSize: 27.0,
                                     fontWeight: FontWeight.w800,
-                                    color: Color(0xFF0F172A),
+                                    color: Color(0xFF142433),
                                     letterSpacing: -0.6,
                                   ),
                                 ),
@@ -162,7 +162,7 @@ class _ChallengesScreenState extends ConsumerState<ChallengesScreen> {
                                   'Compete in monthly sprints, test clinical recall, and climb district ranks',
                                   style: TextStyle(
                                     fontSize: 13.0,
-                                    color: Color(0xFF64748B),
+                                    color: Color(0xFF455C72),
                                     height: 1.35,
                                     fontWeight: FontWeight.w400,
                                   ),
@@ -273,7 +273,7 @@ class _ChallengePillTab extends StatelessWidget {
             border: isSelected
                 ? null
                 : Border.all(
-                    color: const Color(0xFFE2E8F0),
+                    color: const Color(0xFFD4E2EE),
                     width: 1.2,
                   ),
             boxShadow: [
@@ -297,13 +297,13 @@ class _ChallengePillTab extends StatelessWidget {
               Icon(
                 icon,
                 size: 15.0,
-                color: isSelected ? Colors.white : const Color(0xFF334155),
+                color: isSelected ? Colors.white : const Color(0xFF142433),
               ),
               const SizedBox(width: 6.0),
               Text(
                 label,
                 style: TextStyle(
-                  color: isSelected ? Colors.white : const Color(0xFF334155),
+                  color: isSelected ? Colors.white : const Color(0xFF142433),
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                   fontSize: 13.0,
                 ),
