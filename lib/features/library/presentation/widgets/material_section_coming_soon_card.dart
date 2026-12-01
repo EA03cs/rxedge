@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
+import '../../../../app/theme/theme.dart';
 
 /// Clean "Coming Soon" & "To be developed later" Card for Material Sections
 ///
@@ -25,13 +26,14 @@ class MaterialSectionComingSoonCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.rxColors;
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(12.0),
         border: Border.all(
-          color: const Color(0xFFD4E2EE),
+          color: colors.border,
           width: 1.0,
         ),
       ),
@@ -63,17 +65,17 @@ class MaterialSectionComingSoonCard extends StatelessWidget {
                   width: 38.0,
                   height: 38.0,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEAF1F7), // Slate 100
+                    color: colors.surfaceMuted, // Slate 100
                     borderRadius: BorderRadius.circular(10.0),
                     border: Border.all(
-                      color: const Color(0xFFD4E2EE),
+                      color: colors.border,
                       width: 1.0,
                     ),
                   ),
                   child: Icon(
                     icon,
                     size: 18.0,
-                    color: const Color(0xFF455C72), // Slate 500
+                    color: colors.textSecondary, // Slate 500
                   ),
                 ),
                 const SizedBox(width: 12.0),
@@ -89,10 +91,10 @@ class MaterialSectionComingSoonCard extends StatelessWidget {
                           Expanded(
                             child: Text(
                               title,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 14.0,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF142433),
+                                color: colors.textPrimary,
                               ),
                             ),
                           ),
@@ -104,19 +106,19 @@ class MaterialSectionComingSoonCard extends StatelessWidget {
                               vertical: 3.0,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFE6F0F8), 
+                              color: colors.primarySoft, 
                               borderRadius: BorderRadius.circular(6.0),
                               border: Border.all(
-                                color: const Color(0xFFD4E2EE),
+                                color: colors.border,
                                 width: 1.0,
                               ),
                             ),
                             child: Text(
                               badgeText,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 10.5,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF005CA8)
+                                color: colors.primary
                               ),
                             ),
                           ),
@@ -125,9 +127,9 @@ class MaterialSectionComingSoonCard extends StatelessWidget {
                       const SizedBox(height: 4.0),
                       Text(
                         message,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12.5,
-                          color: Color(0xFF455C72),
+                          color: colors.textSecondary,
                           height: 1.35,
                           fontWeight: FontWeight.w400,
                         ),
