@@ -69,6 +69,28 @@ void main() {
   }
 
   group('SearchScreen Widget Tests', () {
+    testWidgets('debounces typing, needs 2 chars, one server call', (tester) async {
+      await tester.pumpWidget(buildTestWidget());
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField), 'R');
+      await tester.pump(const Duration(milliseconds: 600));
+      verifyNever(() => mockRepo.search(any()));
+
+      await tester.enterText(find.byType(TextField), 'Ro');
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'Roh');
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.enterText(find.byType(TextField), 'Rohto');
+      await tester.pump(const Duration(milliseconds: 200));
+      verifyNever(() => mockRepo.search(any()));
+
+      await tester.pumpAndSettle();
+      verify(() => mockRepo.search('Rohto')).called(1);
+      verifyNever(() => mockRepo.search('Ro'));
+    });
+
     testWidgets('renders recent searches and suggested topics when query is empty', (tester) async {
       await tester.pumpWidget(buildTestWidget());
       await tester.pumpAndSettle();
