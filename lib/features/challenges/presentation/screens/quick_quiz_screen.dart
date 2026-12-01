@@ -532,7 +532,12 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
           children: [
             // v2 Clear Sight: round close pill, thick progress, n/N counter
             InkWell(
-              onTap: () => Navigator.of(context).pop(),
+              onTap: () {
+                // Leaving mid-submit would drop an attempt the server may
+                // already have accepted.
+                if (_isSubmitting) return;
+                Navigator.of(context).pop();
+              },
               customBorder: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14.0),
               ),
@@ -579,6 +584,8 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
       ),
       body: Column(
         children: [
+          // Hold the system back gesture while the attempt is being graded.
+          PopScope(canPop: !_isSubmitting, child: const SizedBox.shrink()),
           // Question Content
           Expanded(
             child: SingleChildScrollView(

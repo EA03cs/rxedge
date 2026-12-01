@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
@@ -18,6 +20,10 @@ import '../controllers/profile_controller.dart';
 abstract final class _P {
   static const cyan = Color(0xFF2FB8D0);
   static const red = Color(0xFFE8444F);
+
+  /// Largest profile photo accepted, so an oversized camera shot is stopped
+  /// with a plain message instead of a failed upload.
+  static const int maxAvatarBytes = 10 * 1024 * 1024;
 }
 
 /// Profile screen (Clear Sight v2): avatar, credits / rank / badges, company
@@ -885,13 +891,34 @@ class ProfileScreen extends ConsumerWidget {
       if (picked == null || !context.mounted) return;
       final bytes = await picked.readAsBytes();
       if (!context.mounted) return;
+      if (bytes.lengthInBytes > _P.maxAvatarBytes) {
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('That photo is too large. Choose one under 10 MB.'),
+        ));
+        return;
+      }
       final name = picked.name.isEmpty ? 'avatar.jpg' : picked.name;
+
+      // Visible progress that also blocks a second tap while the upload runs.
+      unawaited(showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => const Center(child: CircularProgressIndicator()),
+      ));
+
       final failure = await ref
           .read(profileControllerProvider.notifier)
           .updateAvatar(bytes, name);
-      if (failure != null && context.mounted) {
-        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      if (!context.mounted) return;
+      Navigator.of(context, rootNavigator: true).pop();
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      if (failure != null) {
         context.showFailureSnackBar(failure);
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Profile photo updated.'),
+        ));
       }
     } catch (_) {
       // Picker cancelled or unavailable: leave the profile unchanged.

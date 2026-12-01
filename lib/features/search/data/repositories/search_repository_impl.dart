@@ -1,6 +1,8 @@
 // ignore_for_file: unused_field
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/error/exception_mapper.dart';
+import '../../../../core/error/failures.dart';
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/api_response.dart';
 import '../../../../core/network/dio_client.dart';
@@ -60,8 +62,25 @@ class SearchRepositoryImpl implements SearchRepository {
         if (grouped.isNotEmpty) {
           return Result.success(grouped);
         }
-      } catch (_) {
-        // Server unreachable: show no results (no local fallback).
+      } on DioException catch (e, st) {
+        // A newer query cancelled this one: drop it silently.
+        if (e.type == DioExceptionType.cancel) {
+          return const Result.success({});
+        }
+        // Never report a transport failure as "no results": the rep would
+        // believe the library is empty when the phone is simply offline.
+        final mapped = ExceptionMapper.map(e, st);
+        if (mapped is NetworkFailure) {
+          return const Result.failure(
+            NetworkFailure(
+              debugMessage:
+                  'You are offline. Check your connection and search again.',
+            ),
+          );
+        }
+        return Result.failure(mapped);
+      } catch (e, st) {
+        return Result.failure(ExceptionMapper.map(e, st));
       }
     }
 

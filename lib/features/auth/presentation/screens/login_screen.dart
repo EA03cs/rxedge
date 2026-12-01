@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../../core/widgets/v2_sky_background.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -34,6 +35,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   String? _generalError;
   bool _keepSignedIn = true;
 
+  /// Local re-entry guard: the provider state flips to [AuthAuthenticating] on
+  /// the next frame, which leaves a window where a fast double tap could send
+  /// the same sign-in twice.
+  bool _isSubmitting = false;
+
+  /// Bounds that match the backend contract, so an oversized paste is stopped
+  /// with a plain message instead of a server round trip.
+  static const int _maxUsernameLength = 254;
+  static const int _maxPasswordLength = 128;
+
   @override
   void dispose() {
     _usernameController.dispose();
@@ -42,6 +53,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   Future<void> _submitLogin() async {
+    if (_isSubmitting) return;
     final l10n = context.l10n;
     setState(() {
       _usernameError = null;
@@ -50,16 +62,25 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     });
 
     final username = _usernameController.text.trim();
-    // Never trim a password: leading/trailing spaces can be part of it.
+    // The password is sent exactly as typed: trimming it would silently change
+    // a valid password and fail the sign-in for no visible reason.
     final password = _passwordController.text;
 
     bool hasValidation = false;
     if (username.isEmpty) {
       _usernameError = l10n.usernameRequired;
       hasValidation = true;
+    } else if (username.length > _maxUsernameLength) {
+      _usernameError =
+          'This email is too long. Use $_maxUsernameLength characters or fewer.';
+      hasValidation = true;
     }
     if (password.isEmpty) {
       _passwordError = l10n.passwordRequired;
+      hasValidation = true;
+    } else if (password.length > _maxPasswordLength) {
+      _passwordError =
+          'This password is too long. Use $_maxPasswordLength characters or fewer.';
       hasValidation = true;
     }
 
@@ -69,6 +90,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
 
     FocusScope.of(context).unfocus();
+    setState(() => _isSubmitting = true);
 
     final Failure? failure;
     try {
@@ -82,6 +104,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
+        _isSubmitting = false;
         _generalError = FailureMessageMapper.map(
           context,
           UnknownFailure(debugMessage: e.toString()),
@@ -91,6 +114,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
 
     if (!mounted) return;
+    setState(() => _isSubmitting = false);
 
     final resolvedFailure = failure;
     if (resolvedFailure != null) {
@@ -148,7 +172,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final authState = ref.watch(authControllerProvider);
-    final isLoading = authState is AuthAuthenticating;
+    final isLoading = authState is AuthAuthenticating || _isSubmitting;
 
     // Listen for state change to authenticated and navigate directly to home
     ref.listen<AuthState>(authControllerProvider, (previous, next) {
@@ -299,6 +323,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             errorText: _usernameError,
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.next,
+            maxLength: _maxUsernameLength,
             onChanged: (_) {
               if (_usernameError != null || _generalError != null) {
                 setState(() {
@@ -318,6 +343,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             errorText: _passwordError,
             obscure: true,
             textInputAction: TextInputAction.done,
+            maxLength: _maxPasswordLength,
             onSubmitted: (_) => _submitLogin(),
             onChanged: (_) {
               if (_passwordError != null || _generalError != null) {
@@ -424,6 +450,7 @@ class _V2Field extends StatefulWidget {
   final bool obscure;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
+  final int? maxLength;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
 
@@ -435,6 +462,7 @@ class _V2Field extends StatefulWidget {
     this.obscure = false,
     this.keyboardType,
     this.textInputAction,
+    this.maxLength,
     this.onChanged,
     this.onSubmitted,
   });
@@ -478,6 +506,11 @@ class _V2FieldState extends State<_V2Field> {
                   obscureText: _hidden,
                   keyboardType: widget.keyboardType,
                   textInputAction: widget.textInputAction,
+                  inputFormatters: widget.maxLength == null
+                      ? null
+                      : <TextInputFormatter>[
+                          LengthLimitingTextInputFormatter(widget.maxLength),
+                        ],
                   onChanged: widget.onChanged,
                   onFieldSubmitted: widget.onSubmitted,
                   style: TextStyle(
