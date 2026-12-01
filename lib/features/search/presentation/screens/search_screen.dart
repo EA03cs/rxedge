@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -30,20 +31,36 @@ class SearchScreen extends ConsumerStatefulWidget {
 class _SearchScreenState extends ConsumerState<SearchScreen> {
   final _searchController = TextEditingController();
   String _activeQuery = '';
+  String _typedQuery = '';
+  Timer? _debounce;
+
+  static const _minChars = 2;
+  static const _debounceDelay = Duration(milliseconds: 400);
 
   @override
   void initState() {
     super.initState();
     _searchController.addListener(() {
       final text = _searchController.text.trim();
-      if (text != _activeQuery) {
-        setState(() => _activeQuery = text);
+      if (text == _typedQuery) return;
+      _typedQuery = text;
+      _debounce?.cancel();
+      if (text.length < _minChars) {
+        // Too short to search: back to the empty view, no request.
+        setState(() => _activeQuery = '');
+        return;
       }
+      // Show loading right away, hit the server only after typing pauses.
+      setState(() {});
+      _debounce = Timer(_debounceDelay, () {
+        if (mounted) setState(() => _activeQuery = text);
+      });
     });
   }
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _searchController.dispose();
     super.dispose();
   }
@@ -120,7 +137,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           ),
         ),
       ),
-      body: _activeQuery.isEmpty
+      body: (_typedQuery.length >= _minChars && _typedQuery != _activeQuery)
+          ? const Center(child: CircularProgressIndicator())
+          : _activeQuery.isEmpty
           ? _buildRecentAndSuggestions(context, recentSearchesAsync)
           : _buildSearchResults(context, searchResultsAsync),
     );
