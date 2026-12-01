@@ -153,8 +153,8 @@ class ObjectionQuoteCard extends StatelessWidget {
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                         colors: [
-                          const Color(0xFF00305A).withValues(alpha: 0.78),
-                          const Color(0xFF00305A).withValues(alpha: 0.92),
+                          const Color(0xFF00305A).withValues(alpha: 0.45),
+                          const Color(0xFF00305A).withValues(alpha: 0.65),
                         ],
                       ),
                     ),

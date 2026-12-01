@@ -144,8 +144,8 @@ class HomeBento extends ConsumerWidget {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    context.rxColors.primary.withValues(alpha: 0.15),
-                    const Color(0xFF00305A).withValues(alpha: 0.92),
+                    context.rxColors.primary.withValues(alpha: 0.05),
+                    const Color(0xFF00305A).withValues(alpha: 0.6),
                   ],
                 ),
               ),
@@ -241,8 +241,8 @@ class HomeBento extends ConsumerWidget {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    context.rxColors.primary.withValues(alpha: 0.2),
-                    const Color(0xFF00305A).withValues(alpha: 0.85),
+                    context.rxColors.primary.withValues(alpha: 0.05),
+                    const Color(0xFF00305A).withValues(alpha: 0.55),
                   ],
                 ),
               ),

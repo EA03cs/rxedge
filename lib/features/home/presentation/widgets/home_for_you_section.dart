@@ -28,7 +28,7 @@ class HomeForYouSection extends ConsumerWidget {
     this.recommendedProduct,
   });
 
-  static const _quizAsset = 'assets/images/16-home_tool_voice.jpg';
+  static const _quizAsset = 'assets/images/15-home_tool_quiz.jpg';
   static const _materialAssets = [
     'assets/images/11-home_new_a.jpg',
     'assets/images/12-home_new_b.jpg',
