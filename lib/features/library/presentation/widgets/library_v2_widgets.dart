@@ -144,10 +144,10 @@ class LibraryV2MaterialRow extends StatelessWidget {
                         item.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13.0,
                           fontWeight: FontWeight.w700,
-                          color: kLibInk,
+                          color: isDark ? colors.textPrimary : kLibInk,
                         ),
                       ),
                       const SizedBox(height: 1.0),
