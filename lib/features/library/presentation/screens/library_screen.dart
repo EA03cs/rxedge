@@ -1,9 +1,7 @@
-import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../../../../app/l10n/l10n.dart';
 import '../../../../app/theme/theme.dart';
 import '../../../../core/network/url_resolver.dart';
@@ -23,16 +21,12 @@ import '../widgets/material_section_coming_soon_card.dart';
 import 'edetail_viewer_screen.dart';
 import 'image_viewer_screen.dart';
 import 'pdf_viewer_screen.dart';
+import '../../../../core/utils/in_app_document_url.dart';
 
 /// Marketing Hub / Resource Library Screen
 /// Matches reference design with 3D Folder header, search, pill shortcuts, and material cards
 class LibraryScreen extends ConsumerWidget {
-  final Future<bool> Function(Uri uri, {LaunchMode mode})? externalUrlLauncher;
-
-  const LibraryScreen({
-    super.key,
-    this.externalUrlLauncher,
-  });
+  const LibraryScreen({super.key});
 
   void _openViewer(BuildContext context, MaterialItemEntity item) {
     if (!item.hasFileUrl &&
@@ -48,13 +42,21 @@ class LibraryScreen extends ConsumerWidget {
     }
 
     if (item.isExternalOnlineLink) {
+      // Never leave the app: Drive/Docs links are converted to a direct file
+      // URL and opened in the in-app PDF viewer.
       final resolved = UrlResolver.resolve(item.fileUrl) ?? item.fileUrl!;
-      final uri = Uri.tryParse(resolved);
-      if (uri != null) {
-        final launcher = externalUrlLauncher ?? launchUrl;
-        unawaited(launcher(uri, mode: LaunchMode.externalApplication));
-        return;
-      }
+      final direct = InAppDocumentUrl.toDirect(resolved);
+      Navigator.of(context, rootNavigator: true).push<void>(
+        MaterialPageRoute(
+          builder: (_) => PdfViewerScreen(
+            material: item.copyWith(
+              fileUrl: direct,
+              fileType: MaterialFileType.pdf,
+            ),
+          ),
+        ),
+      );
+      return;
     }
 
     Widget destination;
