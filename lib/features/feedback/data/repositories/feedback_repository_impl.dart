@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/error/exception_mapper.dart';
+import '../../../../core/error/failures.dart';
 import '../../../../core/network/dio_client.dart';
 import '../../../../core/services/logger_service.dart';
 import '../../../../core/storage/local_cache_service.dart';
@@ -94,7 +95,18 @@ class FeedbackRepositoryImpl implements FeedbackRepository {
       await clearDraft(item.type);
 
       return Result.success(domainResult);
-    } catch (e) {
+    } catch (e, st) {
+      final mapped = ExceptionMapper.map(e, st);
+
+      // Only a transport failure means "keep it and send it later". A server
+      // rejection (validation, size, permission, expired session) has to reach
+      // the rep, otherwise the app reports a saved report the server never
+      // accepted and the draft is thrown away.
+      if (mapped is! NetworkFailure) {
+        AppLogger.w('Feedback submission rejected: $mapped');
+        return Result.failure(mapped);
+      }
+
       AppLogger.i('Remote feedback submission failed, saving locally as pending');
 
       final rawClientId = item.clientSubmissionId?.trim();
