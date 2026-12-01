@@ -3,6 +3,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../app/l10n/l10n.dart';
 import '../../../../app/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
+import '../../../../core/network/url_resolver.dart';
 import '../../../../core/utils/in_app_document_url.dart';
 import '../../../library/domain/entities/material_item_entity.dart';
 import '../../../library/presentation/screens/pdf_viewer_screen.dart';
@@ -512,7 +513,7 @@ class _ProductFaqsAndStudiesViewState extends State<ProductFaqsAndStudiesView> {
 
   /// Opens a study file inside the app (never an external app or browser).
   Future<void> _openLink(String url, {String title = 'Supporting study'}) async {
-    final trimmed = url.trim();
+    final trimmed = UrlResolver.resolve(url) ?? '';
     if (!(trimmed.startsWith('http://') || trimmed.startsWith('https://'))) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
