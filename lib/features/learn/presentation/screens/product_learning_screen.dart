@@ -6,9 +6,7 @@ import '../../../../app/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../domain/entities/learning_entities.dart';
 import '../controllers/learn_controller.dart';
-import '../widgets/competitive_handling_view.dart';
-import '../widgets/product_faqs_and_studies_view.dart';
-import '../widgets/product_positioning_view.dart';
+import '../widgets/product_page_v2.dart';
 import 'lesson_screen.dart';
 
 /// Product Learning Screen
@@ -22,7 +20,8 @@ import 'lesson_screen.dart';
 class ProductLearningScreen extends ConsumerWidget {
   final ProductLearningEntity product;
 
-  /// Tab opened first: 0 positioning, 1 competitive, 2 FAQs.
+  /// Section scrolled to first (index into [productPageSections]):
+  /// 0 Overview, 1 Positioning, 2 Messaging, 3 Benefits, 4 Studies, 5 FAQ.
   final int initialTab;
 
   const ProductLearningScreen({
@@ -33,224 +32,15 @@ class ProductLearningScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final colors = context.rxColors;
-    final textTheme = Theme.of(context).textTheme;
-
     // Reactively watch for lesson completion and updates
     final liveProduct = ref.watch(productLearningDetailProvider(product.id)) ?? product;
 
-    return DefaultTabController(
-      length: 3,
-      initialIndex: initialTab.clamp(0, 2),
-      child: AppScaffold(
-        appBar: AppBar(
-          centerTitle: true,
-          title: Text(
-            l10n.learnTitle,
-            style: textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: colors.textPrimary,
-            ),
-          ),
-          actions: [
-            IconButton(
-              icon: const Icon(LucideIcons.listOrdered, size: 22.0),
-              tooltip: l10n.lessonModulesLabel,
-              onPressed: () => _openLessonsSheet(context, liveProduct),
-            ),
-            const SizedBox(width: RxSpacing.s8),
-          ],
-          bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(52.0),
-            child: Padding(
-              padding: const EdgeInsetsDirectional.only(bottom: 8.0),
-              child: TabBar(
-                isScrollable: true,
-                tabAlignment: TabAlignment.start,
-                dividerColor: Colors.transparent,
-                indicatorSize: TabBarIndicatorSize.tab,
-                indicator: BoxDecoration(
-                  color: colors.primary,
-                  borderRadius: BorderRadius.circular(20.0),
-                ),
-                splashBorderRadius: BorderRadius.circular(20.0),
-                labelColor: Colors.white,
-                unselectedLabelColor: colors.textSecondary,
-                labelStyle: textTheme.labelLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-                unselectedLabelStyle: textTheme.labelLarge?.copyWith(
-                  fontWeight: FontWeight.w500,
-                ),
-                padding: const EdgeInsetsDirectional.symmetric(
-                  horizontal: RxSpacing.s16,
-                ),
-                labelPadding: const EdgeInsets.symmetric(horizontal: 14.0),
-                tabs: [
-                  Tab(height: 36.0, text: l10n.tabPositioning),
-                  Tab(height: 36.0, text: l10n.tabCompetitive),
-                  Tab(height: 36.0, text: l10n.tabFaqs),
-                ],
-              ),
-            ),
-          ),
-        ),
-        body: Column(
-          children: [
-            // Top Product Summary Strip
-            Container(
-              margin: const EdgeInsetsDirectional.fromSTEB(
-                RxSpacing.s16,
-                RxSpacing.s4,
-                RxSpacing.s16,
-                RxSpacing.s8,
-              ),
-              padding: const EdgeInsetsDirectional.all(RxSpacing.s12),
-              decoration: BoxDecoration(
-                color: colors.surface,
-                borderRadius: BorderRadius.circular(18.0),
-                border: Border.all(
-                  color: colors.border,
-                  width: RxShadows.hairlineBorderWidth,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF005CA8).withValues(alpha: 0.08),
-                    blurRadius: 14.0,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: colors.border.withValues(alpha: 0.6),
-                        width: RxShadows.hairlineBorderWidth,
-                      ),
-                    ),
-                    child: RxNetworkImage(
-                      imageUrl: liveProduct.boxImageUrl,
-                      fallbackAsset: liveProduct.defaultAssetBanner,
-                      width: 58,
-                      height: 44,
-                      borderRadius: BorderRadius.circular(7),
-                      fit: BoxFit.cover,
-                      fallbackIcon: LucideIcons.pill,
-                    ),
-                  ),
-                  const SizedBox(width: RxSpacing.s12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          liveProduct.name,
-                          style: RxTypography.display(
-                            19.0,
-                            color: const Color(0xFF00467F),
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 2.0),
-                        Text(
-                          liveProduct.therapeuticArea,
-                          style: textTheme.bodySmall?.copyWith(
-                            color: colors.textSecondary,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        const SizedBox(height: 2.0),
-                        Text(
-                          liveProduct.totalLessonsCount > 0
-                              ? l10n.lessonsCompleted(
-                                  liveProduct.completedLessonsCount,
-                                  liveProduct.totalLessonsCount,
-                                )
-                              : 'Modules in prep',
-                          style: textTheme.labelMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: liveProduct.totalLessonsCount > 0
-                                ? colors.textPrimary
-                                : colors.textTertiary,
-                          ),
-                        ),
-                        const SizedBox(height: RxSpacing.s6),
-                        OutlinedButton.icon(
-                          onPressed: () =>
-                              _openLessonsSheet(context, liveProduct),
-                          style: OutlinedButton.styleFrom(
-                            backgroundColor: colors.surface,
-                            foregroundColor: colors.primary,
-                            side: BorderSide(
-                              color: colors.border,
-                              width: RxShadows.hairlineBorderWidth,
-                            ),
-                            shape: const RoundedRectangleBorder(
-                              borderRadius: RxRadii.borderButton,
-                            ),
-                            padding: const EdgeInsetsDirectional.symmetric(
-                              horizontal: RxSpacing.s12,
-                              vertical: RxSpacing.s6,
-                            ),
-                            minimumSize: const Size(0, 32.0),
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          ),
-                          icon: const Icon(LucideIcons.bookOpen, size: 14.0),
-                          label: Text(
-                            l10n.lessonsTabLabel,
-                            style: textTheme.labelSmall?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: colors.primary,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: RxSpacing.s8),
-                  ProgressRing(
-                    value: liveProduct.progress,
-                    size: 38.0,
-                    strokeWidth: 3.5,
-                    center: Text(
-                      '${(liveProduct.progress * 100).toInt()}%',
-                      style: textTheme.labelSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 9.0,
-                        color: colors.primary,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // Tab Views
-            Expanded(
-              child: TabBarView(
-                children: [
-                  // Tab 1: Product Positioning
-                  ProductPositioningView(
-                    positioning: liveProduct.positioning,
-                    productOverview: liveProduct.productOverview,
-                    packShotAsset: liveProduct.defaultAssetBanner,
-                    productName: liveProduct.name,
-                  ),
-
-                  // Tab 2: Competitive Handling
-                  CompetitiveHandlingView(competitors: liveProduct.competitors),
-
-                  // Tab 3: FAQs & Supporting Studies (Module 1 Specification)
-                  ProductFaqsAndStudiesView(product: liveProduct),
-                ],
-              ),
-            ),
-          ],
+    return AppScaffold(
+      body: SafeArea(
+        child: ProductPageV2(
+          product: liveProduct,
+          initialSection: initialTab,
+          onLessons: () => _openLessonsSheet(context, liveProduct),
         ),
       ),
     );

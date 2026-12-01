@@ -13,8 +13,11 @@ void main() {
     positioning: ProductPositioningEntity(
       keyMessage: 'Fast acting, long lasting relief for dry eye',
       targetDoctors: ['Ophthalmologists', 'Optometrists'],
-      targetPatient: 'Patients with severe Dryness including Meibomian Gland Dysfunction (MGD)',
-      keyBenefits: ['Unique with all the ingredients especially Menthol and Sesame oil.'],
+      targetPatient:
+          'Patients with severe Dryness including Meibomian Gland Dysfunction (MGD)',
+      keyBenefits: [
+        'Unique with all the ingredients especially Menthol and Sesame oil.',
+      ],
       dosageHighlights: ['Convenient 10 ml container.'],
       proofPoints: ['Relieves symptoms up to 12 hours.'],
     ),
@@ -43,12 +46,14 @@ void main() {
       ProductFaqEntity(
         id: 'faq_1',
         question: 'What does TEARSHIELD TECHNOLOGY mean?',
-        answer: 'Restores and lubricates the natural tear film for long-lasting relief.',
+        answer:
+            'Restores and lubricates the natural tear film for long-lasting relief.',
       ),
       ProductFaqEntity(
         id: 'faq_2',
         question: 'Why do you use Menthol?',
-        answer: 'Menthol stimulates the meibomian glands, making it suitable for MGD.',
+        answer:
+            'Menthol stimulates the meibomian glands, making it suitable for MGD.',
       ),
     ],
   );
@@ -65,80 +70,87 @@ void main() {
     );
   }
 
-  group('ProductLearningScreen Automated Tests (Module 1: Product Navigator)', () {
-    testWidgets('renders 3 tabs and displays Target Patient card in Positioning tab', (tester) async {
+  void tall(WidgetTester tester) {
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+  }
+
+  group('ProductLearningScreen (v2 single scrolling page)', () {
+    testWidgets('renders hero, section chips and the sheet sections', (
+      tester,
+    ) async {
+      tall(tester);
       await tester.pumpWidget(buildEnglishScreen());
       await tester.pumpAndSettle();
 
-      // Product Title
       expect(find.text('Rohto Dry Aid'), findsWidgets);
-
-      // 3 Tabs in English
-      expect(find.text('Product Positioning'), findsOneWidget);
-      expect(find.text('Competitive Handling'), findsOneWidget);
-      expect(find.text('FAQs & Studies'), findsOneWidget);
-
-      // Target Patient card from Excel
-      expect(find.text('Target Patient'), findsOneWidget);
+      for (final c in [
+        'Overview',
+        'Positioning',
+        'Messaging',
+        'Benefits',
+        'Studies',
+      ]) {
+        expect(find.text(c), findsOneWidget);
+      }
+      expect(find.text('PACK SHOT'), findsOneWidget);
+      expect(find.text('KEY POSITIONING'), findsOneWidget);
+      expect(find.text('TARGET PATIENT'), findsOneWidget);
       expect(
-        find.text('Patients with severe Dryness including Meibomian Gland Dysfunction (MGD)'),
+        find.text(
+          'Patients with severe Dryness including Meibomian Gland Dysfunction (MGD)',
+        ),
         findsOneWidget,
       );
-
-      // Key Benefits
-      expect(find.text('Key Benefits'), findsOneWidget);
+      expect(find.text('KEY BENEFITS'), findsOneWidget);
       expect(
-        find.text('Unique with all the ingredients especially Menthol and Sesame oil.'),
+        find.text(
+          'Unique with all the ingredients especially Menthol and Sesame oil.',
+        ),
         findsOneWidget,
       );
     });
 
-    testWidgets('switching to FAQs & Studies tab renders packshots, studies, and expandable FAQs',
-        (tester) async {
-      // Taller viewport: the v2 summary card is taller, so FAQ answers would
-      // otherwise sit below the lazily built fold.
-      tester.view.physicalSize = const Size(800, 1800);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+    testWidgets('renders studies and expandable FAQs', (tester) async {
+      tall(tester);
       await tester.pumpWidget(buildEnglishScreen());
       await tester.pumpAndSettle();
 
-      // Tap on the 3rd tab: 'FAQs & Studies'
-      await tester.tap(find.text('FAQs & Studies'));
-      await tester.pumpAndSettle();
-
-      // Verify Packshots gallery section
-      expect(find.text('Pack Shots'), findsOneWidget);
-      expect(find.text('Front Packshot'), findsOneWidget);
-      expect(find.text('Bottle Packshot'), findsOneWidget);
-
-      // Verify Supporting Studies section
-      expect(find.text('Supporting Clinical Studies'), findsOneWidget);
+      expect(find.text('SUPPORTING STUDIES'), findsOneWidget);
       expect(
         find.text('Clinical Evaluation of Rohto Dry Aid vs Systane Ultra'),
         findsOneWidget,
       );
       expect(find.byTooltip('Open Study'), findsOneWidget);
 
-      // Verify Clinical FAQs section
-      expect(find.text('Frequently Asked Questions'), findsOneWidget);
-      expect(find.text('What does TEARSHIELD TECHNOLOGY mean?'), findsOneWidget);
-      expect(find.text('Why do you use Menthol?'), findsOneWidget);
-
-      // Expand first FAQ
-      await tester.tap(find.text('What does TEARSHIELD TECHNOLOGY mean?'));
-      await tester.pumpAndSettle();
-
-      // Verify Answer is revealed
+      expect(find.text('FAQ \u00b7 2 QUESTIONS'), findsOneWidget);
       expect(
-        find.text('Restores and lubricates the natural tear film for long-lasting relief.'),
+        find.text('1. What does TEARSHIELD TECHNOLOGY mean?'),
+        findsOneWidget,
+      );
+      // First FAQ starts open.
+      expect(
+        find.text(
+          'Restores and lubricates the natural tear film for long-lasting relief.',
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('2. Why do you use Menthol?'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          'Menthol stimulates the meibomian glands, making it suitable for MGD.',
+        ),
         findsOneWidget,
       );
     });
 
-    testWidgets('renders Studies will be added placeholder without Open Study icon when fileUrl is empty',
-        (tester) async {
+    testWidgets('study without a file shows no Open Study icon', (
+      tester,
+    ) async {
+      tall(tester);
       final placeholderProduct = sampleRohtoProduct.copyWith(
         supportingStudies: const [
           SupportingStudyEntity(
@@ -148,7 +160,6 @@ void main() {
           ),
         ],
       );
-
       await tester.pumpWidget(
         ProviderScope(
           child: MaterialApp(
@@ -162,11 +173,17 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('FAQs & Studies'));
-      await tester.pumpAndSettle();
-
       expect(find.text('Studies will be added'), findsOneWidget);
       expect(find.byTooltip('Open Study'), findsNothing);
+    });
+
+    testWidgets('chip tap keeps the page on that section', (tester) async {
+      tall(tester);
+      await tester.pumpWidget(buildEnglishScreen());
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Benefits'));
+      await tester.pumpAndSettle();
+      expect(find.text('KEY BENEFITS'), findsOneWidget);
     });
   });
 }

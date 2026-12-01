@@ -145,8 +145,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // Should be on ProductLearningScreen
-      expect(find.text('Product Positioning'), findsOneWidget);
-      expect(find.text('Competitive Handling'), findsOneWidget);
+      expect(find.text('KEY POSITIONING'), findsOneWidget);
+      expect(find.text('PACK SHOT'), findsOneWidget);
     });
 
     testWidgets('filtering products via search bar updates list dynamically', (tester) async {
