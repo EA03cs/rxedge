@@ -5,7 +5,8 @@ import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../app/router/app_router.dart';
 import '../../../../app/theme/theme.dart';
 import '../../../../core/widgets/mentholatum_logo.dart';
-import '../../../../core/widgets/product_visual.dart';
+import 'home_bento.dart';
+import '../../domain/entities/home_dashboard_entity.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../notifications/presentation/controllers/notifications_controller.dart';
 
@@ -16,7 +17,40 @@ class HomeHeader extends ConsumerWidget {
   /// Product shown in the hero. Any product works: uses its image when it has one, else a generic fallback.
   final String? productName;
   final String? productImageUrl;
-  const HomeHeader({super.key, this.productName, this.productImageUrl});
+
+  /// Dashboard-managed header photo (first HomeBanner). Null -> gradient + product visual.
+  final String? bannerImageUrl;
+
+  /// Rep stats shown as three chips under the greeting.
+  final RepStatsEntity? stats;
+  const HomeHeader({
+    super.key,
+    this.productName,
+    this.productImageUrl,
+    this.bannerImageUrl,
+    this.stats,
+  });
+
+  static const _weekdays = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+  static const _months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+  String _dateLine() {
+    final d = DateTime.now();
+    return '${_weekdays[d.weekday - 1]}, ${d.day} ${_months[d.month - 1]}';
+  }
+
+  Widget _chip(String text) => Container(
+        padding: const EdgeInsetsDirectional.symmetric(horizontal: 12, vertical: 7),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.18),
+          borderRadius: RxRadii.borderPill,
+          border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
+        ),
+        child: Text(
+          text,
+          style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+        ),
+      );
 
   String _getSalutation(BuildContext context) {
     final hour = DateTime.now().hour;
@@ -68,30 +102,21 @@ class HomeHeader extends ConsumerWidget {
       clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
-          // Soft glow behind the product.
-          PositionedDirectional(
-            end: -40,
-            top: 20,
-            child: Container(
-              width: 220,
-              height: 220,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(colors: [
-                  Colors.white.withValues(alpha: 0.28),
-                  Colors.white.withValues(alpha: 0.0),
-                ]),
-              ),
-            ),
+          Positioned.fill(
+            child: HomePhoto(url: bannerImageUrl, asset: 'assets/images/home_header.jpg'),
           ),
-          PositionedDirectional(
-            end: 18,
-            top: 52,
-            child: ProductVisual(
-              name: productName ?? '',
-              imageUrl: productImageUrl,
-              height: 150,
-              rotation: 0.22,
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    const Color(0xFF005CA8).withValues(alpha: 0.55),
+                    const Color(0xFF00467F).withValues(alpha: 0.9),
+                  ],
+                ),
+              ),
             ),
           ),
           SafeArea(
@@ -184,37 +209,41 @@ class HomeHeader extends ConsumerWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: RxSpacing.s24),
-                  SizedBox(
-                    width: 220,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          salutation,
-                          style: textTheme.headlineSmall?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 26,
-                            letterSpacing: -0.6,
-                            height: 1.12,
-                          ),
-                        ),
-                        Text(
-                          firstName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: textTheme.headlineSmall?.copyWith(
-                            color: Colors.white.withValues(alpha: 0.65),
-                            fontWeight: FontWeight.w400,
-                            fontSize: 26,
-                            letterSpacing: -0.6,
-                            height: 1.12,
-                          ),
-                        ),
-                      ],
+                  const SizedBox(height: RxSpacing.s20),
+                  Text(
+                    _dateLine(),
+                    style: textTheme.bodySmall?.copyWith(
+                      color: Colors.white.withValues(alpha: 0.85),
+                      fontSize: 12,
                     ),
                   ),
+                  const SizedBox(height: RxSpacing.s8),
+                  Text(
+                    salutation,
+                    style: RxTypography.display(30, color: Colors.white),
+                  ),
+                  Text(
+                    firstName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: RxTypography.display(
+                      30,
+                      color: Colors.white.withValues(alpha: 0.75),
+                      weight: FontWeight.w400,
+                    ),
+                  ),
+                  if (stats != null) ...[
+                    const SizedBox(height: RxSpacing.s14),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        _chip('${stats!.completedLessons} lessons'),
+                        _chip('${stats!.quizzesCompleted} quiz'),
+                        _chip('${stats!.streakDays}-day streak'),
+                      ],
+                    ),
+                  ],
                 ],
               ),
             ),
