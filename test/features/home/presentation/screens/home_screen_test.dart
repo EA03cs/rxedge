@@ -165,11 +165,14 @@ void main() {
       expect(find.text('Core Portfolio Modules'), findsNothing);
 
       // 7. What's new section
-      expect(find.text("What's New"), findsOneWidget);
+      expect(find.text('For you', findRichText: true), findsOneWidget);
+      expect(find.text('Quick Quiz'), findsOneWidget);
+      expect(find.text('Visual Aid'), findsOneWidget);
+      expect(find.text('Log Voice'), findsOneWidget);
       expect(find.text('AtorvaCare Phase IV Renal Safety Sub-study'), findsOneWidget);
       expect(find.text('Cardura XL 2026 Dosing & Titration Monograph'), findsOneWidget);
-      expect(find.text('NEW'), findsOneWidget);
-      expect(find.text('UPDATED'), findsOneWidget);
+      expect(find.text('New'), findsOneWidget);
+      expect(find.text('Updated'), findsWidgets);
 
       // 8. Stats moved to Profile in Home v3
       expect(find.text('Challenge Marks'), findsNothing);
