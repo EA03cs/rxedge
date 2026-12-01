@@ -25,6 +25,16 @@ class MonthlyChallengeView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
 
+    // The server returns no active challenge: show an empty state, never a
+    // placeholder sprint.
+    if (challenge.id == 'none' || challenge.title.isEmpty) {
+      return const EmptyState(
+        icon: LucideIcons.trophy,
+        title: 'No active challenge',
+        description: 'A new monthly challenge will appear here when it starts.',
+      );
+    }
+
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
       padding: const EdgeInsetsDirectional.fromSTEB(16.0, 4.0, 16.0, 24.0),
