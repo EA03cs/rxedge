@@ -2117,4 +2117,97 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileDark => 'Dark';
+
+  @override
+  String get repVoiceSubtitle => 'What did you hear in the field?';
+
+  @override
+  String get repVoiceObjectionTitle => 'Drs. Objection';
+
+  @override
+  String get repVoiceObjectionDesc => 'A real objection from a doctor';
+
+  @override
+  String get repVoiceCompetitorTitle => 'Competitors Activities';
+
+  @override
+  String get repVoiceCompetitorDesc => 'A competitor claim or activity you saw';
+
+  @override
+  String get repVoiceMySubmissions => 'MY SUBMISSIONS';
+
+  @override
+  String get repVoiceHowItWorks => 'HOW IT WORKS';
+
+  @override
+  String get repVoiceStep1 =>
+      '1. Choose Drs. Objection or Competitors Activities';
+
+  @override
+  String get repVoiceStep2 => '2. Describe it in the free-text box';
+
+  @override
+  String get repVoiceStep3 => '3. Attach a photo (optional)';
+
+  @override
+  String get repVoiceStep4 => '4. Submit';
+
+  @override
+  String get repVoiceListPrivacy =>
+      'Submissions and photos are only visible to authorized personnel.';
+
+  @override
+  String get repVoiceSeen => 'Seen';
+
+  @override
+  String get repVoiceAnswered => 'Answered ✓';
+
+  @override
+  String get repVoiceToday => 'Today';
+
+  @override
+  String get repVoiceYesterday => 'Yesterday';
+
+  @override
+  String repVoiceDaysAgo(int count) {
+    return '$count days ago';
+  }
+
+  @override
+  String get repVoiceStepChoose => '1 · CHOOSE AN OPTION';
+
+  @override
+  String get repVoiceStepDescribe => '2 · PLEASE DESCRIBE OBJECTION/ACTIVITY';
+
+  @override
+  String get repVoiceStepPhoto => '3 · ATTACH A PHOTO (OPTIONAL)';
+
+  @override
+  String get repVoiceAdd => 'Add';
+
+  @override
+  String get repVoicePhotoPrivacy =>
+      'Only authorized personnel can see your submission and photo.';
+
+  @override
+  String get repVoiceSubmit => '4 · Submit';
+
+  @override
+  String get repVoiceSubmittedTitle => 'Submitted, thank you';
+
+  @override
+  String get repVoiceSubmittedSubtitle =>
+      'Your submission was sent. Only authorized personnel can see it.';
+
+  @override
+  String get repVoiceStatusLabel => 'Status';
+
+  @override
+  String get repVoiceBackToRepVoice => 'Back to Rep Voice';
+
+  @override
+  String get repVoiceSendAnother => 'Send another';
+
+  @override
+  String get repVoiceTakePhoto => 'Take photo with camera';
 }
