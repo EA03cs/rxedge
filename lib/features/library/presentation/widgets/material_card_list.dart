@@ -118,12 +118,16 @@ class MaterialCardList extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Text(
-                        item.productName,
-                        style: textTheme.labelSmall?.copyWith(
-                          color: colors.primary,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 11.0,
+                      Flexible(
+                        child: Text(
+                          item.productName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.labelSmall?.copyWith(
+                            color: colors.primary,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 11.0,
+                          ),
                         ),
                       ),
                       if (item.badge == MaterialBadge.newRelease) ...[
@@ -156,11 +160,15 @@ class MaterialCardList extends StatelessWidget {
                   const SizedBox(height: RxSpacing.s4),
                   Row(
                     children: [
-                      Text(
-                        '${item.formattedSize} • ${_formatDate(context, item.updatedAt)}',
-                        style: textTheme.bodySmall?.copyWith(
-                          color: colors.textSecondary,
-                          fontSize: 11.0,
+                      Flexible(
+                        child: Text(
+                          '${item.formattedSize} • ${_formatDate(context, item.updatedAt)}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.bodySmall?.copyWith(
+                            color: colors.textSecondary,
+                            fontSize: 11.0,
+                          ),
                         ),
                       ),
                       if (item.isDownloaded) ...[

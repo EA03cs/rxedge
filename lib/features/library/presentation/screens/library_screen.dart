@@ -256,60 +256,27 @@ class LibraryScreen extends ConsumerWidget {
                         ),
                       ),
 
-                    // 3. Hero header: title + quarterly note + product visual
+                    // 3. v2 Clear Sight header: serif title + short subtitle on the backdrop
                     SliverToBoxAdapter(
                       child: Padding(
-                        padding: const EdgeInsetsDirectional.fromSTEB(16.0, 4.0, 16.0, 16.0),
-                        child: Container(
-                          padding: const EdgeInsetsDirectional.fromSTEB(20.0, 18.0, 12.0, 18.0),
-                          decoration: BoxDecoration(
-                            borderRadius: RxRadii.borderHero,
-                            gradient: const RadialGradient(
-                              center: Alignment(0.9, -0.9),
-                              radius: 1.6,
-                              colors: [Color(0xFF2F8FD6), Color(0xFF0A6FBC), Color(0xFF005CA8), Color(0xFF00467F)],
-                              stops: [0.0, 0.38, 0.62, 1.0],
+                        padding: const EdgeInsetsDirectional.fromSTEB(20.0, 6.0, 20.0, 16.0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.libraryTitle,
+                              style: RxTypography.display(28.0, color: const Color(0xFF00467F)),
                             ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(0xFF00386E).withValues(alpha: 0.22),
-                                blurRadius: 24.0,
-                                offset: const Offset(0, 10),
+                            const SizedBox(height: 4.0),
+                            Text(
+                              l10n.materialsUpdatedQuarterly,
+                              style: TextStyle(
+                                fontSize: 13.0,
+                                color: colors.textSecondary,
+                                height: 1.35,
                               ),
-                            ],
-                          ),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      l10n.libraryTitle,
-                                      style: RxTypography.display(26.0, color: Colors.white),
-                                    ),
-                                    const SizedBox(height: 6.0),
-                                    Text(
-                                      l10n.materialsUpdatedQuarterly,
-                                      style: TextStyle(
-                                        fontSize: 13.0,
-                                        color: Colors.white.withValues(alpha: 0.78),
-                                        height: 1.35,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: 8.0),
-                              ProductVisual(
-                                name: state.selectedProduct?.toString() ?? '',
-                                height: 96.0,
-                                rotation: 0.14,
-                              ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -585,11 +552,12 @@ class LibraryScreen extends ConsumerWidget {
           child: Row(
             children: [
               Text(
-                sectionTitle,
+                sectionTitle.toUpperCase(),
                 style: const TextStyle(
-                  fontSize: 16.0,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF142433),
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.8,
+                  color: Color(0xFF455C72),
                 ),
               ),
               const SizedBox(width: 8.0),
