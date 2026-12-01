@@ -164,37 +164,42 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
 
     return RxBackdrop(
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        resizeToAvoidBottomInset: true,
-        body: SafeArea(
-          bottom: false,
-          child: SingleChildScrollView(
-            child: Column(
-              children: [
-                const SizedBox(height: 14.0),
-                const Center(child: MentholatumLogo(height: 40.0)),
-                const SizedBox(height: 72.0),
-                Text(
-                  _tagline,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontFamily: RxTypography.fontInter,
-                    fontSize: 12.0,
-                    color: _LoginPalette.muted,
-                  ),
+      child: Stack(
+        children: [
+          const Positioned.fill(child: _LoginHeroGlow()),
+          Scaffold(
+            backgroundColor: Colors.transparent,
+            resizeToAvoidBottomInset: true,
+            body: SafeArea(
+              bottom: false,
+              child: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    const SizedBox(height: 14.0),
+                    const Center(child: MentholatumLogo(height: 40.0)),
+                    const SizedBox(height: 56.0),
+                    Text(
+                      _tagline,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontFamily: RxTypography.fontInter,
+                        fontSize: 12.0,
+                        color: _LoginPalette.muted,
+                      ),
+                    ),
+                    const SizedBox(height: 92.0),
+                    _buildCard(
+                      context,
+                      l10n,
+                      isLoading: isLoading,
+                      sessionExpiredNotice: sessionExpiredNotice,
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 92.0),
-                _buildCard(
-                  context,
-                  l10n,
-                  isLoading: isLoading,
-                  sessionExpiredNotice: sessionExpiredNotice,
-                ),
-              ],
+              ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -209,7 +214,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(18.0, 22.0, 18.0, 16.0),
+      padding: const EdgeInsets.fromLTRB(18.0, 18.0, 18.0, 12.0),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.92),
         borderRadius: BorderRadius.circular(18.0),
@@ -242,7 +247,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               color: _LoginPalette.muted,
             ),
           ),
-          const SizedBox(height: 16.0),
+          const SizedBox(height: 12.0),
           if (sessionExpiredNotice != null) ...[
             _notice(sessionExpiredNotice, LucideIcons.alertTriangle),
             const SizedBox(height: 12.0),
@@ -269,7 +274,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               }
             },
           ),
-          const SizedBox(height: 14.0),
+          const SizedBox(height: 10.0),
           _fieldLabel(l10n.passwordLabel),
           const SizedBox(height: 6.0),
           _V2Field(
@@ -289,13 +294,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               }
             },
           ),
-          const SizedBox(height: 18.0),
+          const SizedBox(height: 14.0),
           _SignInButton(
             label: l10n.signIn,
             isLoading: isLoading,
             onPressed: isLoading ? null : _submitLogin,
           ),
-          const SizedBox(height: 14.0),
+          const SizedBox(height: 10.0),
           Center(
             child: InkWell(
               onTap: () => context.push(AppRoutes.forgotPassword),
@@ -336,14 +341,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   Widget _fieldLabel(String text) => Text(
-        text,
-        style: const TextStyle(
-          fontFamily: RxTypography.fontInter,
-          fontSize: 11.5,
-          fontWeight: FontWeight.w600,
-          color: _LoginPalette.ink,
-        ),
-      );
+    text,
+    style: const TextStyle(
+      fontFamily: RxTypography.fontInter,
+      fontSize: 11.5,
+      fontWeight: FontWeight.w600,
+      color: _LoginPalette.ink,
+    ),
+  );
 
   Widget _notice(String text, IconData icon) {
     return Container(
@@ -511,7 +516,7 @@ class _SignInButton extends StatelessWidget {
       child: GestureDetector(
         onTap: onPressed,
         child: Container(
-          height: 42.0,
+          height: 40.0,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16.0),
             gradient: const LinearGradient(
@@ -556,6 +561,55 @@ class _SignInButton extends StatelessWidget {
                   ],
                 ),
         ),
+      ),
+    );
+  }
+}
+
+/// Blue hero wash with the cyan glow on the right, as in the v2 login frame.
+class _LoginHeroGlow extends StatelessWidget {
+  const _LoginHeroGlow();
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: Stack(
+        children: [
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 0,
+            height: 300,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    const Color(0xFFB4DAF5),
+                    const Color(0xFFB4DAF5).withValues(alpha: 0.0),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            right: -90,
+            top: 120,
+            width: 300,
+            height: 300,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  colors: [
+                    const Color(0xFF8EDCEC).withValues(alpha: 0.95),
+                    const Color(0xFF8EDCEC).withValues(alpha: 0.0),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
