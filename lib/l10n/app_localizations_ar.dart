@@ -2046,4 +2046,68 @@ class AppLocalizationsAr extends AppLocalizations {
   String libraryV2FooterNoteWithDate(String month) {
     return 'تُحدَّث المواد كل ربع سنة. آخر تحديث: $month.';
   }
+
+  @override
+  String get loginWelcomeBack => 'مرحبًا بعودتك';
+
+  @override
+  String get loginSubtitleV2 =>
+      'سجّل الدخول بالحساب الذي أنشأه لك فريق التسويق.';
+
+  @override
+  String get loginWorkEmail => 'البريد الإلكتروني للعمل';
+
+  @override
+  String get loginEmailHint => 'name@company.com';
+
+  @override
+  String get loginPasswordHintV2 => 'كلمة المرور';
+
+  @override
+  String get loginForgotV2 => 'نسيتها؟ اطلب من مشرفك إعادة تعيينها.';
+
+  @override
+  String get loginTagline => 'ميزتك في كل زيارة طبيب';
+
+  @override
+  String get profileCredits => 'النقاط';
+
+  @override
+  String get profileRank => 'الترتيب';
+
+  @override
+  String get profileBadges => 'الشارات';
+
+  @override
+  String get profileCompanyRanking => 'ترتيب الشركة';
+
+  @override
+  String get profileYou => 'أنت';
+
+  @override
+  String get profileLanguage => 'اللغة';
+
+  @override
+  String get profileNotifications => 'الإشعارات';
+
+  @override
+  String get profileDarkMode => 'الوضع الداكن';
+
+  @override
+  String get profileContactMarketing => 'تواصل مع التسويق';
+
+  @override
+  String get profileOn => 'مفعّل';
+
+  @override
+  String get profileOff => 'متوقف';
+
+  @override
+  String get profileAuto => 'تلقائي';
+
+  @override
+  String get profileLight => 'فاتح';
+
+  @override
+  String get profileDark => 'داكن';
 }
