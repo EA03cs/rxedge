@@ -4,6 +4,8 @@ import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../app/l10n/l10n.dart';
 import '../../../../app/theme/theme.dart';
 import '../../../../core/localization/app_locale_provider.dart';
+import '../../../../core/settings/app_settings_model.dart';
+import '../../../../core/settings/app_settings_provider.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
@@ -385,7 +387,7 @@ class ProfileScreen extends ConsumerWidget {
               size: 16.0,
               color: _P.label,
             ),
-            onTap: () => _showContactMarketingModal(context),
+            onTap: () => _showContactMarketingModal(context, ref),
           ),
         ],
       ),
@@ -715,8 +717,10 @@ class ProfileScreen extends ConsumerWidget {
     );
   }
 
-  void _showContactMarketingModal(BuildContext context) {
+  void _showContactMarketingModal(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final contact = ref.read(appSettingsProvider).valueOrNull?.contactMarketing ??
+        const ContactMarketing();
     final textTheme = Theme.of(context).textTheme;
     final colors = context.rxColors;
 
@@ -738,33 +742,45 @@ class ProfileScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: RxSpacing.s12),
-              Row(
-                children: [
-                  Icon(LucideIcons.mail, size: 18.0, color: colors.primary),
-                  const SizedBox(width: RxSpacing.s10),
-                  Text(
-                    l10n.contactMarketingEmail,
-                    style: textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: colors.textPrimary,
+              if (contact.isEmpty)
+                Text(
+                  l10n.noMaterialAvailableYet,
+                  style: textTheme.bodyMedium?.copyWith(color: colors.textSecondary),
+                ),
+              if (contact.email.isNotEmpty)
+                Row(
+                  children: [
+                    Icon(LucideIcons.mail, size: 18.0, color: colors.primary),
+                    const SizedBox(width: RxSpacing.s10),
+                    Flexible(
+                      child: Text(
+                        contact.email,
+                        style: textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: colors.textPrimary,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: RxSpacing.s8),
-              Row(
-                children: [
-                  Icon(LucideIcons.phone, size: 18.0, color: colors.primary),
-                  const SizedBox(width: RxSpacing.s10),
-                  Text(
-                    l10n.contactMarketingPhone,
-                    style: textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: colors.textPrimary,
+                  ],
+                ),
+              if (contact.email.isNotEmpty && contact.phone.isNotEmpty)
+                const SizedBox(height: RxSpacing.s8),
+              if (contact.phone.isNotEmpty)
+                Row(
+                  children: [
+                    Icon(LucideIcons.phone, size: 18.0, color: colors.primary),
+                    const SizedBox(width: RxSpacing.s10),
+                    Flexible(
+                      child: Text(
+                        contact.phone,
+                        style: textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: colors.textPrimary,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
               const SizedBox(height: RxSpacing.s16),
               AppButton(
                 text: l10n.btnClose,

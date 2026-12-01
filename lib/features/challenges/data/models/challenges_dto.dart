@@ -34,9 +34,8 @@ class LeaderboardEntryDto {
                   json['totalPoints']) as num?)
               ?.toInt() ??
           0,
-      isCurrentUser: json['isCurrentUser'] as bool? ??
-          (name.toLowerCase().contains('ahmed') ||
-              name.toLowerCase().contains('you')),
+      // Server flags the authenticated user's row (id compare on the backend).
+      isCurrentUser: json['isCurrentUser'] as bool? ?? false,
       avatarInitials:
           json['avatarInitials']?.toString() ?? _initialsFromName(name),
     );

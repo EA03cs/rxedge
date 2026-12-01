@@ -6,6 +6,8 @@ import 'package:mocktail/mocktail.dart';
 import 'package:rxedge/app/l10n/l10n.dart';
 import 'package:rxedge/app/theme/theme.dart';
 import 'package:rxedge/core/error/failures.dart';
+import 'package:rxedge/core/settings/app_settings_model.dart';
+import 'package:rxedge/core/settings/app_settings_provider.dart';
 import 'package:rxedge/core/utils/result.dart';
 import 'package:rxedge/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:rxedge/features/auth/domain/repositories/auth_repository.dart';
@@ -57,28 +59,53 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
     });
 
-    testWidgets('OnboardingScreen renders 3 slides and Skip button', (WidgetTester tester) async {
+    testWidgets('OnboardingScreen shows brand intro when no slides are set on the server', (WidgetTester tester) async {
       when(() => mockRepository.setOnboardingCompleted()).thenAnswer((_) async {});
 
       await tester.pumpWidget(buildTestableWidget(const OnboardingScreen()));
       await tester.pumpAndSettle();
 
-      // Slide 1 title
       expect(find.text('Learn every product'), findsOneWidget);
       expect(find.text('Skip'), findsOneWidget);
+      expect(find.text('Get started'), findsOneWidget);
+      expect(find.text('Next'), findsNothing);
+    });
+
+    testWidgets('OnboardingScreen renders slides from AppSettings content', (WidgetTester tester) async {
+      when(() => mockRepository.setOnboardingCompleted()).thenAnswer((_) async {});
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            authRepositoryProvider.overrideWithValue(mockRepository),
+            appSettingsProvider.overrideWith(
+              (ref) async => const AppSettings(content: {
+                'onboarding': {
+                  'slides': [
+                    {'title': 'Server slide one', 'body': 'Body one'},
+                    {'title': 'Server slide two', 'body': 'Body two'},
+                  ],
+                },
+              }),
+            ),
+          ],
+          child: MaterialApp(
+            theme: RxTheme.light(),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const OnboardingScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Server slide one'), findsOneWidget);
       expect(find.text('Next'), findsOneWidget);
 
-      // Tap Next to advance to Slide 2
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Find any material in seconds'), findsOneWidget);
-
-      // Tap Next to advance to Slide 3
-      await tester.tap(find.text('Next'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Tell marketing what you see in the field'), findsOneWidget);
+      expect(find.text('Server slide two'), findsOneWidget);
       expect(find.text('Get started'), findsOneWidget);
     });
 
