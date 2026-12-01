@@ -75,6 +75,7 @@ class UserProfileEntity {
   final String employeeId;
   final String territory;
   final String role;
+  final String? avatarUrl;
   final int points;
   final int streakDays;
   final List<BadgeEntity> badges;
@@ -88,6 +89,7 @@ class UserProfileEntity {
     required this.employeeId,
     required this.territory,
     required this.role,
+    this.avatarUrl,
     this.points = 0,
     this.streakDays = 0,
     this.badges = const [],
@@ -103,6 +105,7 @@ class UserProfileEntity {
 
   UserProfileEntity copyWith({
     String? id,
+    String? avatarUrl,
     String? displayName,
     String? email,
     String? employeeId,
@@ -121,6 +124,7 @@ class UserProfileEntity {
       employeeId: employeeId ?? this.employeeId,
       territory: territory ?? this.territory,
       role: role ?? this.role,
+      avatarUrl: avatarUrl ?? this.avatarUrl,
       points: points ?? this.points,
       streakDays: streakDays ?? this.streakDays,
       badges: badges ?? this.badges,
