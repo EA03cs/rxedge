@@ -64,8 +64,8 @@ void main() {
               return MaterialApp(
                 locale: activeLocale,
                 themeMode: activeThemeMode,
-                theme: RxTheme.light(isArabic: activeLocale.languageCode == 'ar'),
-                darkTheme: RxTheme.dark(isArabic: activeLocale.languageCode == 'ar'),
+                theme: RxTheme.light(),
+                darkTheme: RxTheme.dark(),
                 localizationsDelegates: AppLocalizations.localizationsDelegates,
                 supportedLocales: AppLocalizations.supportedLocales,
                 home: const DesignSystemShowcaseScreen(),
@@ -79,7 +79,7 @@ void main() {
 
       // Check initial LTR / English (strictly default)
       expect(container.read(localeProvider), const Locale('en'));
-      expect(container.read(themeModeProvider), ThemeMode.light);
+      expect(container.read(themeModeProvider), ThemeMode.system);
 
       // Verify no Arabic toggle button is present
       expect(find.text('العربية'), findsNothing);
