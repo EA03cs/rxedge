@@ -2053,4 +2053,68 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get libraryV2VisualAidsEmpty => 'Visual aids will be developed later';
+
+  @override
+  String get loginWelcomeBack => 'Welcome back';
+
+  @override
+  String get loginSubtitleV2 =>
+      'Sign in with the account Marketing created for you.';
+
+  @override
+  String get loginWorkEmail => 'Work email';
+
+  @override
+  String get loginEmailHint => 'name@company.com';
+
+  @override
+  String get loginPasswordHintV2 => 'Your password';
+
+  @override
+  String get loginForgotV2 => 'Forgot it? Ask your supervisor to reset it.';
+
+  @override
+  String get loginTagline => 'Your edge in every doctor visit';
+
+  @override
+  String get profileCredits => 'Credits';
+
+  @override
+  String get profileRank => 'Rank';
+
+  @override
+  String get profileBadges => 'Badges';
+
+  @override
+  String get profileCompanyRanking => 'COMPANY RANKING';
+
+  @override
+  String get profileYou => 'You';
+
+  @override
+  String get profileLanguage => 'Language';
+
+  @override
+  String get profileNotifications => 'Notifications';
+
+  @override
+  String get profileDarkMode => 'Dark mode';
+
+  @override
+  String get profileContactMarketing => 'Contact Marketing';
+
+  @override
+  String get profileOn => 'On';
+
+  @override
+  String get profileOff => 'Off';
+
+  @override
+  String get profileAuto => 'Auto';
+
+  @override
+  String get profileLight => 'Light';
+
+  @override
+  String get profileDark => 'Dark';
 }
