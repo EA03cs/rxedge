@@ -12,9 +12,9 @@ import 'package:rxedge/features/library/data/repositories/library_repository_imp
 import 'package:rxedge/features/library/domain/entities/material_item_entity.dart';
 import 'package:rxedge/features/library/domain/repositories/library_repository.dart';
 import 'package:rxedge/features/library/presentation/screens/library_screen.dart';
+import 'package:rxedge/features/library/presentation/screens/pdf_viewer_screen.dart';
 import 'package:rxedge/features/library/presentation/widgets/material_card_grid.dart';
 import 'package:rxedge/features/library/presentation/widgets/material_card_list.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 class MockLibraryRepository extends Mock implements LibraryRepository {}
 
@@ -208,14 +208,11 @@ void main() {
     });
 
     testWidgets(
-        'external Drive/Docs links show Open Online, hide Download, and launch externally',
+        'external Drive/Docs links show Open Online, hide Download, and open in-app',
         (WidgetTester tester) async {
       tester.view.physicalSize = const Size(1200, 2400);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
-
-      Uri? launchedUri;
-      LaunchMode? launchedMode;
 
       final driveMaterials = [
         MaterialItemEntity(
@@ -250,13 +247,7 @@ void main() {
 
       await tester.pumpWidget(
         buildTestableScreen(
-          LibraryScreen(
-            externalUrlLauncher: (uri, {mode = LaunchMode.platformDefault}) async {
-              launchedUri = uri;
-              launchedMode = mode;
-              return true;
-            },
-          ),
+          const LibraryScreen(),
         ),
       );
       await tester.pumpAndSettle();
@@ -265,11 +256,13 @@ void main() {
       expect(find.text('Open Online'), findsOneWidget);
       expect(find.text('Download'), findsOneWidget);
 
-      // Tap Open Online on Grid card -> launches externally
+      // Tap Open Online on Grid card -> opens the in-app PDF viewer (never external)
       await tester.tap(find.text('Open Online'));
       await tester.pump();
-      expect(launchedUri.toString(), contains('drive.google.com'));
-      expect(launchedMode, LaunchMode.externalApplication);
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.byType(PdfViewerScreen), findsOneWidget);
+      Navigator.of(tester.element(find.byType(PdfViewerScreen))).pop();
+      await tester.pumpAndSettle();
 
       // Switch to List view -> Drive card shows Open Online and hides Download button
       await tester.tap(find.byTooltip('List view'));
