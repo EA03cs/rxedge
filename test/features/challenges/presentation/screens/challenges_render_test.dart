@@ -5,6 +5,7 @@ import 'package:rxedge/core/utils/result.dart';
 import 'package:rxedge/features/challenges/data/repositories/challenges_repository_impl.dart';
 import 'package:rxedge/features/challenges/domain/entities/challenges_entities.dart';
 import 'package:rxedge/features/challenges/domain/repositories/challenges_repository.dart';
+import 'package:rxedge/features/challenges/presentation/controllers/eye_know_hero_provider.dart';
 import 'package:rxedge/features/challenges/presentation/screens/challenges_screen.dart';
 
 import '../../../../support/render_harness.dart';
@@ -51,7 +52,12 @@ class MockChallengesRepository extends Mock implements ChallengesRepository {}
   );
 
   final sampleQuizzes = [
-    const QuickQuizEntity(
+    QuickQuizEntity(
+      startDate: DateTime.now().subtract(const Duration(hours: 9)),
+      endDate: DateTime.now().add(const Duration(days: 2, hours: 14)),
+      completionWindowDays: 3,
+      passingScore: 70,
+      questionCount: 10,
       id: 'quiz_1',
       title: 'Cardura XL ABPM Study',
       category: 'Hypertension',
@@ -125,7 +131,12 @@ void main() {
   );
 
   final sampleQuizzes = [
-    const QuickQuizEntity(
+    QuickQuizEntity(
+      startDate: DateTime.now().subtract(const Duration(hours: 9)),
+      endDate: DateTime.now().add(const Duration(days: 2, hours: 14)),
+      completionWindowDays: 3,
+      passingScore: 70,
+      questionCount: 10,
       id: 'quiz_1',
       title: 'Cardura XL ABPM Study',
       category: 'Hypertension',
@@ -170,7 +181,12 @@ void main() {
           tester,
           renderApp(
             ChallengesScreen(initialTabIndex: tab),
-            overrides: [challengesRepositoryProvider.overrideWithValue(mockRepo)],
+            overrides: [
+              challengesRepositoryProvider.overrideWithValue(mockRepo),
+              eyeKnowStatsProvider.overrideWith(
+                (ref) async => const EyeKnowStats(creditsEarned: 120, achievements: 1),
+              ),
+            ],
           ),
           name: '${tag}_tab$tab',
           width: w,
