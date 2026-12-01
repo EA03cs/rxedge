@@ -83,7 +83,7 @@ void main() {
 
       expect(state.monthlyChallenge.title, 'Knowledge Blitz');
       expect(state.quizzes.length, 1);
-      expect(state.objection.doctorName, 'Dr. Tarek');
+      expect(state.objection?.doctorName, 'Dr. Tarek');
       expect(state.selectedTabIndex, 0);
     });
 
