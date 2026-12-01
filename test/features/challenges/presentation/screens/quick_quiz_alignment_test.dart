@@ -35,7 +35,7 @@ void main() {
           '90% minimum',
         ],
         correctOptionIndex: 1,
-        explanation: 'According to RxEdge Academy rules, passmark is minimum 70%.',
+        explanation: 'According to the quiz rules, the pass mark is minimum 70%.',
       ),
     ],
   );
