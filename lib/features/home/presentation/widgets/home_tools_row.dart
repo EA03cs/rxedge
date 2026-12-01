@@ -37,8 +37,8 @@ class HomeToolsRow extends StatelessWidget {
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                         colors: [
-                          context.rxColors.primary.withValues(alpha: 0.2),
-                          const Color(0xFF00305A).withValues(alpha: 0.88),
+                          context.rxColors.primary.withValues(alpha: 0.05),
+                          const Color(0xFF00305A).withValues(alpha: 0.6),
                         ],
                       ),
                     ),
@@ -83,14 +83,14 @@ class HomeToolsRow extends StatelessWidget {
           _tile(
             context,
             label: 'Quick Quiz',
-            asset: 'assets/images/16-home_tool_voice.jpg',
+            asset: 'assets/images/15-home_tool_quiz.jpg',
             destination: () => const ChallengesScreen(initialTabIndex: 1),
           ),
           const SizedBox(width: 10),
           _tile(
             context,
             label: 'Log Voice',
-            asset: 'assets/images/13-home_new_c.jpg',
+            asset: 'assets/images/16-home_tool_voice.jpg',
             destination: () => const FeedbackScreen(),
           ),
         ],
