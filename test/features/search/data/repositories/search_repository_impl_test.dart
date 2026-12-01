@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:rxedge/core/storage/local_cache_service.dart';
 import 'package:rxedge/features/search/data/repositories/search_repository_impl.dart';
-import 'package:rxedge/features/search/domain/entities/search_entities.dart';
 
 class MockLocalCacheService extends Mock implements LocalCacheService {}
 
@@ -16,17 +15,13 @@ void main() {
   });
 
   group('SearchRepositoryImpl Tests', () {
-    test('search returns matching grouped items for Rohto', () async {
+    test('search returns empty map when no live data sources are available', () async {
       final result = await repository.search('Rohto');
 
       expect(result.isSuccess, isTrue);
       result.when(
-        success: (map) {
-          expect(map.containsKey(SearchResultCategory.lesson), isTrue);
-          expect(map.containsKey(SearchResultCategory.libraryFile), isTrue);
-          expect(map.containsKey(SearchResultCategory.objection), isTrue);
-        },
-        failure: (_) => fail('Expected search results'),
+        success: (map) => expect(map.isEmpty, isTrue),
+        failure: (_) => fail('Expected empty success map'),
       );
     });
 
