@@ -387,9 +387,9 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
                   _submitError = null;
                 });
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
+                  SnackBar(
                     content: Text(
-                      'You have already attempted this quiz. Retakes are not permitted per challenge policy.',
+                      context.l10n.quizYouAlreadyAttempted,
                     ),
                     behavior: SnackBarBehavior.floating,
                   ),
@@ -406,9 +406,9 @@ class _QuickQuizScreenState extends ConsumerState<QuickQuizScreen> {
             _submitError = null;
           });
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+            SnackBar(
               content: Text(
-                'You have already attempted this quiz. Retakes are not permitted per challenge policy.',
+                context.l10n.quizYouAlreadyAttempted,
               ),
               behavior: SnackBarBehavior.floating,
             ),
