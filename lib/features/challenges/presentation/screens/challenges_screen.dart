@@ -53,22 +53,9 @@ class _ChallengesScreenState extends ConsumerState<ChallengesScreen> {
     final challengesAsync = ref.watch(challengesControllerProvider);
 
     return Scaffold(
-      backgroundColor: Colors.white,
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFFE6F0F8), // Soft ice blue
-              Color(0xFFE6F0F8), // Champagne gold ambient trophy glow
-              Color(0xFFF1F7FD),
-              Color(0xFFF4F7FA),
-              Color(0xFFF4F7FA),
-            ],
-            stops: [0.0, 0.16, 0.32, 0.55, 1.0],
-          ),
-        ),
+      backgroundColor: context.rxColors.background,
+      body: ColoredBox(
+        color: context.rxColors.background,
         child: SafeArea(
           bottom: false,
           child: challengesAsync.when(
