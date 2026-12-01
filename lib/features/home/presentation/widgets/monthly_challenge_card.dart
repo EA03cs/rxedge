@@ -245,18 +245,7 @@ class MonthlyChallengeCard extends StatelessWidget {
                                           final scope = rawScope.isNotEmpty
                                               ? rawScope
                                               : 'Company';
-                                          final isArabic = l10n.localeName == 'ar';
-                                          final arScope = scope == 'Company'
-                                              ? 'الشركة'
-                                              : scope;
-                                          final rankLabel =
-                                              challenge.currentRank > 0
-                                                  ? (isArabic
-                                                      ? 'الترتيب #${challenge.currentRank} من أصل ${challenge.totalParticipants} في $arScope'
-                                                      : 'Rank #${challenge.currentRank} of ${challenge.totalParticipants} in $scope')
-                                                  : (isArabic
-                                                      ? 'غير مصنف في $arScope'
-                                                      : 'Unranked in $scope');
+                                          final rankLabel = challenge.currentRank > 0 ? 'Rank #${challenge.currentRank} of ${challenge.totalParticipants} in $scope' : 'Unranked in $scope';
                                           return Text(
                                             rankLabel,
                                             style: textTheme.bodySmall?.copyWith(
