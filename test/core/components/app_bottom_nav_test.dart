@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rxedge/core/components/app_bottom_nav.dart';
 
@@ -61,22 +62,21 @@ void main() {
     );
   }
 
-  group('AppBottomNav Figma pill style', () {
-    testWidgets('shows label only on the selected tab', (tester) async {
+  group('AppBottomNav always-visible labels', () {
+    testWidgets('renders all 5 tab labels always, selected or not', (
+      tester,
+    ) async {
       await tester.pumpWidget(buildNavHarness(width: 390.0));
       await tester.pumpAndSettle();
 
       expect(find.text('Home'), findsOneWidget);
-      // Unselected tabs are icon-only: their labels are not visible text.
-      expect(find.text('Product Navigator'), findsNothing);
-      expect(find.text('Marketing Hub'), findsNothing);
-      expect(find.text('Eye-Know Challenges'), findsNothing);
-      expect(find.text('Rep Voice'), findsNothing);
+      expect(find.text('Product Navigator'), findsOneWidget);
+      expect(find.text('Marketing Hub'), findsOneWidget);
+      expect(find.text('Eye-Know Challenges'), findsOneWidget);
+      expect(find.text('Rep Voice'), findsOneWidget);
     });
 
-    testWidgets('every tab label renders when that tab is selected', (
-      tester,
-    ) async {
+    testWidgets('all labels render for every selected index', (tester) async {
       const labels = [
         'Home',
         'Product Navigator',
@@ -89,36 +89,32 @@ void main() {
           buildNavHarness(width: 390.0, currentIndex: i),
         );
         await tester.pumpAndSettle();
-        expect(find.text(labels[i]), findsOneWidget, reason: labels[i]);
+        for (final label in labels) {
+          expect(find.text(label), findsOneWidget, reason: '$label @ $i');
+        }
       }
     });
 
-    testWidgets('unselected tabs keep their labels for semantics', (
-      tester,
-    ) async {
-      await tester.pumpWidget(buildNavHarness(width: 390.0));
-      await tester.pumpAndSettle();
-
-      expect(find.bySemanticsLabel('Product Navigator'), findsOneWidget);
-      expect(find.bySemanticsLabel('Marketing Hub'), findsOneWidget);
-      expect(find.bySemanticsLabel('Eye-Know Challenges'), findsOneWidget);
-      expect(find.bySemanticsLabel('Rep Voice'), findsOneWidget);
-    });
-
-    testWidgets('long selected label fits on compact 360dp screen', (
+    testWidgets('Eye-Know Challenges wraps to 2 lines on compact screen', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(360, 800);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
 
-      await tester.pumpWidget(
-        buildNavHarness(width: 360.0, currentIndex: 3),
-      );
+      await tester.pumpWidget(buildNavHarness(width: 360.0));
       await tester.pumpAndSettle();
 
-      expect(find.text('Eye-Know Challenges'), findsOneWidget);
-      expect(tester.takeException(), isNull);
+      final renderParagraph = tester.renderObject<RenderParagraph>(
+        find.text('Eye-Know Challenges'),
+      );
+      // A single line of 9.5pt text is ~11px tall. 2 lines are > 18px tall.
+      expect(
+        renderParagraph.size.height,
+        greaterThan(18.0),
+        reason:
+            'Eye-Know Challenges should wrap to two lines instead of clipping',
+      );
     });
 
     testWidgets('works without overflow on small 320dp screen width', (
@@ -181,7 +177,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('tapping an unselected tab icon invokes onTap', (tester) async {
+    testWidgets('tapping a tab label invokes onTap', (tester) async {
       var selected = 0;
       await tester.pumpWidget(
         buildNavHarness(
@@ -191,7 +187,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byIcon(Icons.emoji_events_outlined));
+      await tester.tap(find.text('Eye-Know Challenges'));
       await tester.pumpAndSettle();
 
       expect(selected, 3);
