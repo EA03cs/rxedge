@@ -2055,6 +2055,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String get libraryV2VisualAidsEmpty => 'Visual aids will be developed later';
 
   @override
+  String get learnNavTitle => 'Product Navigator';
+
+  @override
+  String get learnNavSubtitle => 'Choose a product to see its page';
+
+  @override
+  String get learnSearchHint => 'Search products';
+
+  @override
+  String get learnQuickOverview => 'Overview';
+
+  @override
+  String get learnQuickMessaging => 'Messaging';
+
+  @override
+  String get learnQuickFaq => 'FAQ';
+
+  @override
+  String learnNoMatch(String query) {
+    return 'No products match \"$query\"';
+  }
+
+  @override
+  String get learnClearSearch => 'Clear search';
+
+  @override
+  String get learnGuideTitle => 'Not sure which to suggest?';
+
+  @override
+  String learnGuideSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Quick guide to the $count products',
+      one: 'Quick guide to the product',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get loginWelcomeBack => 'Welcome back';
 
   @override
