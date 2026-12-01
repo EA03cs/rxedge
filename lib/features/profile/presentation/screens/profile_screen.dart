@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
+import 'package:image_picker/image_picker.dart';
 import '../../../../app/l10n/l10n.dart';
 import '../../../../core/widgets/v2_sky_background.dart';
 import '../../../../app/theme/theme.dart';
@@ -62,7 +63,7 @@ class ProfileScreen extends ConsumerWidget {
                     padding: const EdgeInsets.fromLTRB(20.0, 0.0, 20.0, 24.0),
                     child: Column(
                       children: [
-                        _buildHeader(context, profile),
+                        _buildHeader(context, ref, profile),
                         const SizedBox(height: 12.0),
                         _buildStats(context, profile, rankData),
                         if (rankData != null) ...[
@@ -96,11 +97,14 @@ class ProfileScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildHeader(BuildContext context, UserProfileEntity profile) {
+  Widget _buildHeader(BuildContext context, WidgetRef ref, UserProfileEntity profile) {
     final colors = context.rxColors;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Column(
       children: [
+        Stack(
+          clipBehavior: Clip.none,
+          children: [
         Container(
           width: 86.0,
           height: 86.0,
@@ -126,14 +130,46 @@ class ProfileScreen extends ConsumerWidget {
             ],
           ),
           alignment: Alignment.center,
-          child: Text(
-            _initials(profile.displayName),
-            style: RxTypography.display(
-              28.0,
-              color: Colors.white,
-              weight: FontWeight.w700,
+          child: (profile.avatarUrl != null && profile.avatarUrl!.isNotEmpty)
+              ? ClipOval(
+                  child: RxNetworkImage(
+                    imageUrl: profile.avatarUrl,
+                    width: 86.0,
+                    height: 86.0,
+                    fit: BoxFit.cover,
+                  ),
+                )
+              : Text(
+                  _initials(profile.displayName),
+                  style: RxTypography.display(
+                    28.0,
+                    color: Colors.white,
+                    weight: FontWeight.w700,
+                  ),
+                ),
+        ),
+        PositionedDirectional(
+          bottom: 0.0,
+          end: 0.0,
+          child: GestureDetector(
+            onTap: () => _changeAvatarPhoto(context, ref),
+            child: Container(
+              width: 28.0,
+              height: 28.0,
+              decoration: BoxDecoration(
+                color: colors.primary,
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white, width: 2.0),
+              ),
+              child: const Icon(
+                LucideIcons.camera,
+                size: 14.0,
+                color: Colors.white,
+              ),
             ),
           ),
+        ),
+          ],
         ),
         const SizedBox(height: 12.0),
         Text(
@@ -814,6 +850,52 @@ class ProfileScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _changeAvatarPhoto(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      builder: (sheetCtx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(LucideIcons.camera),
+              title: Text(l10n.repVoiceTakePhoto),
+              onTap: () => Navigator.of(sheetCtx).pop(ImageSource.camera),
+            ),
+            ListTile(
+              leading: const Icon(LucideIcons.image),
+              title: Text(l10n.chooseFromGallery),
+              onTap: () => Navigator.of(sheetCtx).pop(ImageSource.gallery),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (source == null || !context.mounted) return;
+
+    try {
+      final picked = await ImagePicker().pickImage(
+        source: source,
+        imageQuality: 82,
+        maxWidth: 800,
+      );
+      if (picked == null || !context.mounted) return;
+      final bytes = await picked.readAsBytes();
+      if (!context.mounted) return;
+      final name = picked.name.isEmpty ? 'avatar.jpg' : picked.name;
+      final failure = await ref
+          .read(profileControllerProvider.notifier)
+          .updateAvatar(bytes, name);
+      if (failure != null && context.mounted) {
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        context.showFailureSnackBar(failure);
+      }
+    } catch (_) {
+      // Picker cancelled or unavailable: leave the profile unchanged.
+    }
   }
 
   String _initials(String name) {
