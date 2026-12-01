@@ -85,11 +85,8 @@ class ProfileScreen extends ConsumerWidget {
                           label: Text(l10n.logoutTitle),
                           style: TextButton.styleFrom(
                             foregroundColor: _P.muted,
-                            textStyle: const TextStyle(
-                              fontFamily: RxTypography.fontInter,
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w600,
-                            ),
+                            textStyle: Theme.of(context).textTheme.labelLarge
+                                ?.copyWith(fontSize: 12.5),
                           ),
                         ),
                       ],
@@ -154,7 +151,6 @@ class ProfileScreen extends ConsumerWidget {
           Text(
             profile.role,
             style: const TextStyle(
-              fontFamily: RxTypography.fontInter,
               fontSize: 12.0,
               color: _P.muted,
             ),
@@ -199,7 +195,6 @@ class ProfileScreen extends ConsumerWidget {
             Text(
               label,
               style: const TextStyle(
-                fontFamily: RxTypography.fontInter,
                 fontSize: 11.0,
                 color: _P.label,
               ),
@@ -231,7 +226,6 @@ class ProfileScreen extends ConsumerWidget {
           Text(
             context.l10n.profileCompanyRanking,
             style: const TextStyle(
-              fontFamily: RxTypography.fontInter,
               fontSize: 9.5,
               fontWeight: FontWeight.w600,
               letterSpacing: 1.2,
@@ -295,7 +289,6 @@ class ProfileScreen extends ConsumerWidget {
             child: Text(
               row.isMe ? 'Y' : row.initials.substring(0, 1),
               style: const TextStyle(
-                fontFamily: RxTypography.fontInter,
                 fontSize: 12.0,
                 fontWeight: FontWeight.w700,
                 color: Colors.white,
@@ -309,9 +302,8 @@ class ProfileScreen extends ConsumerWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                fontFamily: RxTypography.fontInter,
-                fontSize: 13.5,
-                fontWeight: FontWeight.w600,
+                fontSize: 13.0,
+                fontWeight: FontWeight.w500,
                 color: _P.ink,
               ),
             ),
@@ -400,7 +392,6 @@ class ProfileScreen extends ConsumerWidget {
       child: Text(
         text,
         style: TextStyle(
-          fontFamily: RxTypography.fontInter,
           fontSize: 11.0,
           fontWeight: FontWeight.w600,
           color: filled ? Colors.white : _P.muted,
@@ -437,9 +428,8 @@ class ProfileScreen extends ConsumerWidget {
               child: Text(
                 title,
                 style: const TextStyle(
-                  fontFamily: RxTypography.fontInter,
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w600,
+                  fontSize: 13.0,
+                  fontWeight: FontWeight.w500,
                   color: _P.ink,
                 ),
               ),
@@ -493,7 +483,6 @@ class ProfileScreen extends ConsumerWidget {
                   title: Text(
                     o.$1,
                     style: const TextStyle(
-                      fontFamily: RxTypography.fontInter,
                       fontSize: 14.0,
                       fontWeight: FontWeight.w600,
                       color: _P.ink,
