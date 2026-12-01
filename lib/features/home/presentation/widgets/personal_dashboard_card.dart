@@ -120,7 +120,7 @@ class PersonalDashboardCard extends StatelessWidget {
                 Expanded(
                   child: _MetricTile(
                     icon: LucideIcons.medal,
-                    iconColor: const Color(0xFF059669),
+                    iconColor: context.rxColors.success,
                     value: '${stats.quarterlyBadges.length} Badges',
                     label: 'Quarterly',
                   ),
