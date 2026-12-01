@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../app/l10n/l10n.dart';
 import '../../../../app/theme/theme.dart';
-import '../../../../core/components/app_button.dart';
 import '../../../learn/domain/entities/learning_entities.dart';
 import '../../../learn/presentation/controllers/learn_controller.dart';
 import '../../../learn/presentation/screens/learn_screen.dart';
@@ -121,11 +121,28 @@ class ContinueLearningCard extends ConsumerWidget {
               borderRadius: BorderRadius.circular(22.0),
               child: CustomPaint(
                 painter: const _LearningCardBackgroundPainter(isRtl: false),
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(20.0, 18.0, 16.0, 18.0),
-                  child: lesson != null
-                      ? _buildActiveLearningState(context, ref, colors, textTheme, l10n, lesson!)
-                      : _buildNewUserEmptyState(context, ref, colors, textTheme, l10n, recommendedProduct),
+                child: Stack(
+                  children: [
+                    PositionedDirectional(
+                      end: 12.0,
+                      bottom: 10.0,
+                      child: ProductVisual(
+                        name: lesson?.productName ?? recommendedProduct?.productName ?? '',
+                        imageUrl: (lesson == null ||
+                                lesson?.productName == recommendedProduct?.productName)
+                            ? recommendedProduct?.boxImageUrl
+                            : null,
+                        height: 92.0,
+                        rotation: 0.12,
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsetsDirectional.fromSTEB(20.0, 18.0, 96.0, 18.0),
+                      child: lesson != null
+                          ? _buildActiveLearningState(context, ref, colors, textTheme, l10n, lesson!)
+                          : _buildNewUserEmptyState(context, ref, colors, textTheme, l10n, recommendedProduct),
+                    ),
+                  ],
                 ),
               ),
             ),
