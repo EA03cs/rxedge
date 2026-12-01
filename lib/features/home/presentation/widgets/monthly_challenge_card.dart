@@ -30,7 +30,7 @@ class MonthlyChallengeCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsetsDirectional.symmetric(horizontal: RxSpacing.s16),
       child: Material(
-        color: Colors.white,
+        color: context.rxColors.surface,
         borderRadius: BorderRadius.circular(20.0),
         child: InkWell(
           onTap: () {
@@ -45,12 +45,12 @@ class MonthlyChallengeCard extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(20.0),
               border: Border.all(
-                color: const Color(0xFFD4E2EE).withValues(alpha: 0.8),
+                color: context.rxColors.border.withValues(alpha: 0.8),
                 width: 1.0,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF142433).withValues(alpha: 0.04),
+                  color: context.rxColors.textPrimary.withValues(alpha: 0.04),
                   blurRadius: 12.0,
                   offset: const Offset(0, 3),
                 ),
@@ -132,17 +132,17 @@ class MonthlyChallengeCard extends StatelessWidget {
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const Icon(
+                                    Icon(
                                       LucideIcons.target,
                                       size: 14.0,
-                                      color: Color(0xFF005CA8),
+                                      color: context.rxColors.primary,
                                     ),
                                     const SizedBox(width: 4.0),
                                     Flexible(
                                       child: Text(
                                         "This Month's Challenge",
                                         style: textTheme.labelSmall?.copyWith(
-                                          color: const Color(0xFF455C72),
+                                          color: context.rxColors.textSecondary,
                                           fontWeight: FontWeight.w600,
                                           fontSize: 11.0,
                                           letterSpacing: -0.3,
@@ -160,22 +160,22 @@ class MonthlyChallengeCard extends StatelessWidget {
                               Container(
                                 padding: const EdgeInsetsDirectional.fromSTEB(7.0, 3.0, 8.0, 3.0),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFFEE2E2),
+                                  color: context.rxColors.errorSoft,
                                   borderRadius: BorderRadius.circular(12.0),
                                 ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const Icon(
+                                    Icon(
                                       LucideIcons.clock,
                                       size: 11.0,
-                                      color: Color(0xFFEF4444),
+                                      color: context.rxColors.error,
                                     ),
                                     const SizedBox(width: 3.5),
                                     Text(
                                       l10n.daysLeft(challenge.daysLeft),
                                       style: textTheme.labelSmall?.copyWith(
-                                        color: const Color(0xFFEF4444),
+                                        color: context.rxColors.error,
                                         fontWeight: FontWeight.w700,
                                         fontSize: 10.5,
                                       ),
@@ -192,7 +192,7 @@ class MonthlyChallengeCard extends StatelessWidget {
                             challenge.title,
                             style: textTheme.titleSmall?.copyWith(
                               fontWeight: FontWeight.w800,
-                              color: const Color(0xFF142433),
+                              color: context.rxColors.textPrimary,
                               fontSize: 14.5,
                               letterSpacing: -0.2,
                               height: 1.25,
@@ -207,7 +207,7 @@ class MonthlyChallengeCard extends StatelessWidget {
                             '$percentage%',
                             style: textTheme.labelSmall?.copyWith(
                               fontWeight: FontWeight.w700,
-                              color: const Color(0xFF142433),
+                              color: context.rxColors.textPrimary,
                               fontSize: 11.5,
                             ),
                           ),
@@ -217,8 +217,8 @@ class MonthlyChallengeCard extends StatelessWidget {
                             child: LinearProgressIndicator(
                               value: challenge.progress,
                               minHeight: 5.5,
-                              backgroundColor: const Color(0xFFD4E2EE),
-                              valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF005CA8)),
+                              backgroundColor: context.rxColors.border,
+                              valueColor: AlwaysStoppedAnimation<Color>(context.rxColors.primary),
                             ),
                           ),
                           const SizedBox(height: 10.0),
@@ -231,10 +231,10 @@ class MonthlyChallengeCard extends StatelessWidget {
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const Icon(
+                                    Icon(
                                       LucideIcons.trophy,
                                       size: 13.0,
-                                      color: Color(0xFF005CA8),
+                                      color: context.rxColors.primary,
                                     ),
                                     const SizedBox(width: 5.0),
                                     Flexible(
@@ -260,7 +260,7 @@ class MonthlyChallengeCard extends StatelessWidget {
                                           return Text(
                                             rankLabel,
                                             style: textTheme.bodySmall?.copyWith(
-                                              color: const Color(0xFF455C72),
+                                              color: context.rxColors.textSecondary,
                                               fontWeight: FontWeight.w600,
                                               fontSize: 11.5,
                                             ),
@@ -279,15 +279,15 @@ class MonthlyChallengeCard extends StatelessWidget {
                               Container(
                                 width: 28.0,
                                 height: 28.0,
-                                decoration: const BoxDecoration(
-                                  color: Color(0xFFE6F0F8),
+                                decoration: BoxDecoration(
+                                  color: context.rxColors.primarySoft,
                                   shape: BoxShape.circle,
                                 ),
                                 alignment: Alignment.center,
                                 child: Icon(
                                   context.chevronForward,
                                   size: 14.0,
-                                  color: const Color(0xFF005CA8),
+                                  color: context.rxColors.primary,
                                 ),
                               ),
                             ],
