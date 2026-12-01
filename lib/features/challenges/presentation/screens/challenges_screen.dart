@@ -6,6 +6,8 @@ import '../../../../app/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../controllers/challenges_controller.dart';
 import '../widgets/challenges_skeleton_loader.dart';
+import '../widgets/eye_know_hero.dart';
+import '../controllers/eye_know_hero_provider.dart';
 import '../widgets/monthly_challenge_view.dart';
 import '../widgets/objection_of_month_view.dart';
 import '../widgets/quick_quizzes_view.dart';
@@ -22,10 +24,7 @@ import 'history_screen.dart';
 class ChallengesScreen extends ConsumerStatefulWidget {
   final int? initialTabIndex;
 
-  const ChallengesScreen({
-    super.key,
-    this.initialTabIndex,
-  });
+  const ChallengesScreen({super.key, this.initialTabIndex});
 
   @override
   ConsumerState<ChallengesScreen> createState() => _ChallengesScreenState();
@@ -70,7 +69,8 @@ class _ChallengesScreenState extends ConsumerState<ChallengesScreen> {
                   title: l10n.errorStateTitle,
                   description: err.toString().replaceAll('Exception: ', ''),
                   retryText: l10n.errorStateRetry,
-                  onRetry: () => ref.read(challengesControllerProvider.notifier).refresh(),
+                  onRetry: () =>
+                      ref.read(challengesControllerProvider.notifier).refresh(),
                 ),
               ),
             ),
@@ -80,126 +80,160 @@ class _ChallengesScreenState extends ConsumerState<ChallengesScreen> {
               return RefreshIndicator(
                 color: colors.primary,
                 backgroundColor: colors.surface,
-                onRefresh: () => ref.read(challengesControllerProvider.notifier).refresh(),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // 1. v2 Clear Sight header: serif title + subtitle, history button at the end
-                    Padding(
-                      padding: const EdgeInsetsDirectional.fromSTEB(20.0, 10.0, 20.0, 14.0),
-                      child: Row(
+                onRefresh: () =>
+                    ref.read(challengesControllerProvider.notifier).refresh(),
+                child: NestedScrollView(
+                  headerSliverBuilder: (context, _) => [
+                    SliverToBoxAdapter(
+                      child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(
-                            child: Column(
+                          // 1. v2 Clear Sight header: serif title + subtitle, history button at the end
+                          Padding(
+                            padding: const EdgeInsetsDirectional.fromSTEB(
+                              20.0,
+                              10.0,
+                              20.0,
+                              14.0,
+                            ),
+                            child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text(
-                                  l10n.challengesTitle,
-                                  style: RxTypography.display(
-                                    28.0,
-                                    color: const Color(0xFF00467F),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        l10n.challengesTitle,
+                                        style: RxTypography.display(
+                                          26.0,
+                                          color: const Color(0xFF00467F),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4.0),
+                                      Text(
+                                        'Your ${heroMonthName(pickHeroQuiz(state.quizzes))} quiz',
+                                        style: const TextStyle(
+                                          fontSize: 13.0,
+                                          color: Color(0xFF455C72),
+                                          height: 1.35,
+                                          fontWeight: FontWeight.w400,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                                const SizedBox(height: 4.0),
-                                const Text(
-                                  'Compete in monthly sprints, test clinical recall, and climb district ranks',
-                                  style: TextStyle(
-                                    fontSize: 13.0,
-                                    color: Color(0xFF455C72),
-                                    height: 1.35,
-                                    fontWeight: FontWeight.w400,
+                                const SizedBox(width: 12.0),
+                                Container(
+                                  width: 38.0,
+                                  height: 38.0,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: const Color(0xFFD4E2EE),
+                                      width: 1.0,
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: const Color(
+                                          0xFF005CA8,
+                                        ).withValues(alpha: 0.10),
+                                        blurRadius: 8.0,
+                                        offset: const Offset(0, 2),
+                                      ),
+                                    ],
+                                  ),
+                                  child: IconButton(
+                                    icon: const Icon(
+                                      LucideIcons.history,
+                                      size: 18.0,
+                                    ),
+                                    color: const Color(0xFF142433),
+                                    padding: EdgeInsets.zero,
+                                    tooltip: l10n.btnHistory,
+                                    onPressed: () {
+                                      Navigator.of(
+                                        context,
+                                        rootNavigator: true,
+                                      ).push<void>(
+                                        MaterialPageRoute(
+                                          builder: (_) => const HistoryScreen(),
+                                        ),
+                                      );
+                                    },
                                   ),
                                 ),
                               ],
                             ),
                           ),
-                          const SizedBox(width: 12.0),
-                          Container(
-                            width: 38.0,
-                            height: 38.0,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: const Color(0xFFD4E2EE),
-                                width: 1.0,
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: const Color(0xFF005CA8).withValues(alpha: 0.10),
-                                  blurRadius: 8.0,
-                                  offset: const Offset(0, 2),
+
+                          EyeKnowHeader(
+                            quizzes: state.quizzes,
+                            stats: ref.watch(eyeKnowStatsProvider).valueOrNull,
+                          ),
+                          // 3. Segmented Pill Switcher
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            physics: const BouncingScrollPhysics(),
+                            padding: const EdgeInsetsDirectional.symmetric(
+                              horizontal: 16.0,
+                            ),
+                            child: Row(
+                              children: [
+                                _ChallengePillTab(
+                                  label: l10n.tabMonthlyChallenge,
+                                  icon: LucideIcons.trophy,
+                                  isSelected: selectedTab == 0,
+                                  onTap: () => ref
+                                      .read(
+                                        challengesControllerProvider.notifier,
+                                      )
+                                      .setTabIndex(0),
+                                ),
+                                const SizedBox(width: 8.0),
+                                _ChallengePillTab(
+                                  label: l10n.tabQuickQuizzes,
+                                  icon: LucideIcons.zap,
+                                  isSelected: selectedTab == 1,
+                                  onTap: () => ref
+                                      .read(
+                                        challengesControllerProvider.notifier,
+                                      )
+                                      .setTabIndex(1),
+                                ),
+                                const SizedBox(width: 8.0),
+                                _ChallengePillTab(
+                                  label: l10n.tabObjection,
+                                  icon: LucideIcons.target,
+                                  isSelected: selectedTab == 2,
+                                  onTap: () => ref
+                                      .read(
+                                        challengesControllerProvider.notifier,
+                                      )
+                                      .setTabIndex(2),
                                 ),
                               ],
                             ),
-                            child: IconButton(
-                              icon: const Icon(LucideIcons.history, size: 18.0),
-                              color: const Color(0xFF142433),
-                              padding: EdgeInsets.zero,
-                              tooltip: l10n.btnHistory,
-                              onPressed: () {
-                                Navigator.of(context, rootNavigator: true).push<void>(
-                                  MaterialPageRoute(builder: (_) => const HistoryScreen()),
-                                );
-                              },
-                            ),
                           ),
-                        ],
-                      ),
-                    ),
-
-                    // 3. Segmented Pill Switcher
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      physics: const BouncingScrollPhysics(),
-                      padding: const EdgeInsetsDirectional.symmetric(horizontal: 16.0),
-                      child: Row(
-                        children: [
-                          _ChallengePillTab(
-                            label: l10n.tabMonthlyChallenge,
-                            icon: LucideIcons.trophy,
-                            isSelected: selectedTab == 0,
-                            onTap: () => ref
-                                .read(challengesControllerProvider.notifier)
-                                .setTabIndex(0),
-                          ),
-                          const SizedBox(width: 8.0),
-                          _ChallengePillTab(
-                            label: l10n.tabQuickQuizzes,
-                            icon: LucideIcons.zap,
-                            isSelected: selectedTab == 1,
-                            onTap: () => ref
-                                .read(challengesControllerProvider.notifier)
-                                .setTabIndex(1),
-                          ),
-                          const SizedBox(width: 8.0),
-                          _ChallengePillTab(
-                            label: l10n.tabObjection,
-                            icon: LucideIcons.target,
-                            isSelected: selectedTab == 2,
-                            onTap: () => ref
-                                .read(challengesControllerProvider.notifier)
-                                .setTabIndex(2),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 12.0),
-
-                    // 4. Active Tab Content
-                    Expanded(
-                      child: IndexedStack(
-                        index: selectedTab,
-                        children: [
-                          MonthlyChallengeView(challenge: state.monthlyChallenge),
-                          QuickQuizzesView(quizzes: state.quizzes),
-                          ObjectionOfMonthView(objection: state.objection),
+                          const SizedBox(height: 12.0),
                         ],
                       ),
                     ),
                   ],
+                  body: Builder(
+                    builder: (context) {
+                      return switch (selectedTab) {
+                        0 => MonthlyChallengeView(
+                          challenge: state.monthlyChallenge,
+                        ),
+                        1 => QuickQuizzesView(quizzes: state.quizzes),
+                        _ => ObjectionOfMonthView(objection: state.objection),
+                      };
+                    },
+                  ),
                 ),
               );
             },
@@ -240,10 +274,7 @@ class _ChallengePillTab extends StatelessWidget {
             borderRadius: BorderRadius.circular(22.0),
             border: isSelected
                 ? null
-                : Border.all(
-                    color: const Color(0xFFD4E2EE),
-                    width: 1.2,
-                  ),
+                : Border.all(color: const Color(0xFFD4E2EE), width: 1.2),
             boxShadow: [
               if (isSelected)
                 BoxShadow(
