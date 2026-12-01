@@ -37,15 +37,11 @@ class HomeSearchBar extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(30.0),
-                border: Border.all(
-                  color: const Color(0xFFE2E8F0),
-                  width: 1.0,
-                ),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF00386E).withValues(alpha: 0.05),
-                    blurRadius: 10.0,
-                    offset: const Offset(0, 3),
+                    color: const Color(0xFF00386E).withValues(alpha: 0.18),
+                    blurRadius: 24.0,
+                    offset: const Offset(0, 10),
                   ),
                 ],
               ),
@@ -54,14 +50,14 @@ class HomeSearchBar extends StatelessWidget {
                   const Icon(
                     LucideIcons.search,
                     size: 18.0,
-                    color: Color(0xFF1E293B),
+                    color: Color(0xFF142433),
                   ),
                   const SizedBox(width: RxSpacing.s12),
                   Expanded(
                     child: Text(
                       l10n.searchHintHome,
                       style: textTheme.bodyMedium?.copyWith(
-                        color: const Color(0xFF94A3B8),
+                        color: const Color(0xFF859CB0),
                         fontSize: 13.5,
                       ),
                       maxLines: 1,
@@ -72,12 +68,12 @@ class HomeSearchBar extends StatelessWidget {
                     width: 36.0,
                     height: 36.0,
                     decoration: const BoxDecoration(
-                      color: Color(0xFF1E5E6D), // Teal button
+                      color: Color(0xFF005CA8), // Brand blue
                       shape: BoxShape.circle,
                     ),
                     alignment: Alignment.center,
                     child: const Icon(
-                      LucideIcons.slidersHorizontal,
+                      LucideIcons.arrowRight,
                       size: 16.0,
                       color: Colors.white,
                     ),
