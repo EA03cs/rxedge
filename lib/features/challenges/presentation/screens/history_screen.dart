@@ -86,7 +86,7 @@ class _PastChallengesTab extends ConsumerWidget {
     final pastAsync = ref.watch(pastChallengesHistoryProvider);
 
     return pastAsync.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const SkeletonList(),
       error: (err, _) => Center(
         child: ErrorState(
           title: l10n.errorStateTitle,
@@ -189,7 +189,7 @@ class _QuizResultsTab extends ConsumerWidget {
     final resultsAsync = ref.watch(quizResultsHistoryProvider);
 
     return resultsAsync.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const SkeletonList(),
       error: (err, _) => Center(
         child: ErrorState(
           title: l10n.errorStateTitle,
