@@ -1,3 +1,4 @@
+import '../../../../app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/theme/theme.dart';
@@ -71,14 +72,14 @@ class HomeForYouSection extends ConsumerWidget {
         title: q.title,
         imageUrl: q.imageUrl,
         asset: _quizAsset,
-        badge: q.endDate != null ? '${q.daysUntilClose} days left' : 'Quiz',
+        badge: q.endDate != null ? context.l10n.daysLeft(q.daysUntilClose) : context.l10n.homeForYouQuizBadge,
         badgeColor: context.rxColors.accent,
         stats: [
-          ('${q.displayQuestionCount}', 'Questions'),
+          ('${q.displayQuestionCount}', context.l10n.homeStatQuestions),
           if (q.passingScore != null)
-            ('${q.passingScore}%', 'To pass')
+            ('${q.passingScore}%', context.l10n.homeStatToPass)
           else
-            ('${q.durationMinutes}', 'Min'),
+            ('${q.durationMinutes}', context.l10n.homeStatMin),
         ],
         onTap: () => _push(context, const ChallengesScreen(initialTabIndex: 1)),
       ));
@@ -91,11 +92,11 @@ class HomeForYouSection extends ConsumerWidget {
         title: m.title,
         imageUrl: m.thumbnailUrl,
         asset: _materialAssets[i % _materialAssets.length],
-        badge: isNew ? 'New' : 'Updated',
+        badge: isNew ? context.l10n.homeForYouNewBadge : context.l10n.homeForYouUpdatedBadge,
         badgeColor: context.rxColors.primary,
         stats: [
-          (url.endsWith('.pdf') ? 'PDF' : 'Aid', 'Type'),
-          ('${m.updatedAt.day}/${m.updatedAt.month}', 'Updated'),
+          (url.endsWith('.pdf') ? context.l10n.homeFileTypePdf : context.l10n.homeFileTypeAid, context.l10n.homeStatType),
+          ('${m.updatedAt.day}/${m.updatedAt.month}', context.l10n.homeStatUpdated),
         ],
         onTap: () => WhatsNewSection.openItem(context, m),
       ));
@@ -104,7 +105,7 @@ class HomeForYouSection extends ConsumerWidget {
       cards.add(_ForYouCard(
         title: p.name,
         product: p,
-        badge: 'Product',
+        badge: context.l10n.labelProduct,
         badgeColor: parseColor(p.brandColor) ?? context.rxColors.primary,
         stats: [(p.therapeuticArea, '')],
         onTap: () => _push(context, ProductLearningScreen(product: p)),
@@ -115,7 +116,7 @@ class HomeForYouSection extends ConsumerWidget {
         title: recommendedProduct!.productName,
         productName: recommendedProduct!.productName,
         productImage: recommendedProduct!.boxImageUrl,
-        badge: 'Product',
+        badge: context.l10n.labelProduct,
         badgeColor: context.rxColors.primary,
         stats: [(recommendedProduct!.therapeuticArea, '')],
         onTap: null,
