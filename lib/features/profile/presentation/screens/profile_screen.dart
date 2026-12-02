@@ -45,7 +45,7 @@ class ProfileScreen extends ConsumerWidget {
           SafeArea(
             bottom: false,
             child: profileAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () => const SkeletonList(),
               error: (err, _) => ErrorState(
                 title: l10n.unableLoadProfile,
                 description: err.toString().replaceAll('Exception: ', ''),

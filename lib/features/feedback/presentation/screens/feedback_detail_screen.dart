@@ -34,7 +34,7 @@ class FeedbackDetailScreen extends ConsumerWidget {
       if (listAsync.isLoading) {
         return AppScaffold(
           appBar: AppBar(title: Text(l10n.feedbackDetailsTitle)),
-          body: const Center(child: CircularProgressIndicator()),
+          body: const SkeletonList(),
         );
       }
       if (listAsync.hasError) {

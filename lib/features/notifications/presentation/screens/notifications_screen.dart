@@ -48,7 +48,7 @@ class NotificationsScreen extends ConsumerWidget {
         ],
       ),
       body: notifsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const SkeletonList(),
         error: (err, _) => ErrorState(
           title: l10n.unableLoadNotifications,
           description: err.toString().replaceAll('Exception: ', ''),

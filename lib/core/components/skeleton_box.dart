@@ -5,7 +5,7 @@ import '../theme/theme.dart';
 ///
 /// Follows UX Law:
 /// "Every screen has designed loading (skeleton)."
-/// Purely flat, gentle opacity pulse, no shiny gradient shimmer.
+/// A soft light band sweeps across the placeholder (shimmer).
 class SkeletonBox extends StatefulWidget {
   final double? width;
   final double height;
@@ -52,25 +52,14 @@ class SkeletonBox extends StatefulWidget {
 class _SkeletonBoxState extends State<SkeletonBox>
     with SingleTickerProviderStateMixin {
   late final AnimationController _animController;
-  late final Animation<double> _opacityAnimation;
 
   @override
   void initState() {
     super.initState();
     _animController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 900),
-    )..repeat(reverse: true);
-
-    _opacityAnimation = Tween<double>(
-      begin: 0.45,
-      end: 0.95,
-    ).animate(
-      CurvedAnimation(
-        parent: _animController,
-        curve: Curves.easeInOut,
-      ),
-    );
+      duration: const Duration(milliseconds: 1400),
+    )..repeat();
   }
 
   @override
@@ -82,25 +71,32 @@ class _SkeletonBoxState extends State<SkeletonBox>
   @override
   Widget build(BuildContext context) {
     final colors = context.rxColors;
+    final base = colors.surfaceMuted;
+    final highlight = Color.lerp(base, colors.surface, 0.75) ?? base;
 
     return AnimatedBuilder(
-      animation: _opacityAnimation,
+      animation: _animController,
       builder: (context, child) {
-        return Opacity(
-          opacity: _opacityAnimation.value,
-          child: Container(
-            width: widget.width,
-            height: widget.height,
-            decoration: BoxDecoration(
-              color: colors.surfaceMuted,
-              shape: widget.isCircle ? BoxShape.circle : BoxShape.rectangle,
-              borderRadius: widget.isCircle
-                  ? null
-                  : (widget.borderRadius ?? BorderRadius.circular(widget.height > 20 ? RxRadii.card : 4.0)),
-              border: Border.all(
-                color: colors.border.withValues(alpha: 0.6),
-                width: RxShadows.hairlineBorderWidth,
-              ),
+        final t = _animController.value;
+        return Container(
+          width: widget.width,
+          height: widget.height,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment(-1.5 + 3.0 * t, -0.3),
+              end: Alignment(-0.5 + 3.0 * t, 0.3),
+              colors: [base, highlight, base],
+              stops: const [0.25, 0.5, 0.75],
+            ),
+            shape: widget.isCircle ? BoxShape.circle : BoxShape.rectangle,
+            borderRadius: widget.isCircle
+                ? null
+                : (widget.borderRadius ??
+                    BorderRadius.circular(
+                        widget.height > 20 ? RxRadii.card : 4.0)),
+            border: Border.all(
+              color: colors.border.withValues(alpha: 0.6),
+              width: RxShadows.hairlineBorderWidth,
             ),
           ),
         );

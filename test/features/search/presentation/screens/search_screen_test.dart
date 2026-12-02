@@ -1,3 +1,4 @@
+import 'package:rxedge/core/components/skeleton_list.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -79,7 +80,7 @@ void main() {
 
       await tester.enterText(find.byType(TextField), 'Ro');
       await tester.pump(const Duration(milliseconds: 200));
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(SkeletonList), findsOneWidget);
       await tester.enterText(find.byType(TextField), 'Roh');
       await tester.pump(const Duration(milliseconds: 200));
       await tester.enterText(find.byType(TextField), 'Rohto');
