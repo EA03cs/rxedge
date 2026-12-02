@@ -1,3 +1,4 @@
+import '../../../../app/l10n/l10n.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -195,7 +196,7 @@ class HomeBento extends ConsumerWidget {
                     borderRadius: RxRadii.borderPill,
                   ),
                   child: Text(
-                    hasContinue ? 'Continue' : 'Start lesson',
+                    hasContinue ? context.l10n.homeContinueLabel : context.l10n.homeStartLessonLabel,
                     style: TextStyle(
                       color: context.rxColors.primary,
                       fontSize: 12,
@@ -253,7 +254,7 @@ class HomeBento extends ConsumerWidget {
             bottom: 12,
             end: 12,
             child: Text(
-              'Library',
+              context.l10n.homeLibraryTitle,
               style: RxTypography.display(
                 18,
                 color: Colors.white,
@@ -294,7 +295,7 @@ class HomeBento extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  showChallenge ? challenge.title : 'Challenges',
+                  showChallenge ? challenge.title : context.l10n.homeChallengesTitle,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(

@@ -87,7 +87,7 @@ class PersonalDashboardCard extends StatelessWidget {
                       vertical: RxSpacing.s4,
                     ),
                     child: Text(
-                      'Profile',
+                      context.l10n.navProfile,
                       style: textTheme.labelSmall?.copyWith(
                         color: colors.primary,
                         fontWeight: FontWeight.w700,
@@ -122,8 +122,8 @@ class PersonalDashboardCard extends StatelessWidget {
                   child: _MetricTile(
                     icon: LucideIcons.medal,
                     iconColor: context.rxColors.success,
-                    value: '${stats.quarterlyBadges.length} Badges',
-                    label: 'Quarterly',
+                    value: context.l10n.homeBadgesCount(stats.quarterlyBadges.length),
+                    label: context.l10n.homeQuarterlyLabel,
                   ),
                 ),
               ],
@@ -134,7 +134,7 @@ class PersonalDashboardCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Individual Module Progress',
+                    context.l10n.homeIndividualModuleProgress,
                     style: textTheme.labelSmall?.copyWith(
                       color: colors.textSecondary,
                       fontWeight: FontWeight.w600,

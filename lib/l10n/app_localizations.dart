@@ -4419,6 +4419,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Log Voice'**
   String get homeActionLogVoice;
+
+  /// No description provided for @homeQuarterlyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Quarterly'**
+  String get homeQuarterlyLabel;
+
+  /// No description provided for @homeBadgesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Badges'**
+  String homeBadgesCount(int count);
+
+  /// No description provided for @homeIndividualModuleProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Individual Module Progress'**
+  String get homeIndividualModuleProgress;
+
+  /// No description provided for @homeSalutationMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning,'**
+  String get homeSalutationMorning;
+
+  /// No description provided for @homeSalutationAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Good afternoon,'**
+  String get homeSalutationAfternoon;
+
+  /// No description provided for @homeSalutationEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening,'**
+  String get homeSalutationEvening;
+
+  /// No description provided for @homeForYouQuizBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz'**
+  String get homeForYouQuizBadge;
+
+  /// No description provided for @homeForYouNewBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get homeForYouNewBadge;
+
+  /// No description provided for @homeForYouUpdatedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated'**
+  String get homeForYouUpdatedBadge;
+
+  /// No description provided for @homeStatQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions'**
+  String get homeStatQuestions;
+
+  /// No description provided for @homeStatToPass.
+  ///
+  /// In en, this message translates to:
+  /// **'To pass'**
+  String get homeStatToPass;
+
+  /// No description provided for @homeStatMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Min'**
+  String get homeStatMin;
+
+  /// No description provided for @homeStatType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get homeStatType;
+
+  /// No description provided for @homeStatUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated'**
+  String get homeStatUpdated;
+
+  /// No description provided for @homeFileTypePdf.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF'**
+  String get homeFileTypePdf;
+
+  /// No description provided for @homeFileTypeAid.
+  ///
+  /// In en, this message translates to:
+  /// **'Aid'**
+  String get homeFileTypeAid;
+
+  /// No description provided for @homeLibraryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get homeLibraryTitle;
+
+  /// No description provided for @homeChallengesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Challenges'**
+  String get homeChallengesTitle;
+
+  /// No description provided for @homeContinueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get homeContinueLabel;
+
+  /// No description provided for @homeStartLessonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Start lesson'**
+  String get homeStartLessonLabel;
 }
 
 class _AppLocalizationsDelegate

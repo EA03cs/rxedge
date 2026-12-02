@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import '../../../../app/l10n/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
@@ -33,12 +35,9 @@ class HomeHeader extends ConsumerWidget {
     this.stats,
   });
 
-  static const _weekdays = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
-  static const _months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-
-  String _dateLine() {
-    final d = DateTime.now();
-    return '${_weekdays[d.weekday - 1]}, ${d.day} ${_months[d.month - 1]}';
+  String _dateLine(BuildContext context) {
+    return DateFormat('EEEE, d MMMM', Localizations.localeOf(context).toString())
+        .format(DateTime.now());
   }
 
   Widget _chip(String text) => Container(
@@ -57,11 +56,11 @@ class HomeHeader extends ConsumerWidget {
   String _getSalutation(BuildContext context) {
     final hour = DateTime.now().hour;
     if (hour < 12) {
-      return 'Good morning,';
+      return context.l10n.homeSalutationMorning;
     } else if (hour < 17) {
-      return 'Good afternoon,';
+      return context.l10n.homeSalutationAfternoon;
     } else {
-      return 'Good evening,';
+      return context.l10n.homeSalutationEvening;
     }
   }
 
@@ -216,7 +215,7 @@ class HomeHeader extends ConsumerWidget {
                   ),
                   const SizedBox(height: RxSpacing.s20),
                   Text(
-                    _dateLine(),
+                    _dateLine(context),
                     style: textTheme.bodySmall?.copyWith(
                       color: Colors.white.withValues(alpha: 0.85),
                       fontSize: 12,

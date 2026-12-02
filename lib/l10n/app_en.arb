@@ -903,5 +903,30 @@
   "homeActionVisualAid": "Visual Aid",
   "homeActionQuickQuiz": "Quick Quiz",
   "homeActionChallenge": "Challenge",
-  "homeActionLogVoice": "Log Voice"
+  "homeActionLogVoice": "Log Voice",
+  "homeQuarterlyLabel": "Quarterly",
+  "homeBadgesCount": "{count} Badges",
+  "@homeBadgesCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "homeIndividualModuleProgress": "Individual Module Progress",
+  "homeSalutationMorning": "Good morning,",
+  "homeSalutationAfternoon": "Good afternoon,",
+  "homeSalutationEvening": "Good evening,",
+  "homeForYouQuizBadge": "Quiz",
+  "homeForYouNewBadge": "New",
+  "homeForYouUpdatedBadge": "Updated",
+  "homeStatQuestions": "Questions",
+  "homeStatToPass": "To pass",
+  "homeStatMin": "Min",
+  "homeStatType": "Type",
+  "homeStatUpdated": "Updated",
+  "homeFileTypePdf": "PDF",
+  "homeFileTypeAid": "Aid",
+  "homeLibraryTitle": "Library",
+  "homeChallengesTitle": "Challenges",
+  "homeContinueLabel": "Continue",
+  "homeStartLessonLabel": "Start lesson"
 }

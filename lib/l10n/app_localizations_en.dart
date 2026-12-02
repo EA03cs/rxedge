@@ -2463,4 +2463,66 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeActionLogVoice => 'Log Voice';
+
+  @override
+  String get homeQuarterlyLabel => 'Quarterly';
+
+  @override
+  String homeBadgesCount(int count) {
+    return '$count Badges';
+  }
+
+  @override
+  String get homeIndividualModuleProgress => 'Individual Module Progress';
+
+  @override
+  String get homeSalutationMorning => 'Good morning,';
+
+  @override
+  String get homeSalutationAfternoon => 'Good afternoon,';
+
+  @override
+  String get homeSalutationEvening => 'Good evening,';
+
+  @override
+  String get homeForYouQuizBadge => 'Quiz';
+
+  @override
+  String get homeForYouNewBadge => 'New';
+
+  @override
+  String get homeForYouUpdatedBadge => 'Updated';
+
+  @override
+  String get homeStatQuestions => 'Questions';
+
+  @override
+  String get homeStatToPass => 'To pass';
+
+  @override
+  String get homeStatMin => 'Min';
+
+  @override
+  String get homeStatType => 'Type';
+
+  @override
+  String get homeStatUpdated => 'Updated';
+
+  @override
+  String get homeFileTypePdf => 'PDF';
+
+  @override
+  String get homeFileTypeAid => 'Aid';
+
+  @override
+  String get homeLibraryTitle => 'Library';
+
+  @override
+  String get homeChallengesTitle => 'Challenges';
+
+  @override
+  String get homeContinueLabel => 'Continue';
+
+  @override
+  String get homeStartLessonLabel => 'Start lesson';
 }
