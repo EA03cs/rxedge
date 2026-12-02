@@ -1,14 +1,11 @@
 # Image credits (Home stock photos)
 
-SETUP: the approved demo photos live in this folder (assets/images/) with
-exactly these file names - overwrite the 9 jpgs listed below with the approved
-set (zip shared in chat) to enable them. If a file is missing, debug builds
-fall back to the neutral brand gradient for that slot - no error.
-
-These photos are bundled as demo placeholders for the Home screen, shown only
-in debug builds (kDebugMode, see rxHomeDebugPlaceholders in home_bento.dart).
-Release builds show only backend images (a HomeBanner `imageUrl` wins when
-present) and neutral gradients otherwise. All are from Pexels (free to use,
+SETUP: the Home photos live in this folder (assets/images/) with
+exactly these file names. Overwrite the jpgs listed below to replace them.
+These photos are bundled with the app and shown on Home in debug and release builds
+whenever the dashboard has no image for that slot (a HomeBanner `imageUrl` always wins).
+If a file is missing, the slot shows the neutral brand gradient - no error.
+All are from Pexels (free to use,
 including commercial use, no attribution required: https://www.pexels.com/license/).
 Attribution is listed here anyway. Picked as literal subject matter per
 section, minimal people, blue brand mood.
