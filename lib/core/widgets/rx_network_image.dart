@@ -283,11 +283,7 @@ class _RxNetworkImageState extends State<RxNetworkImage> {
 
     if (UrlResolver.isApiHost(resolved) && !_useNetworkImageFallback) {
       if (_isLoading) {
-        return SkeletonBox(
-          width: widget.width,
-          height: widget.height ?? 120,
-          borderRadius: widget.borderRadius,
-        );
+        return _loadingBox();
       }
 
       if (_hasError) {
@@ -309,6 +305,15 @@ class _RxNetworkImageState extends State<RxNetworkImage> {
           fit: widget.fit,
           gaplessPlayback: true,
           errorBuilder: (_, _, _) => fallback,
+          frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+            if (wasSynchronouslyLoaded) return child;
+            return AnimatedOpacity(
+              opacity: frame == null ? 0 : 1,
+              duration: const Duration(milliseconds: 250),
+              curve: Curves.easeOut,
+              child: child,
+            );
+          },
         );
       }
 
@@ -330,10 +335,15 @@ class _RxNetworkImageState extends State<RxNetworkImage> {
       headers: mergedHeaders,
       loadingBuilder: (context, child, progress) {
         if (progress == null) return child;
-        return SkeletonBox(
-          width: widget.width,
-          height: widget.height ?? 120,
-          borderRadius: widget.borderRadius,
+        return _loadingBox();
+      },
+      frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+        if (wasSynchronouslyLoaded) return child;
+        return AnimatedOpacity(
+          opacity: frame == null ? 0 : 1,
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOut,
+          child: child,
         );
       },
       errorBuilder: (context, error, _) {
@@ -346,6 +356,24 @@ class _RxNetworkImageState extends State<RxNetworkImage> {
           );
         }
         return fallback;
+      },
+    );
+  }
+
+  /// Skeleton that keeps the slot size: uses the given size, otherwise fills
+  /// the space the parent offers so the layout does not jump on load.
+  Widget _loadingBox() {
+    return LayoutBuilder(
+      builder: (context, c) {
+        final h = widget.height ??
+            (c.hasBoundedHeight && c.maxHeight.isFinite ? c.maxHeight : 120.0);
+        final w = widget.width ??
+            (c.hasBoundedWidth && c.maxWidth.isFinite ? c.maxWidth : null);
+        return SkeletonBox(
+          width: w,
+          height: h,
+          borderRadius: widget.borderRadius ?? BorderRadius.zero,
+        );
       },
     );
   }
