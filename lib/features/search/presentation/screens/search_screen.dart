@@ -149,7 +149,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         ),
       ),
       body: (_typedQuery.length >= _minChars && _typedQuery != _activeQuery)
-          ? const Center(child: CircularProgressIndicator())
+          ? const SkeletonList()
           : _activeQuery.isEmpty
           ? _buildRecentAndSuggestions(context, recentSearchesAsync)
           : _buildSearchResults(context, searchResultsAsync),
@@ -279,7 +279,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     if (resultsAsync == null) return const SizedBox.shrink();
 
     return resultsAsync.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const SkeletonList(),
       error: (err, _) => ErrorState(
         title: l10n.searchFailedTitle,
         description: err.toString().replaceAll('Exception: ', ''),
