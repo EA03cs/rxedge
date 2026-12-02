@@ -114,8 +114,8 @@ class HomeHeader extends ConsumerWidget {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    context.rxColors.primary.withValues(alpha: 0.72),
-                    const Color(0xFF00467F).withValues(alpha: 0.88),
+                    context.rxColors.primary.withValues(alpha: 0.42),
+                    const Color(0xFF00467F).withValues(alpha: 0.70),
                   ],
                 ),
               ),

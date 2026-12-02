@@ -267,7 +267,18 @@ class HomeBento extends ConsumerWidget {
             child: HomePhoto(url: challengeImageUrl, asset: 'assets/images/4-home_challenge.jpg'),
           ),
           Positioned.fill(
-            child: ColoredBox(color: const Color(0xFF0B2A4A).withValues(alpha: 0.82)),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    const Color(0xFF0B2A4A).withValues(alpha: 0.18),
+                    const Color(0xFF0B2A4A).withValues(alpha: 0.68),
+                  ],
+                ),
+              ),
+            ),
           ),
           Padding(
             padding: const EdgeInsetsDirectional.all(12),

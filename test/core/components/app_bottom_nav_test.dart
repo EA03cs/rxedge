@@ -192,5 +192,36 @@ void main() {
 
       expect(selected, 3);
     });
+
+    testWidgets('pill border stays compact when bottom system inset is present', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MediaQuery(
+            data: const MediaQueryData(
+              size: Size(390, 844),
+              padding: EdgeInsets.only(bottom: 24.0),
+            ),
+            child: Scaffold(
+              bottomNavigationBar: AppBottomNav(
+                currentIndex: 0,
+                onTap: (_) {},
+                items: items,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final pillBox = tester.renderObject<RenderBox>(
+        find.descendant(
+          of: find.byType(AppBottomNav),
+          matching: find.byType(DecoratedBox),
+        ).first,
+      );
+      expect(pillBox.size.height, lessThanOrEqualTo(66.0));
+    });
   });
 }

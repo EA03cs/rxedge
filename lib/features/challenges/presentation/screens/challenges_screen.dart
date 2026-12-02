@@ -51,13 +51,14 @@ class _ChallengesScreenState extends ConsumerState<ChallengesScreen> {
     final colors = context.rxColors;
     final challengesAsync = ref.watch(challengesControllerProvider);
 
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: ColoredBox(
-        color: Colors.transparent,
-        child: SafeArea(
-          bottom: false,
-          child: challengesAsync.when(
+    return RxBackdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: ColoredBox(
+          color: Colors.transparent,
+          child: SafeArea(
+            bottom: false,
+            child: challengesAsync.when(
             loading: () => const Padding(
               padding: EdgeInsetsDirectional.only(top: 16.0),
               child: ChallengesSkeletonLoader(),
@@ -248,6 +249,7 @@ class _ChallengesScreenState extends ConsumerState<ChallengesScreen> {
             },
           ),
         ),
+      ),
       ),
     );
   }

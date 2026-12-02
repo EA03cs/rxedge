@@ -328,7 +328,7 @@ void main() {
     });
 
     test('StorageInitializer reads fallback ThemeMode when box is not opened', () {
-      expect(StorageInitializer.readInitialThemeMode(), ThemeMode.system);
+      expect(StorageInitializer.readInitialThemeMode(), ThemeMode.light);
     });
 
     test('HomeDashboardDto & Challenges DTOs prefer Challenge Marks & Personal Dashboard fields', () {

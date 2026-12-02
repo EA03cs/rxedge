@@ -63,33 +63,33 @@ class AppBottomNav extends StatelessWidget {
     final activePillColor = isDark ? _activePillDark : _activePillLight;
     final activeContentColor = isDark ? _onActivePillDark : Colors.white;
 
-    return Container(
-      color: Colors.transparent,
-      padding: const EdgeInsetsDirectional.fromSTEB(14, 6, 14, 10),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: isDark ? colors.surface : Colors.white,
-          borderRadius: RxRadii.borderPill,
-          border: Border.all(
-            color: isDark ? colors.border : Colors.white,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF00386E).withValues(alpha: 0.22),
-              blurRadius: 30.0,
-              offset: const Offset(0, 12),
+    return SafeArea(
+      top: false,
+      child: Container(
+        color: Colors.transparent,
+        padding: const EdgeInsetsDirectional.fromSTEB(12, 4, 12, 8),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: isDark ? colors.surface : Colors.white,
+            borderRadius: RxRadii.borderPill,
+            border: Border.all(
+              color: isDark ? colors.border : Colors.white,
             ),
-          ],
-        ),
-        child: SafeArea(
-          top: false,
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF00386E).withValues(alpha: 0.22),
+                blurRadius: 30.0,
+                offset: const Offset(0, 12),
+              ),
+            ],
+          ),
           child: MediaQuery(
             data: mediaQuery.copyWith(textScaler: clampedScaler),
             child: Container(
-              height: 68.0,
-              padding: const EdgeInsets.symmetric(horizontal: 4.0),
+              height: 64.0,
+              padding: const EdgeInsets.symmetric(horizontal: 3.0),
               child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: List.generate(items.length, (index) {
                   final item = items[index];
                   final isSelected = currentIndex == index;
@@ -125,12 +125,12 @@ class AppBottomNav extends StatelessWidget {
                             duration: const Duration(milliseconds: 220),
                             curve: Curves.easeOutCubic,
                             margin: const EdgeInsets.symmetric(
-                              vertical: 4.0,
-                              horizontal: 1.0,
+                              vertical: 3.0,
+                              horizontal: 1.5,
                             ),
                             padding: const EdgeInsets.symmetric(
                               horizontal: 2.0,
-                              vertical: 6.0,
+                              vertical: 3.0,
                             ),
                             decoration: BoxDecoration(
                               color: isSelected ? activePillColor : null,

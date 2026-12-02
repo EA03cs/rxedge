@@ -312,5 +312,81 @@ void main() {
       expect(find.text("This Month's Challenge"), findsNothing);
       expect(find.text('Objection of the Month'), findsNothing);
     });
+
+    testWidgets(
+      'wraps Scaffold in RxBackdrop and uses bundled Home photos despite slot banners',
+      (tester) async {
+        const dashboardWithSlotBanner = HomeDashboardEntity(
+          challenge: MonthlyChallengeEntity(
+            id: 'ch_1',
+            title: 'Spring Mastery',
+            daysLeft: 5,
+            progress: 0.4,
+            currentRank: 3,
+            totalParticipants: 20,
+          ),
+          objection: DoctorObjectionEntity(
+            id: 'obj_1',
+            doctorQuote: 'Quote',
+            doctorName: 'Dr. Ali',
+            specialty: 'Ophthalmology',
+            productConcerned: 'Rohto Dry Aid',
+            responseSummary: 'Response',
+          ),
+          recentMaterials: [],
+          stats: RepStatsEntity(
+            points: 120,
+            streakDays: 3,
+            quizzesCompleted: 2,
+          ),
+          banners: [
+            HomeBannerEntity(
+              imageUrl: 'https://example.com/slot-override.jpg',
+              placement: 'slot',
+            ),
+            HomeBannerEntity(
+              imageUrl: 'https://example.com/slot-override-2.jpg',
+              placement: 'slot',
+            ),
+          ],
+        );
+
+        when(
+          () => mockRepository.getHomeDashboard(
+            forceRefresh: any(named: 'forceRefresh'),
+          ),
+        ).thenAnswer((_) async => const Result.success(dashboardWithSlotBanner));
+
+        await tester.pumpWidget(buildTestableScreen(child: const HomeScreen()));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 200));
+
+        expect(
+          find.descendant(
+            of: find.byType(HomeScreen),
+            matching: find.byType(RxBackdrop),
+          ),
+          findsOneWidget,
+        );
+
+        bool hasAssetImage(String assetName) =>
+            find
+                .descendant(
+                  of: find.byType(HomeScreen),
+                  matching: find.byWidgetPredicate(
+                    (w) =>
+                        w is Image &&
+                        w.image is AssetImage &&
+                        (w.image as AssetImage).assetName == assetName,
+                  ),
+                )
+                .evaluate()
+                .isNotEmpty;
+
+        expect(hasAssetImage('assets/images/1-home_header.jpg'), isTrue);
+        expect(hasAssetImage('assets/images/3-home_library.jpg'), isTrue);
+        expect(hasAssetImage('assets/images/4-home_challenge.jpg'), isTrue);
+      },
+    );
   });
 }

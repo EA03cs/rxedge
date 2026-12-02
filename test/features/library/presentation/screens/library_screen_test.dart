@@ -6,6 +6,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:rxedge/app/l10n/l10n.dart';
 import 'package:rxedge/app/theme/theme.dart';
 import 'package:rxedge/core/utils/result.dart';
+import 'package:rxedge/core/widgets/rx_backdrop.dart';
 import 'package:rxedge/features/library/data/repositories/library_repository_impl.dart';
 import 'package:rxedge/features/library/domain/entities/material_item_entity.dart';
 import 'package:rxedge/features/library/domain/repositories/library_repository.dart';
@@ -112,6 +113,13 @@ void main() {
 
       expect(find.text('VISUAL AIDS'), findsOneWidget);
       expect(find.byType(LibraryV2EmptyCard), findsWidgets);
+      expect(
+        find.descendant(
+          of: find.byType(LibraryScreen),
+          matching: find.byType(RxBackdrop),
+        ),
+        findsOneWidget,
+      );
     });
   });
 }

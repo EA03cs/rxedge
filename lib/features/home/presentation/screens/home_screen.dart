@@ -34,14 +34,15 @@ class HomeScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final dashboardAsync = ref.watch(homeControllerProvider);
 
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: ColoredBox(
-        color: Colors.transparent,
-        child: SafeArea(
-          top: false,
-          bottom: false,
-          child: dashboardAsync.when(
+    return RxBackdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: ColoredBox(
+          color: Colors.transparent,
+          child: SafeArea(
+            top: false,
+            bottom: false,
+            child: dashboardAsync.when(
             loading: () => const HomeSkeletonLoader(),
             error: (error, _) => Center(
               child: SingleChildScrollView(
@@ -55,8 +56,6 @@ class HomeScreen extends ConsumerWidget {
               ),
             ),
             data: (dashboard) {
-              final slotBanners =
-                  dashboard.banners.where((b) => !b.isCarousel).toList();
               final carouselBanners =
                   dashboard.banners.where((b) => b.isCarousel).toList();
               return RefreshIndicator(
@@ -77,9 +76,7 @@ class HomeScreen extends ConsumerWidget {
                           HomeHeader(
                             productName: dashboard.recommendedProduct?.productName,
                             productImageUrl: dashboard.recommendedProduct?.boxImageUrl,
-                            bannerImageUrl: slotBanners.isNotEmpty
-                                ? slotBanners.first.imageUrl
-                                : null,
+                            bannerImageUrl: null,
                             stats: dashboard.stats,
                           ),
                           const PositionedDirectional(
@@ -126,15 +123,6 @@ class HomeScreen extends ConsumerWidget {
                         lesson: dashboard.continueLesson,
                         recommendedProduct: dashboard.recommendedProduct,
                         challenge: dashboard.challenge,
-                        continueImageUrl: slotBanners.length > 1
-                            ? slotBanners[1].imageUrl
-                            : null,
-                        libraryImageUrl: slotBanners.length > 2
-                            ? slotBanners[2].imageUrl
-                            : null,
-                        challengeImageUrl: slotBanners.length > 3
-                            ? slotBanners[3].imageUrl
-                            : null,
                       ),
                       const SizedBox(height: RxSpacing.s16),
                       const HomeToolsRow(),
@@ -152,6 +140,7 @@ class HomeScreen extends ConsumerWidget {
             },
           ),
         ),
+      ),
       ),
     );
   }

@@ -43,18 +43,7 @@ class HomeForYouSection extends ConsumerWidget {
     return Color(0xFF000000 | int.parse(m.group(1)!, radix: 16));
   }
 
-  static ProductKind parseKind(String? kind) {
-    switch (kind?.trim().toLowerCase()) {
-      case 'box':
-        return ProductKind.box;
-      case 'tube':
-        return ProductKind.tube;
-      case 'sachet':
-        return ProductKind.sachet;
-      default:
-        return ProductKind.bottle;
-    }
-  }
+  static ProductKind parseKind(String? kind) => ProductVisual.parseKind(kind);
 
   void _push(BuildContext c, Widget w) => Navigator.of(c, rootNavigator: true)
       .push<void>(MaterialPageRoute(builder: (_) => w));

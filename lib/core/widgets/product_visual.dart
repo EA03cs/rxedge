@@ -34,6 +34,19 @@ class ProductVisual extends StatelessWidget {
     this.rotation = 0,
   });
 
+  static ProductKind parseKind(String? kind) {
+    switch (kind?.trim().toLowerCase()) {
+      case 'box':
+        return ProductKind.box;
+      case 'tube':
+        return ProductKind.tube;
+      case 'sachet':
+        return ProductKind.sachet;
+      default:
+        return ProductKind.bottle;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final hasImage = imageUrl != null && imageUrl!.trim().isNotEmpty;

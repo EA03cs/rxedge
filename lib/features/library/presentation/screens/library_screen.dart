@@ -163,13 +163,14 @@ class LibraryScreen extends ConsumerWidget {
     final stateAsync = ref.watch(libraryControllerProvider);
     listenForLibraryNotices(context, ref);
 
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: ColoredBox(
-        color: Colors.transparent,
-        child: SafeArea(
-          bottom: false,
-          child: stateAsync.when(
+    return RxBackdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: ColoredBox(
+          color: Colors.transparent,
+          child: SafeArea(
+            bottom: false,
+            child: stateAsync.when(
             loading: () => const Padding(
               padding: EdgeInsetsDirectional.only(top: RxSpacing.s16),
               child: LibrarySkeletonLoader(),
@@ -271,6 +272,7 @@ class LibraryScreen extends ConsumerWidget {
             },
           ),
         ),
+      ),
       ),
     );
   }

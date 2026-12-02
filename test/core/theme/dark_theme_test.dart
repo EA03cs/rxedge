@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rxedge/core/localization/app_locale_provider.dart';
 import 'package:rxedge/core/storage/storage_initializer.dart';
 import 'package:rxedge/core/theme/theme.dart';
 import 'package:rxedge/core/widgets/rx_backdrop.dart';
@@ -54,16 +56,22 @@ void main() {
   });
 
   group('StorageInitializer theme mode persistence', () {
-    // Hive isn't initialized in unit tests, so reads fall back.
-    test('readInitialThemeMode falls back when storage is unavailable', () {
+    // Hive isn't initialized in unit tests, so reads fall back to Light.
+    test('readInitialThemeMode falls back to Light when storage is unavailable', () {
       expect(
         StorageInitializer.readInitialThemeMode(),
-        ThemeMode.system,
+        ThemeMode.light,
       );
       expect(
         StorageInitializer.readInitialThemeMode(fallback: ThemeMode.system),
         ThemeMode.system,
       );
+    });
+
+    test('themeModeProvider defaults to ThemeMode.light', () {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      expect(container.read(themeModeProvider), ThemeMode.light);
     });
   });
 }

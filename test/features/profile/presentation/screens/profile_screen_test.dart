@@ -100,7 +100,11 @@ void main() {
       expect(find.text('You'), findsOneWidget);
 
       expect(find.text('Notifications'), findsOneWidget);
+      expect(find.text('Dark mode'), findsOneWidget);
+      expect(find.text('Light'), findsOneWidget);
       expect(find.text('Contact Marketing'), findsOneWidget);
+      expect(find.text('Language'), findsNothing);
+      expect(find.text('English'), findsNothing);
       // No download/storage UI: PDFs open in-app only.
       expect(find.text('Clear Cached Downloads'), findsNothing);
     });

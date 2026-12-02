@@ -294,7 +294,13 @@ class _ProductPageV2State extends State<ProductPageV2> {
               borderRadius: BorderRadius.circular(12),
             ),
             alignment: Alignment.center,
-            child: ProductVisual(name: p.name, brandColor: brand, height: 50),
+            child: ProductVisual(
+              name: p.name,
+              imageUrl: p.boxImageUrl,
+              kind: ProductVisual.parseKind(p.kind),
+              brandColor: brand,
+              height: 50,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -476,7 +482,12 @@ class _ProductPageV2State extends State<ProductPageV2> {
             clipBehavior: Clip.antiAlias,
             alignment: Alignment.center,
             child: url == null
-                ? ProductVisual(name: p.name, height: 56)
+                ? ProductVisual(
+                    name: p.name,
+                    imageUrl: p.boxImageUrl,
+                    kind: ProductVisual.parseKind(p.kind),
+                    height: 56,
+                  )
                 : RxNetworkImage(
                     imageUrl: url,
                     height: 60,

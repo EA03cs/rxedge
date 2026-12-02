@@ -28,11 +28,15 @@ abstract final class StorageInitializer {
       ]);
       final prefBox = Hive.box<String>(preferencesBoxName);
       final cacheVersion = prefBox.get('cache_version');
-      if (cacheVersion != 'v9_official_product_images_sync') {
+      if (cacheVersion != 'v10_default_light_theme') {
         await Hive.box<String>(cacheBoxName).clear();
-        await prefBox.put('cache_version', 'v9_official_product_images_sync');
+        await prefBox.put('cache_version', 'v10_default_light_theme');
         await prefBox.put(prefLocaleKey, 'en');
-        AppLogger.i('Stale cache cleared and default language set to English (EN)', tag: 'Storage');
+        final currentTheme = prefBox.get(prefThemeModeKey);
+        if (currentTheme == null || currentTheme == 'system') {
+          await prefBox.put(prefThemeModeKey, 'light');
+        }
+        AppLogger.i('Stale cache cleared, default language set to EN and default theme to Light', tag: 'Storage');
       }
       _initialized = true;
       AppLogger.i('Hive storage boxes initialized', tag: 'Storage');
@@ -61,7 +65,7 @@ abstract final class StorageInitializer {
     return 'en';
   }
 
-  static ThemeMode readInitialThemeMode({ThemeMode fallback = ThemeMode.system}) {
+  static ThemeMode readInitialThemeMode({ThemeMode fallback = ThemeMode.light}) {
     final stored = readPreference(prefThemeModeKey);
     switch (stored) {
       case 'system':

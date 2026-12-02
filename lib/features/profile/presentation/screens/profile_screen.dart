@@ -394,14 +394,6 @@ class ProfileScreen extends ConsumerWidget {
         children: [
           _settingRow(
             context: context,
-            icon: LucideIcons.globe,
-            color: const Color(0xFF1E7FD0),
-            title: context.l10n.profileLanguage,
-            trailing: _chip(context, 'English'),
-            onTap: () {},
-          ),
-          _settingRow(
-            context: context,
             icon: LucideIcons.bell,
             color: _P.cyan,
             title: context.l10n.profileNotifications,
@@ -595,11 +587,6 @@ class ProfileScreen extends ConsumerWidget {
       title: context.l10n.profileDarkMode,
       options: [
         (
-          context.l10n.profileAuto,
-          current == ThemeMode.system,
-          () => choose(ThemeMode.system),
-        ),
-        (
           context.l10n.profileLight,
           current == ThemeMode.light,
           () => choose(ThemeMode.light),
@@ -608,6 +595,11 @@ class ProfileScreen extends ConsumerWidget {
           context.l10n.profileDark,
           current == ThemeMode.dark,
           () => choose(ThemeMode.dark),
+        ),
+        (
+          context.l10n.profileAuto,
+          current == ThemeMode.system,
+          () => choose(ThemeMode.system),
         ),
       ],
     );

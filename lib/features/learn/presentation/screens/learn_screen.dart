@@ -92,11 +92,12 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
     final l10n = context.l10n;
     final learnAsync = ref.watch(learnControllerProvider);
 
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: SafeArea(
-        bottom: false,
-        child: learnAsync.when(
+    return RxBackdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: SafeArea(
+          bottom: false,
+          child: learnAsync.when(
           loading: () => const Padding(
             padding: EdgeInsetsDirectional.only(top: 16.0),
             child: LearnSkeletonLoader(),
@@ -196,6 +197,7 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
             );
           },
         ),
+      ),
       ),
     );
   }
@@ -322,6 +324,8 @@ class _ProductCard extends StatelessWidget {
                     alignment: Alignment.center,
                     child: ProductVisual(
                       name: product.name,
+                      imageUrl: product.boxImageUrl,
+                      kind: ProductVisual.parseKind(product.kind),
                       brandColor: _brand,
                       height: 50.0,
                     ),
