@@ -1,3 +1,4 @@
+import '../../../../app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import '../../../../app/theme/theme.dart';
 import '../../../challenges/presentation/screens/challenges_screen.dart';
@@ -75,21 +76,21 @@ class HomeToolsRow extends StatelessWidget {
         children: [
           _tile(
             context,
-            label: 'Visual Aid',
+            label: context.l10n.homeActionVisualAid,
             asset: 'assets/images/14-home_tool_aid.jpg',
             destination: () => const LibraryScreen(),
           ),
           const SizedBox(width: 10),
           _tile(
             context,
-            label: 'Quick Quiz',
+            label: context.l10n.homeActionQuickQuiz,
             asset: 'assets/images/15-home_tool_quiz.jpg',
             destination: () => const ChallengesScreen(initialTabIndex: 1),
           ),
           const SizedBox(width: 10),
           _tile(
             context,
-            label: 'Log Voice',
+            label: context.l10n.homeActionLogVoice,
             asset: 'assets/images/16-home_tool_voice.jpg',
             destination: () => const FeedbackScreen(),
           ),
