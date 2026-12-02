@@ -1,3 +1,4 @@
+import '../../../../core/components/skeleton_list.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
@@ -423,7 +424,7 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
     }
 
     if (!_authReady) {
-      return Center(child: CircularProgressIndicator(color: colors.primary));
+      return const SkeletonList();
     }
 
     return PdfViewer.uri(
