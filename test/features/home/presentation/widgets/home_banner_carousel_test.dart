@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rxedge/features/home/domain/entities/home_dashboard_entity.dart';
 import 'package:rxedge/features/home/presentation/widgets/home_banner_carousel.dart';
-import 'package:rxedge/features/home/presentation/widgets/home_bento.dart';
 
 Widget _wrap(Widget c, {bool reduce = false}) => MaterialApp(
       home: MediaQuery(
@@ -18,15 +17,7 @@ void main() {
     HomeBannerEntity(imageUrl: 'y', title: 'Two', placement: 'carousel'),
   ];
 
-  testWidgets('debug shows the bundled default banner when empty; release shows nothing', (tester) async {
-    // Widget tests run with kDebugMode = true, the demo behavior.
-    await tester.pumpWidget(_wrap(const HomeBannerCarousel(banners: [])));
-    expect(find.text('Welcome to Mentholatum'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-    await tester.pumpWidget(const SizedBox());
-
-    rxHomeDebugPlaceholders = false;
-    addTearDown(() => rxHomeDebugPlaceholders = true);
+  testWidgets('shows nothing when there are no banners', (tester) async {
     await tester.pumpWidget(_wrap(const HomeBannerCarousel(banners: [])));
     expect(find.byType(PageView), findsNothing);
     expect(find.text('Welcome to Mentholatum'), findsNothing);

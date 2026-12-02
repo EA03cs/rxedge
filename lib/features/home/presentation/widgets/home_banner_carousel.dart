@@ -10,8 +10,7 @@ import 'home_bento.dart';
 /// Auto-advancing, swipeable banner carousel with page dots.
 ///
 /// Banners come from the dashboard (HomeBanner rows with placement
-/// "carousel"). With none, debug builds show a single bundled default banner
-/// (see rxHomeDebugPlaceholders); release builds show nothing.
+/// "carousel"). With none, nothing is shown.
 /// Auto-advance pauses while the user touches it and is off when the system
 /// asks for reduced motion.
 class HomeBannerCarousel extends StatefulWidget {
@@ -22,14 +21,6 @@ class HomeBannerCarousel extends StatefulWidget {
     required this.banners,
     this.interval = const Duration(seconds: 5),
   });
-
-  /// Bundled default shown only in debug builds when the dashboard has no
-  /// carousel banners, so demos never look empty. Never used in release.
-  static const defaultBanner = HomeBannerEntity(
-    imageUrl: '',
-    title: 'Welcome to Mentholatum',
-    subtitle: 'Learn, practise and stay sharp with every visit.',
-  );
 
   @override
   State<HomeBannerCarousel> createState() => _HomeBannerCarouselState();
@@ -42,9 +33,7 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
   int _page = 0;
   bool _touching = false;
 
-  List<HomeBannerEntity> get _items => widget.banners.isEmpty
-      ? (rxHomeDebugPlaceholders ? const [HomeBannerCarousel.defaultBanner] : widget.banners)
-      : widget.banners;
+  List<HomeBannerEntity> get _items => widget.banners;
 
   @override
   void didChangeDependencies() {
