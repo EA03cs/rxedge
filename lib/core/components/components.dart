@@ -13,4 +13,5 @@ export 'progress_bar.dart';
 export 'progress_ring.dart';
 export 'section_header.dart';
 export 'skeleton_box.dart';
+export 'skeleton_list.dart';
 export 'status_badge.dart';
