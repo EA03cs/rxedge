@@ -1,5 +1,4 @@
 import '../../../../app/l10n/l10n.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
@@ -10,17 +9,9 @@ import '../../../library/presentation/screens/library_screen.dart';
 import '../../domain/entities/home_dashboard_entity.dart';
 import 'continue_learning_card.dart';
 
-/// Demo switch for the bundled placeholder photos. True in debug builds
-/// (kDebugMode): photo slots with no dashboard image show their bundled photo
-/// and the banner carousel shows its bundled default banner, so client demos
-/// never look empty. Release builds stay server-only: a dashboard image or the
-/// neutral gradient, never a bundled photo. Tests can set it to false to
-/// render release behavior.
-bool rxHomeDebugPlaceholders = kDebugMode;
-
-/// Photo slot. A dashboard URL (HomeBanner) wins when present. With no image:
-/// debug builds show the bundled placeholder photo (see
-/// [rxHomeDebugPlaceholders]), release builds show a neutral brand gradient.
+/// Photo slot. A dashboard URL (HomeBanner) wins when present. With no image,
+/// the bundled photo from assets/images/ is shown in debug and release alike;
+/// a slot with no bundled photo shows a neutral brand gradient.
 class HomePhoto extends StatelessWidget {
   final String? url;
   final String? asset;
@@ -40,7 +31,7 @@ class HomePhoto extends StatelessWidget {
         ),
       ),
     );
-    final showBundled = rxHomeDebugPlaceholders && asset != null;
+    final showBundled = asset != null;
     if (url == null || url!.trim().isEmpty) {
       if (!showBundled) return placeholder;
       return Image.asset(
@@ -62,8 +53,8 @@ class HomePhoto extends StatelessWidget {
 /// "Quick start" bento: Continue learning (large), Library, Challenge.
 ///
 /// Photos come from dashboard data (HomeBanner order: 1 = Continue learning,
-/// 2 = Library). With no image, debug builds show bundled placeholder photos
-/// and release builds fall back to a brand gradient.
+/// 2 = Library). With no image, the bundled photos from assets/images/ are
+/// shown (debug and release); a missing file falls back to a brand gradient.
 class HomeBento extends ConsumerWidget {
   final ContinueLearningEntity? lesson;
   final RecommendedProductEntity? recommendedProduct;
