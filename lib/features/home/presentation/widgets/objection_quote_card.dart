@@ -4,7 +4,7 @@ import '../../../../app/l10n/l10n.dart';
 import '../../../../app/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../domain/entities/home_dashboard_entity.dart';
-import 'home_bento.dart';
+import 'home_photo.dart';
 
 /// "Objection of the Month" Card
 ///
