@@ -7,6 +7,7 @@ import '../../../../core/utils/in_app_document_url.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../library/domain/entities/material_item_entity.dart';
 import '../../../library/presentation/screens/pdf_viewer_screen.dart';
+import '../screens/product_clip_screen.dart';
 import '../../domain/entities/learning_entities.dart';
 
 Color _blue(BuildContext context) => context.rxColors.primary;
@@ -274,6 +275,23 @@ class _ProductPageV2State extends State<ProductPageV2> {
     );
   }
 
+  /// The product's optional short clip. Hidden when the product has none, so a
+  /// product without a clip looks exactly as it did before.
+  String get _clipUrl => (widget.product.videoUrl ?? '').trim();
+
+  bool get _hasClip => _clipUrl.isNotEmpty;
+
+  Future<void> _openClip() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ProductClipScreen(
+          productName: widget.product.name,
+          videoUrl: _clipUrl,
+        ),
+      ),
+    );
+  }
+
   Widget _hero(ProductLearningEntity p) {
     final n = p.name.toLowerCase();
     final brand = n.contains('cool')
@@ -284,7 +302,10 @@ class _ProductPageV2State extends State<ProductPageV2> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: _cardDeco(),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
         children: [
           Container(
             width: 52,
@@ -343,6 +364,45 @@ class _ProductPageV2State extends State<ProductPageV2> {
             ),
           ),
         ],
+      ),
+          if (_hasClip) ...[
+            const SizedBox(height: 10),
+            _clipButton(),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _clipButton() {
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: _openClip,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+        decoration: BoxDecoration(
+          color: _blue(context),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(LucideIcons.play, size: 15, color: Colors.white),
+            const SizedBox(width: 8),
+            const Flexible(
+              child: Text(
+                'Watch product clip',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -662,3 +722,4 @@ class _ProductPageV2State extends State<ProductPageV2> {
     );
   }
 }
+
