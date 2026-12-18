@@ -2,24 +2,35 @@ import 'dart:math' as math;
 import '../../domain/entities/home_dashboard_entity.dart';
 
 /// DTOs for RxEdge Home Dashboard
-/// Supports both `D:\Backend\rxedge` `GET /dashboard/home` JSON shape and
+/// Supports both the backend `GET /dashboard/home` JSON shape (camelCase) and
 /// cached/test snake_case maps seamlessly.
 class HomeDashboardDto {
   final ContinueLearningDto? continueLesson;
+
+  /// Home contract v2: last opened lesson/material, or next uncompleted lesson.
+  final ContinueLearningDto? continueLearning;
+
   final RecommendedProductDto? recommendedProduct;
   final MonthlyChallengeDto challenge;
   final DoctorObjectionDto objection;
   final List<MaterialUpdateDto> recentMaterials;
+  final List<HomeUpdateDto> latestUpdates;
+  final List<UpcomingQuizDto> upcomingQuizzes;
+  final UpcomingChallengeDto? upcomingChallenge;
   final RepStatsDto stats;
   final int unreadNotificationCount;
   final List<HomeBannerEntity> banners;
 
   const HomeDashboardDto({
     this.continueLesson,
+    this.continueLearning,
     this.recommendedProduct,
     required this.challenge,
     required this.objection,
     required this.recentMaterials,
+    this.latestUpdates = const [],
+    this.upcomingQuizzes = const [],
+    this.upcomingChallenge,
     required this.stats,
     this.unreadNotificationCount = 0,
     this.banners = const [],
@@ -30,15 +41,26 @@ class HomeDashboardDto {
     if (raw is! List) return const [];
     return raw
         .whereType<Map<dynamic, dynamic>>()
-        .map((m) => HomeBannerEntity(
-              imageUrl: (m['imageUrl'] ?? m['image_url'] ?? '').toString(),
-              title: m['title']?.toString(),
-              targetRoute:
-                  (m['targetRoute'] ?? m['target_route'])?.toString(),
-              subtitle: m['subtitle']?.toString(),
-              buttonLabel: (m['buttonLabel'] ?? m['button_label'])?.toString(),
-              placement: m['placement']?.toString(),
-            ))
+        .map((m) {
+          final product = m['product'] is Map
+              ? Map<String, dynamic>.from(m['product'] as Map)
+              : const <String, dynamic>{};
+          return HomeBannerEntity(
+            imageUrl: (m['imageUrl'] ?? m['image_url'] ?? '').toString(),
+            title: m['title']?.toString(),
+            targetRoute: (m['targetRoute'] ?? m['target_route'])?.toString(),
+            subtitle: m['subtitle']?.toString(),
+            buttonLabel: (m['buttonLabel'] ?? m['button_label'])?.toString(),
+            placement: m['placement']?.toString(),
+            targetType: (m['targetType'] ?? m['target_type'])?.toString(),
+            targetId: (m['targetId'] ?? m['target_id'])?.toString(),
+            productName: (product['name'] ?? m['productName'])?.toString(),
+            productBoxImageUrl: (product['boxImageUrl'] ??
+                    m['productBoxImageUrl'] ??
+                    m['boxImageUrl'])
+                ?.toString(),
+          );
+        })
         .where((b) => b.imageUrl.isNotEmpty)
         .toList();
   }
@@ -48,6 +70,7 @@ class HomeDashboardDto {
         json.containsKey('creditsEarned') ||
         json.containsKey('userPoints') ||
         json.containsKey('continueLearningLesson') ||
+        json.containsKey('continueLearning') ||
         json.containsKey('recommendedProduct') ||
         json.containsKey('monthlyChallenge') ||
         json.containsKey('objectionOfTheMonth');
@@ -60,6 +83,11 @@ class HomeDashboardDto {
     final continueLesson = json['continue_lesson'] is Map
         ? ContinueLearningDto.fromJson(
             Map<String, dynamic>.from(json['continue_lesson'] as Map),
+          )
+        : null;
+    final continueLearning = json['continue_learning'] is Map
+        ? ContinueLearningDto.fromJson(
+            Map<String, dynamic>.from(json['continue_learning'] as Map),
           )
         : null;
     final recommendedProduct = json['recommended_product'] is Map
@@ -76,6 +104,7 @@ class HomeDashboardDto {
 
     return HomeDashboardDto(
       continueLesson: continueLesson,
+      continueLearning: continueLearning,
       recommendedProduct: recommendedProduct,
       challenge: challenge,
       objection: objection,
@@ -83,15 +112,19 @@ class HomeDashboardDto {
           .whereType<Map<dynamic, dynamic>>()
           .map((e) => MaterialUpdateDto.fromJson(Map<String, dynamic>.from(e)))
           .toList(),
+      latestUpdates: HomeUpdateDto.listFromJson(json['latest_updates']),
+      upcomingQuizzes: UpcomingQuizDto.listFromJson(json['upcoming_quizzes']),
+      upcomingChallenge: UpcomingChallengeDto.tryFromJson(
+        json['upcoming_challenge'],
+      ),
       stats: RepStatsDto.fromJson(
         Map<String, dynamic>.from(json['stats'] as Map? ?? const {}),
       ),
       unreadNotificationCount:
           (json['unread_notification_count'] as num?)?.toInt() ?? 0,
+      banners: parseBanners(json['banners']),
     );
   }
-
-
 
   factory HomeDashboardDto._fromBackendJson(Map<String, dynamic> json) {
     final rawLesson = json['continueLearningLesson'];
@@ -111,6 +144,19 @@ class HomeDashboardDto {
             progressSource['totalCount'] ?? progressSource['totalLessons'] ?? 0;
       }
       continueLesson = ContinueLearningDto.fromJson(lessonMap);
+    }
+
+    // Home contract v2. When the backend sends the new field, it is the source
+    // of truth for Continue Learning; the legacy field above stays untouched
+    // for older clients and for the widget fallback.
+    ContinueLearningDto? continueLearning;
+    final rawContinue = json['continueLearning'];
+    if (rawContinue is Map) {
+      continueLearning = ContinueLearningDto.fromJson(
+        Map<String, dynamic>.from(rawContinue),
+      );
+    } else if (continueLesson != null) {
+      continueLearning = continueLesson;
     }
 
     final rawProduct = json['recommendedProduct'];
@@ -205,10 +251,16 @@ class HomeDashboardDto {
 
     return HomeDashboardDto(
       continueLesson: continueLesson,
+      continueLearning: continueLearning,
       recommendedProduct: resolvedProduct,
       challenge: resolvedChallenge,
       objection: resolvedObjection,
       recentMaterials: finalMaterials,
+      latestUpdates: HomeUpdateDto.listFromJson(json['latestUpdates']),
+      upcomingQuizzes: UpcomingQuizDto.listFromJson(json['upcomingQuizzes']),
+      upcomingChallenge: UpcomingChallengeDto.tryFromJson(
+        json['upcomingChallenge'],
+      ),
       stats: RepStatsDto(
         points: marksEarned,
         creditsEarned: marksEarned,
@@ -231,28 +283,55 @@ class HomeDashboardDto {
     );
   }
 
+  /// Cache shape. Everything the Home screen renders is written here so an
+  /// offline start shows the same content the rep saw last time.
   Map<String, dynamic> toJson() => {
         'continue_lesson': continueLesson?.toJson(),
+        'continue_learning': continueLearning?.toJson(),
         'recommended_product': recommendedProduct?.toJson(),
         'challenge': challenge.toJson(),
         'objection': objection.toJson(),
         'recent_materials': recentMaterials.map((e) => e.toJson()).toList(),
+        'latest_updates': latestUpdates.map((e) => e.toJson()).toList(),
+        'upcoming_quizzes': upcomingQuizzes.map((e) => e.toJson()).toList(),
+        if (upcomingChallenge != null)
+          'upcoming_challenge': upcomingChallenge!.toJson(),
         'stats': stats.toJson(),
         'unread_notification_count': unreadNotificationCount,
+        'banners': banners
+            .map((b) => {
+                  'imageUrl': b.imageUrl,
+                  if (b.title != null) 'title': b.title,
+                  if (b.targetRoute != null) 'targetRoute': b.targetRoute,
+                  if (b.subtitle != null) 'subtitle': b.subtitle,
+                  if (b.buttonLabel != null) 'buttonLabel': b.buttonLabel,
+                  if (b.placement != null) 'placement': b.placement,
+                  if (b.targetType != null) 'targetType': b.targetType,
+                  if (b.targetId != null) 'targetId': b.targetId,
+                  if (b.productName != null) 'productName': b.productName,
+                  if (b.productBoxImageUrl != null)
+                    'productBoxImageUrl': b.productBoxImageUrl,
+                })
+            .toList(),
       };
 
   HomeDashboardEntity toDomain() => HomeDashboardEntity(
         continueLesson: continueLesson?.toDomain(),
+        continueLearning: continueLearning?.toDomain(),
         recommendedProduct: recommendedProduct?.toDomain(),
         challenge: challenge.toDomain(),
         objection: objection.toDomain(),
         recentMaterials: recentMaterials.map((e) => e.toDomain()).toList(),
+        latestUpdates: latestUpdates.map((e) => e.toDomain()).toList(),
+        upcomingQuizzes: upcomingQuizzes.map((e) => e.toDomain()).toList(),
+        upcomingChallenge: upcomingChallenge?.toDomain(),
         stats: stats.toDomain(),
         unreadNotificationCount: unreadNotificationCount,
         banners: banners,
       );
 }
 
+/// Continue Learning item: a lesson or a material.
 class ContinueLearningDto {
   final String id;
   final String productName;
@@ -261,6 +340,19 @@ class ContinueLearningDto {
   final int totalModules;
   final int completedModules;
   final int? estimatedMinutes;
+  final ContinueLearningType type;
+  final String source;
+  final String? description;
+  final String? imageUrl;
+  final String? fileUrl;
+  final String? mimeType;
+  final String? materialType;
+  final int? version;
+  final bool isNewEdition;
+  final String? productId;
+  final int? pointsReward;
+  final bool isCompleted;
+  final DateTime? lastOpenedAt;
 
   const ContinueLearningDto({
     required this.id,
@@ -270,14 +362,60 @@ class ContinueLearningDto {
     required this.totalModules,
     required this.completedModules,
     this.estimatedMinutes,
+    this.type = ContinueLearningType.lesson,
+    this.source = ContinueLearningSource.nextIncomplete,
+    this.description,
+    this.imageUrl,
+    this.fileUrl,
+    this.mimeType,
+    this.materialType,
+    this.version,
+    this.isNewEdition = false,
+    this.productId,
+    this.pointsReward,
+    this.isCompleted = false,
+    this.lastOpenedAt,
   });
 
   factory ContinueLearningDto.fromJson(Map<String, dynamic> json) {
-    final completed = (json['completed_modules'] as num?)?.toInt() ?? 0;
-    final total = math.max(0, (json['total_modules'] as num?)?.toInt() ?? 0);
-    final rawProgress = (json['progress'] as num?)?.toDouble();
-    final derivedProgress = rawProgress ??
+    final rawType = (json['type'] ?? json['contentType'])?.toString();
+    final type = rawType == 'material'
+        ? ContinueLearningType.material
+        : ContinueLearningType.lesson;
+
+    final rawSource = (json['source'] ?? json['continueSource'])?.toString();
+    final source = rawSource == ContinueLearningSource.lastOpened
+        ? ContinueLearningSource.lastOpened
+        : ContinueLearningSource.nextIncomplete;
+
+    // Lesson progress arrives nested (`progress` object) on the new contract,
+    // and flat (`completed_modules` / `total_modules`) on cached/legacy maps.
+    final rawProgress = json['progress'];
+    var completed = (json['completed_modules'] as num?)?.toInt() ?? 0;
+    var total = math.max(0, (json['total_modules'] as num?)?.toInt() ?? 0);
+    double? nestedPercentage;
+    if (rawProgress is Map) {
+      completed = ((rawProgress['completedLessons'] ??
+                  rawProgress['completed_modules']) as num?)
+              ?.toInt() ??
+          completed;
+      total = math.max(
+        0,
+        ((rawProgress['totalLessons'] ?? rawProgress['total_modules']) as num?)
+                ?.toInt() ??
+            total,
+      );
+      final pct = (rawProgress['progressPercentage'] as num?)?.toDouble();
+      if (pct != null) nestedPercentage = (pct / 100).clamp(0.0, 1.0);
+    }
+
+    final flatProgress = rawProgress is num ? rawProgress.toDouble() : null;
+    final derivedProgress = nestedPercentage ??
+        flatProgress ??
         (total > 0 ? (completed / total).clamp(0.0, 1.0) : 0.0);
+
+    final rawLastOpened =
+        (json['lastOpenedAt'] ?? json['last_opened_at'])?.toString();
 
     return ContinueLearningDto(
       id: json['id']?.toString() ?? '',
@@ -293,6 +431,25 @@ class ContinueLearningDto {
       estimatedMinutes:
           (json['estimated_minutes'] as num?)?.toInt() ??
               (json['estimatedMinutes'] as num?)?.toInt(),
+      type: type,
+      source: source,
+      description: (json['description'] ?? json['summary'])?.toString(),
+      imageUrl: (json['imageUrl'] ?? json['image_url'] ?? json['thumbnailUrl'])
+          ?.toString(),
+      fileUrl: (json['fileUrl'] ?? json['file_url'])?.toString(),
+      mimeType: (json['mimeType'] ?? json['mime_type'])?.toString(),
+      materialType:
+          (json['materialType'] ?? json['material_type'])?.toString(),
+      version: (json['version'] as num?)?.toInt(),
+      isNewEdition:
+          (json['isNewEdition'] as bool?) ?? ((json['version'] as num?) ?? 1) > 1,
+      productId: (json['productId'] ?? json['product_id'])?.toString(),
+      pointsReward: (json['pointsReward'] as num?)?.toInt(),
+      isCompleted: (json['isCompleted'] as bool?) ??
+          (json['is_completed'] as bool?) ??
+          false,
+      lastOpenedAt:
+          rawLastOpened == null ? null : DateTime.tryParse(rawLastOpened),
     );
   }
 
@@ -304,6 +461,20 @@ class ContinueLearningDto {
         'total_modules': totalModules,
         'completed_modules': completedModules,
         if (estimatedMinutes != null) 'estimated_minutes': estimatedMinutes,
+        'type': type.name,
+        'source': source,
+        if (description != null) 'description': description,
+        if (imageUrl != null) 'image_url': imageUrl,
+        if (fileUrl != null) 'file_url': fileUrl,
+        if (mimeType != null) 'mime_type': mimeType,
+        if (materialType != null) 'material_type': materialType,
+        if (version != null) 'version': version,
+        if (isNewEdition) 'isNewEdition': isNewEdition,
+        if (productId != null) 'product_id': productId,
+        if (pointsReward != null) 'points_reward': pointsReward,
+        if (isCompleted) 'is_completed': isCompleted,
+        if (lastOpenedAt != null)
+          'last_opened_at': lastOpenedAt!.toIso8601String(),
       };
 
   ContinueLearningEntity toDomain() => ContinueLearningEntity(
@@ -314,6 +485,280 @@ class ContinueLearningDto {
         totalModules: totalModules,
         completedModules: completedModules,
         estimatedMinutes: estimatedMinutes,
+        type: type,
+        source: source,
+        description: description,
+        imageUrl: imageUrl,
+        fileUrl: fileUrl,
+        mimeType: mimeType,
+        materialType: materialType,
+        version: version,
+        isNewEdition: isNewEdition,
+        productId: productId,
+        pointsReward: pointsReward,
+        isCompleted: isCompleted,
+        lastOpenedAt: lastOpenedAt,
+      );
+}
+
+/// One row of `latestUpdates`.
+class HomeUpdateDto {
+  final HomeUpdateKind kind;
+  final String id;
+  final String title;
+  final String? subtitle;
+  final String? imageUrl;
+  final bool isNewEdition;
+  final DateTime? occurredAt;
+  final String? fileUrl;
+  final String? mimeType;
+  final String? materialType;
+  final int? version;
+  final String? productName;
+  final String? targetType;
+  final String? targetId;
+  final String? targetRoute;
+
+  const HomeUpdateDto({
+    required this.kind,
+    required this.id,
+    required this.title,
+    this.subtitle,
+    this.imageUrl,
+    this.isNewEdition = false,
+    this.occurredAt,
+    this.fileUrl,
+    this.mimeType,
+    this.materialType,
+    this.version,
+    this.productName,
+    this.targetType,
+    this.targetId,
+    this.targetRoute,
+  });
+
+  static List<HomeUpdateDto> listFromJson(Object? raw) {
+    if (raw is! List) return const [];
+    return raw
+        .whereType<Map<dynamic, dynamic>>()
+        .map((m) => HomeUpdateDto.fromJson(Map<String, dynamic>.from(m)))
+        .where((u) => u.id.isNotEmpty && u.title.isNotEmpty)
+        .toList();
+  }
+
+  factory HomeUpdateDto.fromJson(Map<String, dynamic> json) {
+    final rawKind = (json['kind'] ?? json['type'])?.toString();
+    final rawDate = (json['occurredAt'] ??
+            json['updatedAt'] ??
+            json['createdAt'] ??
+            json['publishedAt'])
+        ?.toString();
+    return HomeUpdateDto(
+      kind: rawKind == 'announcement'
+          ? HomeUpdateKind.announcement
+          : HomeUpdateKind.material,
+      id: json['id']?.toString() ?? '',
+      title: json['title']?.toString() ?? '',
+      subtitle: (json['subtitle'] ?? json['description'] ?? json['productName'])
+          ?.toString(),
+      imageUrl: (json['imageUrl'] ??
+              json['thumbnailUrl'] ??
+              json['image_url'])
+          ?.toString(),
+      isNewEdition: (json['isNewEdition'] as bool?) ?? false,
+      occurredAt: rawDate == null ? null : DateTime.tryParse(rawDate),
+      fileUrl: (json['fileUrl'] ?? json['file_url'])?.toString(),
+      mimeType: (json['mimeType'] ?? json['mime_type'])?.toString(),
+      materialType:
+          (json['materialType'] ?? json['material_type'])?.toString(),
+      version: (json['version'] as num?)?.toInt(),
+      productName: json['productName']?.toString(),
+      targetType: (json['targetType'] ?? json['target_type'])?.toString(),
+      targetId: (json['targetId'] ?? json['target_id'])?.toString(),
+      targetRoute: (json['targetRoute'] ?? json['target_route'])?.toString(),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'kind': kind.name,
+        'id': id,
+        'title': title,
+        if (subtitle != null) 'subtitle': subtitle,
+        if (imageUrl != null) 'image_url': imageUrl,
+        if (isNewEdition) 'isNewEdition': isNewEdition,
+        if (occurredAt != null) 'occurred_at': occurredAt!.toIso8601String(),
+        if (fileUrl != null) 'file_url': fileUrl,
+        if (mimeType != null) 'mime_type': mimeType,
+        if (materialType != null) 'material_type': materialType,
+        if (version != null) 'version': version,
+        if (productName != null) 'product_name': productName,
+        if (targetType != null) 'target_type': targetType,
+        if (targetId != null) 'target_id': targetId,
+        if (targetRoute != null) 'target_route': targetRoute,
+      };
+
+  HomeUpdateEntity toDomain() => HomeUpdateEntity(
+        kind: kind,
+        id: id,
+        title: title,
+        subtitle: subtitle,
+        imageUrl: imageUrl,
+        isNewEdition: isNewEdition,
+        occurredAt: occurredAt,
+        fileUrl: fileUrl,
+        mimeType: mimeType,
+        materialType: materialType,
+        version: version,
+        productName: productName,
+        targetType: targetType,
+        targetId: targetId,
+        targetRoute: targetRoute,
+      );
+}
+
+/// One row of `upcomingQuizzes`.
+class UpcomingQuizDto {
+  final String id;
+  final String title;
+  final QuizAvailability status;
+  final DateTime? startDate;
+  final DateTime? endDate;
+  final int questionsCount;
+  final int challengeMarksReward;
+  final String? imageUrl;
+  final String? productName;
+  final String? lessonTitle;
+
+  const UpcomingQuizDto({
+    required this.id,
+    required this.title,
+    this.status = QuizAvailability.open,
+    this.startDate,
+    this.endDate,
+    this.questionsCount = 0,
+    this.challengeMarksReward = 0,
+    this.imageUrl,
+    this.productName,
+    this.lessonTitle,
+  });
+
+  static List<UpcomingQuizDto> listFromJson(Object? raw) {
+    if (raw is! List) return const [];
+    return raw
+        .whereType<Map<dynamic, dynamic>>()
+        .map((m) => UpcomingQuizDto.fromJson(Map<String, dynamic>.from(m)))
+        .where((q) => q.id.isNotEmpty && q.title.isNotEmpty)
+        .toList();
+  }
+
+  factory UpcomingQuizDto.fromJson(Map<String, dynamic> json) {
+    final rawStatus = (json['status'] ?? json['quizStatus'])?.toString();
+    final rawStart = (json['startDate'] ?? json['start_date'])?.toString();
+    final rawEnd = (json['endDate'] ?? json['end_date'])?.toString();
+    return UpcomingQuizDto(
+      id: json['id']?.toString() ?? '',
+      title: json['title']?.toString() ?? '',
+      status: rawStatus == 'upcoming'
+          ? QuizAvailability.upcoming
+          : QuizAvailability.open,
+      startDate: rawStart == null ? null : DateTime.tryParse(rawStart),
+      endDate: rawEnd == null ? null : DateTime.tryParse(rawEnd),
+      questionsCount: ((json['questionsCount'] ?? json['questions_count'])
+                  as num?)
+              ?.toInt() ??
+          0,
+      challengeMarksReward:
+          ((json['challengeMarksReward'] ?? json['challenge_marks_reward'])
+                      as num?)
+                  ?.toInt() ??
+              0,
+      imageUrl: (json['imageUrl'] ?? json['image_url'])?.toString(),
+      productName: (json['productName'] ?? json['product_name'])?.toString(),
+      lessonTitle: (json['lessonTitle'] ?? json['lesson_title'])?.toString(),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'title': title,
+        'status': status.name,
+        if (startDate != null) 'start_date': startDate!.toIso8601String(),
+        if (endDate != null) 'end_date': endDate!.toIso8601String(),
+        'questions_count': questionsCount,
+        'challenge_marks_reward': challengeMarksReward,
+        if (imageUrl != null) 'image_url': imageUrl,
+        if (productName != null) 'product_name': productName,
+        if (lessonTitle != null) 'lesson_title': lessonTitle,
+      };
+
+  UpcomingQuizEntity toDomain() => UpcomingQuizEntity(
+        id: id,
+        title: title,
+        status: status,
+        startDate: startDate,
+        endDate: endDate,
+        questionsCount: questionsCount,
+        challengeMarksReward: challengeMarksReward,
+        imageUrl: imageUrl,
+        productName: productName,
+        lessonTitle: lessonTitle,
+      );
+}
+
+/// `upcomingChallenge`: the next challenge whose start date is in the future.
+class UpcomingChallengeDto {
+  final String id;
+  final String title;
+  final DateTime? startDate;
+  final DateTime? endDate;
+  final String? imageUrl;
+  final String? description;
+
+  const UpcomingChallengeDto({
+    required this.id,
+    required this.title,
+    this.startDate,
+    this.endDate,
+    this.imageUrl,
+    this.description,
+  });
+
+  static UpcomingChallengeDto? tryFromJson(Object? raw) {
+    if (raw is! Map) return null;
+    final dto = UpcomingChallengeDto.fromJson(Map<String, dynamic>.from(raw));
+    if (dto.id.isEmpty && dto.title.isEmpty) return null;
+    return dto;
+  }
+
+  factory UpcomingChallengeDto.fromJson(Map<String, dynamic> json) {
+    final rawStart = (json['startDate'] ?? json['start_date'])?.toString();
+    final rawEnd = (json['endDate'] ?? json['end_date'])?.toString();
+    return UpcomingChallengeDto(
+      id: json['id']?.toString() ?? '',
+      title: json['title']?.toString() ?? '',
+      startDate: rawStart == null ? null : DateTime.tryParse(rawStart),
+      endDate: rawEnd == null ? null : DateTime.tryParse(rawEnd),
+      imageUrl: (json['imageUrl'] ?? json['image_url'])?.toString(),
+      description: json['description']?.toString(),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'title': title,
+        if (startDate != null) 'start_date': startDate!.toIso8601String(),
+        if (endDate != null) 'end_date': endDate!.toIso8601String(),
+        if (imageUrl != null) 'image_url': imageUrl,
+        if (description != null) 'description': description,
+      };
+
+  UpcomingChallengeEntity toDomain() => UpcomingChallengeEntity(
+        id: id,
+        title: title,
+        startDate: startDate,
+        endDate: endDate,
+        imageUrl: imageUrl,
+        description: description,
       );
 }
 

@@ -4539,6 +4539,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Start lesson'**
   String get homeStartLessonLabel;
+
+  /// No description provided for @homeContinueFromLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue from where you left off'**
+  String get homeContinueFromLast;
+
+  /// No description provided for @homeNextUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Next up'**
+  String get homeNextUp;
+
+  /// No description provided for @homeLatestUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest updates'**
+  String get homeLatestUpdates;
+
+  /// No description provided for @homeLatestChallenges.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest challenges'**
+  String get homeLatestChallenges;
+
+  /// No description provided for @homeProductSpotlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Product spotlight'**
+  String get homeProductSpotlight;
+
+  /// No description provided for @homeOpenMaterial.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get homeOpenMaterial;
+
+  /// No description provided for @homeNewEdition.
+  ///
+  /// In en, this message translates to:
+  /// **'New edition'**
+  String get homeNewEdition;
+
+  /// No description provided for @homeAnnouncementBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Announcement'**
+  String get homeAnnouncementBadge;
+
+  /// No description provided for @homeQuizOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open now'**
+  String get homeQuizOpen;
+
+  /// No description provided for @homeMaterialLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Material'**
+  String get homeMaterialLabel;
+
+  /// No description provided for @homeExploreProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore'**
+  String get homeExploreProduct;
+
+  /// No description provided for @homeStartWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with {product}'**
+  String homeStartWith(String product);
 }
 
 class _AppLocalizationsDelegate

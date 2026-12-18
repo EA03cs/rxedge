@@ -7,7 +7,23 @@ enum MaterialBadgeType {
   updated,
 }
 
-/// Active Continue Learning Item
+/// What "Continue Learning" points at.
+enum ContinueLearningType { lesson, material }
+
+/// Where the Continue Learning item came from.
+abstract final class ContinueLearningSource {
+  /// The last lesson or material this rep actually opened.
+  static const String lastOpened = 'last_opened';
+
+  /// Fallback: the first uncompleted lesson by order.
+  static const String nextIncomplete = 'next_incomplete';
+}
+
+/// Active Continue Learning Item.
+///
+/// A lesson and a material share this shape so the Home card can render either
+/// one without branching on the whole widget tree. Material items carry
+/// [fileUrl] / [mimeType] / [version] and leave the lesson progress at zero.
 class ContinueLearningEntity {
   final String id;
   final String productName;
@@ -17,6 +33,29 @@ class ContinueLearningEntity {
   final int completedModules;
   final int? estimatedMinutes;
 
+  /// `lesson` or `material` (Home contract v2).
+  final ContinueLearningType type;
+
+  /// `last_opened` or `next_incomplete`.
+  final String source;
+
+  /// Material description, or the lesson summary.
+  final String? description;
+
+  /// Packshot / thumbnail supplied by the dashboard.
+  final String? imageUrl;
+
+  /// Materials only: the file the viewer opens.
+  final String? fileUrl;
+  final String? mimeType;
+  final String? materialType;
+  final int? version;
+  final bool isNewEdition;
+  final String? productId;
+  final int? pointsReward;
+  final bool isCompleted;
+  final DateTime? lastOpenedAt;
+
   const ContinueLearningEntity({
     required this.id,
     required this.productName,
@@ -25,7 +64,30 @@ class ContinueLearningEntity {
     required this.totalModules,
     required this.completedModules,
     this.estimatedMinutes,
+    this.type = ContinueLearningType.lesson,
+    this.source = ContinueLearningSource.nextIncomplete,
+    this.description,
+    this.imageUrl,
+    this.fileUrl,
+    this.mimeType,
+    this.materialType,
+    this.version,
+    this.isNewEdition = false,
+    this.productId,
+    this.pointsReward,
+    this.isCompleted = false,
+    this.lastOpenedAt,
   });
+
+  bool get isLesson => type == ContinueLearningType.lesson;
+  bool get isMaterial => type == ContinueLearningType.material;
+
+  /// True when this is what the rep actually opened last, false for the
+  /// "next uncompleted lesson" fallback.
+  bool get isLastOpened => source == ContinueLearningSource.lastOpened;
+
+  /// Title of the item itself (lesson or material).
+  String get itemTitle => lessonTitle;
 
   @override
   bool operator ==(Object other) =>
@@ -33,13 +95,20 @@ class ContinueLearningEntity {
       other is ContinueLearningEntity &&
           runtimeType == other.runtimeType &&
           id == other.id &&
+          type == other.type &&
+          source == other.source &&
           productName == other.productName &&
           lessonTitle == other.lessonTitle &&
           progress == other.progress;
 
   @override
   int get hashCode =>
-      id.hashCode ^ productName.hashCode ^ lessonTitle.hashCode ^ progress.hashCode;
+      id.hashCode ^
+      type.hashCode ^
+      source.hashCode ^
+      productName.hashCode ^
+      lessonTitle.hashCode ^
+      progress.hashCode;
 }
 
 /// Recommended Starting Product for new reps
@@ -170,6 +239,133 @@ class MaterialUpdateEntity {
   int get hashCode => id.hashCode ^ title.hashCode;
 }
 
+/// One row of Home "Latest updates": a new or re-issued material, or a
+/// dashboard announcement banner.
+enum HomeUpdateKind { material, announcement }
+
+class HomeUpdateEntity {
+  final HomeUpdateKind kind;
+  final String id;
+  final String title;
+  final String? subtitle;
+  final String? imageUrl;
+
+  /// Material re-issued as a new version.
+  final bool isNewEdition;
+
+  /// When the update happened (material version date, banner publish date).
+  final DateTime? occurredAt;
+
+  final String? fileUrl;
+  final String? mimeType;
+  final String? materialType;
+  final int? version;
+  final String? productName;
+
+  /// Announcement banners keep their own target.
+  final String? targetType;
+  final String? targetId;
+  final String? targetRoute;
+
+  const HomeUpdateEntity({
+    required this.kind,
+    required this.id,
+    required this.title,
+    this.subtitle,
+    this.imageUrl,
+    this.isNewEdition = false,
+    this.occurredAt,
+    this.fileUrl,
+    this.mimeType,
+    this.materialType,
+    this.version,
+    this.productName,
+    this.targetType,
+    this.targetId,
+    this.targetRoute,
+  });
+
+  bool get isMaterial => kind == HomeUpdateKind.material;
+  bool get isAnnouncement => kind == HomeUpdateKind.announcement;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HomeUpdateEntity &&
+          kind == other.kind &&
+          id == other.id &&
+          title == other.title;
+
+  @override
+  int get hashCode => kind.hashCode ^ id.hashCode ^ title.hashCode;
+}
+
+/// A quiz the rep can still take.
+enum QuizAvailability { open, upcoming }
+
+class UpcomingQuizEntity {
+  final String id;
+  final String title;
+  final QuizAvailability status;
+  final DateTime? startDate;
+  final DateTime? endDate;
+  final int questionsCount;
+  final int challengeMarksReward;
+  final String? imageUrl;
+  final String? productName;
+  final String? lessonTitle;
+
+  const UpcomingQuizEntity({
+    required this.id,
+    required this.title,
+    this.status = QuizAvailability.open,
+    this.startDate,
+    this.endDate,
+    this.questionsCount = 0,
+    this.challengeMarksReward = 0,
+    this.imageUrl,
+    this.productName,
+    this.lessonTitle,
+  });
+
+  bool get isOpen => status == QuizAvailability.open;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is UpcomingQuizEntity && id == other.id && title == other.title;
+
+  @override
+  int get hashCode => id.hashCode ^ title.hashCode;
+}
+
+/// The next challenge whose start date is still in the future.
+class UpcomingChallengeEntity {
+  final String id;
+  final String title;
+  final DateTime? startDate;
+  final DateTime? endDate;
+  final String? imageUrl;
+  final String? description;
+
+  const UpcomingChallengeEntity({
+    required this.id,
+    required this.title,
+    this.startDate,
+    this.endDate,
+    this.imageUrl,
+    this.description,
+  });
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is UpcomingChallengeEntity && id == other.id && title == other.title;
+
+  @override
+  int get hashCode => id.hashCode ^ title.hashCode;
+}
+
 class QuarterlyBadgeSummaryEntity {
   final String id;
   final String title;
@@ -244,6 +440,15 @@ class HomeBannerEntity {
   /// -> used as a photo slot (header / tiles) by order.
   final String? placement;
 
+  /// Typed target from the dashboard: `product`, `route`, `challenge`, `quiz`,
+  /// `material`, or null for legacy banners that only carry [targetRoute].
+  final String? targetType;
+  final String? targetId;
+
+  /// Resolved product summary when [targetType] is `product`.
+  final String? productName;
+  final String? productBoxImageUrl;
+
   const HomeBannerEntity({
     required this.imageUrl,
     this.title,
@@ -251,9 +456,16 @@ class HomeBannerEntity {
     this.subtitle,
     this.buttonLabel,
     this.placement,
+    this.targetType,
+    this.targetId,
+    this.productName,
+    this.productBoxImageUrl,
   });
 
   bool get isCarousel => placement == 'carousel';
+
+  bool get hasTypedTarget =>
+      (targetType ?? '').trim().isNotEmpty && (targetId ?? '').trim().isNotEmpty;
 
   @override
   bool operator ==(Object other) =>
@@ -263,33 +475,56 @@ class HomeBannerEntity {
       targetRoute == other.targetRoute &&
       subtitle == other.subtitle &&
       buttonLabel == other.buttonLabel &&
-      placement == other.placement;
+      placement == other.placement &&
+      targetType == other.targetType &&
+      targetId == other.targetId;
 
   @override
-  int get hashCode =>
-      Object.hash(imageUrl, title, targetRoute, subtitle, buttonLabel, placement);
+  int get hashCode => Object.hash(imageUrl, title, targetRoute, subtitle,
+      buttonLabel, placement, targetType, targetId);
 }
 
 class HomeDashboardEntity {
   final ContinueLearningEntity? continueLesson;
+
+  /// Home contract v2: the last item the rep opened, or the next uncompleted
+  /// lesson. Falls back to [continueLesson] when the backend is older.
+  final ContinueLearningEntity? continueLearning;
+
   final RecommendedProductEntity? recommendedProduct;
   final MonthlyChallengeEntity challenge;
   final DoctorObjectionEntity objection;
   final List<MaterialUpdateEntity> recentMaterials;
+
+  /// New or re-issued materials plus announcements, newest first.
+  final List<HomeUpdateEntity> latestUpdates;
+
+  /// Quizzes the rep can still take (open first, then upcoming).
+  final List<UpcomingQuizEntity> upcomingQuizzes;
+  final UpcomingChallengeEntity? upcomingChallenge;
+
   final RepStatsEntity stats;
   final int unreadNotificationCount;
   final List<HomeBannerEntity> banners;
 
   const HomeDashboardEntity({
     this.continueLesson,
+    this.continueLearning,
     this.recommendedProduct,
     required this.challenge,
     required this.objection,
     required this.recentMaterials,
+    this.latestUpdates = const [],
+    this.upcomingQuizzes = const [],
+    this.upcomingChallenge,
     required this.stats,
     this.unreadNotificationCount = 0,
     this.banners = const [],
   });
+
+  /// What the Continue Learning card renders: the new field when the backend
+  /// sends it, otherwise the legacy lesson field.
+  ContinueLearningEntity? get resumeItem => continueLearning ?? continueLesson;
 
   @override
   bool operator ==(Object other) =>
@@ -297,6 +532,7 @@ class HomeDashboardEntity {
       other is HomeDashboardEntity &&
           runtimeType == other.runtimeType &&
           continueLesson == other.continueLesson &&
+          continueLearning == other.continueLearning &&
           recommendedProduct == other.recommendedProduct &&
           challenge == other.challenge &&
           objection == other.objection &&
@@ -306,6 +542,7 @@ class HomeDashboardEntity {
   @override
   int get hashCode =>
       continueLesson.hashCode ^
+      continueLearning.hashCode ^
       recommendedProduct.hashCode ^
       challenge.hashCode ^
       objection.hashCode ^

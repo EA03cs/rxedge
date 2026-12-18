@@ -928,5 +928,24 @@
   "homeLibraryTitle": "Library",
   "homeChallengesTitle": "Challenges",
   "homeContinueLabel": "Continue",
-  "homeStartLessonLabel": "Start lesson"
+  "homeStartLessonLabel": "Start lesson",
+  "homeContinueFromLast": "Continue from where you left off",
+  "homeNextUp": "Next up",
+  "homeLatestUpdates": "Latest updates",
+  "homeLatestChallenges": "Latest challenges",
+  "homeProductSpotlight": "Product spotlight",
+  "homeOpenMaterial": "Open",
+  "homeNewEdition": "New edition",
+  "homeAnnouncementBadge": "Announcement",
+  "homeQuizOpen": "Open now",
+  "homeMaterialLabel": "Material",
+  "homeExploreProduct": "Explore",
+  "homeStartWith": "Start with {product}",
+  "@homeStartWith": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      }
+    }
+  }
 }

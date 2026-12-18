@@ -2525,4 +2525,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeStartLessonLabel => 'Start lesson';
+
+  @override
+  String get homeContinueFromLast => 'Continue from where you left off';
+
+  @override
+  String get homeNextUp => 'Next up';
+
+  @override
+  String get homeLatestUpdates => 'Latest updates';
+
+  @override
+  String get homeLatestChallenges => 'Latest challenges';
+
+  @override
+  String get homeProductSpotlight => 'Product spotlight';
+
+  @override
+  String get homeOpenMaterial => 'Open';
+
+  @override
+  String get homeNewEdition => 'New edition';
+
+  @override
+  String get homeAnnouncementBadge => 'Announcement';
+
+  @override
+  String get homeQuizOpen => 'Open now';
+
+  @override
+  String get homeMaterialLabel => 'Material';
+
+  @override
+  String get homeExploreProduct => 'Explore';
+
+  @override
+  String homeStartWith(String product) {
+    return 'Start with $product';
+  }
 }

@@ -23,6 +23,9 @@ abstract final class ApiEndpoints {
 
   static const String learnLessons = '/learn/lessons';
   static String learnLessonById(String id) => '/learn/lessons/$id';
+
+  /// Records that the rep opened the lesson (Home "Continue learning").
+  static String lessonOpen(String id) => '/learn/lessons/$id/open';
   static String completeLesson(String id) => '/learn/lessons/$id/complete';
   static String bookmarkLesson(String id) => '/learn/lessons/$id/bookmark';
   static const String learnProgress = '/learn/progress';
@@ -35,6 +38,9 @@ abstract final class ApiEndpoints {
   static const String mediaUpload = '/media/upload';
   static const String materials = '/media/materials';
   static String materialById(String id) => '/media/materials/$id';
+
+  /// Records that the rep opened the material (Home "Continue learning").
+  static String materialOpen(String id) => '/media/materials/$id/open';
 
   // Gamification & Challenges
   static const String monthlyChallenge = '/gamification/challenges/monthly';
