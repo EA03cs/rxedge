@@ -178,5 +178,83 @@ void main() {
       expect(removeResult.isSuccess, isTrue);
       expect(removeResult.dataOrNull?.isBookmarked, isFalse);
     });
+
+    test('getProductById fetches remote FAQs & supporting studies and preserves list flags', () async {
+      when(() => mockLocal.isCacheFresh()).thenReturn(true);
+      when(() => mockLocal.getCachedProducts()).thenAnswer((_) async => testProducts);
+
+      await repository.getProducts();
+
+      const detailedDto = ProductLearningDto(
+        id: 'prod_1',
+        name: 'Rohto Dry Aid',
+        therapeuticArea: 'Ophthalmology',
+        isRecommended: false,
+        supportingStudies: [
+          SupportingStudyDto(
+            id: 'study_1',
+            title: 'Tear Film Clinical Study',
+            fileUrl: '/uploads/study.pdf',
+          ),
+        ],
+        faqs: [
+          ProductFaqDto(
+            id: 'faq_1',
+            question: 'How does it work?',
+            answer: 'Works on all three tear film layers.',
+            orderIndex: 1,
+          ),
+        ],
+        positioning: ProductPositioningDto(
+          keyMessage: 'Test key message',
+          targetDoctors: ['Ophthalmologist'],
+          keyBenefits: ['Benefit 1'],
+          dosageHighlights: ['1-2 drops'],
+          proofPoints: ['12 hours relief'],
+        ),
+        competitors: [],
+        lessons: [
+          LessonDto(
+            id: 'les_1',
+            productId: 'prod_1',
+            productName: 'Rohto Dry Aid',
+            title: 'Lesson 1',
+            durationMinutes: 5,
+            order: 1,
+            isCompleted: false,
+            isBookmarked: false,
+          ),
+        ],
+      );
+
+      when(() => mockLocal.getCompletedLessonIds()).thenAnswer((_) async => {'les_1'});
+      when(() => mockRemote.getProductById('prod_1')).thenAnswer((_) async => detailedDto);
+
+      final result = await repository.getProductById('prod_1');
+
+      expect(result.isSuccess, isTrue);
+      final product = result.dataOrNull!;
+      expect(product.faqs.single.question, 'How does it work?');
+      expect(product.supportingStudies.single.title, 'Tear Film Clinical Study');
+      // Preserved from list summary / local flags
+      expect(product.isRecommended, isTrue);
+      expect(product.lessons.single.isCompleted, isTrue);
+      expect(product.competitors.length, 1);
+      verify(() => mockRemote.getProductById('prod_1')).called(1);
+    });
+
+    test('getProductById falls back to in-memory list when remote detail fails', () async {
+      when(() => mockLocal.isCacheFresh()).thenReturn(true);
+      when(() => mockLocal.getCachedProducts()).thenAnswer((_) async => testProducts);
+      await repository.getProducts();
+
+      when(() => mockRemote.getProductById('prod_1'))
+          .thenThrow(const NetworkException('Offline'));
+
+      final result = await repository.getProductById('prod_1');
+
+      expect(result.isSuccess, isTrue);
+      expect(result.dataOrNull?.id, 'prod_1');
+    });
   });
 }

@@ -130,3 +130,22 @@ final productLearningDetailProvider =
     orElse: () => null,
   );
 });
+
+/// Fetches full product details (including FAQs and supporting studies) from
+/// `GET /products/:id` when opening a product page.
+final productRemoteDetailProvider =
+    FutureProvider.autoDispose.family<ProductLearningEntity?, String>((
+  ref,
+  productId,
+) async {
+  try {
+    final repo = ref.watch(learnRepositoryProvider);
+    final result = await repo.getProductById(productId);
+    return result.when(
+      success: (product) => product,
+      failure: (_) => null,
+    );
+  } catch (_) {
+    return null;
+  }
+});

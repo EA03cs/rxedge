@@ -1,10 +1,11 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../challenges/presentation/screens/challenges_screen.dart';
+import '../../../feedback/presentation/screens/feedback_screen.dart';
+import '../../../library/presentation/screens/library_screen.dart';
 import '../../../../app/theme/theme.dart';
 import '../../domain/entities/home_dashboard_entity.dart';
-import 'home_photo.dart';
-import 'home_targets.dart';
+import 'home_bento.dart';
 
 /// Auto-advancing, swipeable banner carousel with page dots.
 ///
@@ -12,7 +13,7 @@ import 'home_targets.dart';
 /// "carousel"). With none, nothing is shown.
 /// Auto-advance pauses while the user touches it and is off when the system
 /// asks for reduced motion.
-class HomeBannerCarousel extends ConsumerStatefulWidget {
+class HomeBannerCarousel extends StatefulWidget {
   final List<HomeBannerEntity> banners;
   final Duration interval;
   const HomeBannerCarousel({
@@ -22,11 +23,10 @@ class HomeBannerCarousel extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<HomeBannerCarousel> createState() =>
-      _HomeBannerCarouselState();
+  State<HomeBannerCarousel> createState() => _HomeBannerCarouselState();
 }
 
-class _HomeBannerCarouselState extends ConsumerState<HomeBannerCarousel> {
+class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
   late final PageController _controller =
       PageController(viewportFraction: 0.92);
   Timer? _timer;
@@ -70,16 +70,22 @@ class _HomeBannerCarouselState extends ConsumerState<HomeBannerCarousel> {
     super.dispose();
   }
 
-  /// Typed targets win (`product` opens that product); banners that only carry
-  /// a `targetRoute` keep the original route matching.
-  void _open(HomeBannerEntity banner) {
-    openHomeTarget(
-      context,
-      ref,
-      targetType: banner.targetType,
-      targetId: banner.targetId,
-      targetRoute: banner.targetRoute,
-    );
+  void _open(String? route) {
+    final r = (route ?? '').toLowerCase();
+    Widget? w;
+    if (r.contains('library')) {
+      w = const LibraryScreen();
+    } else if (r.contains('quiz')) {
+      w = const ChallengesScreen(initialTabIndex: 1);
+    } else if (r.contains('challenge')) {
+      w = const ChallengesScreen(initialTabIndex: 0);
+    } else if (r.contains('feedback') || r.contains('voice')) {
+      w = const FeedbackScreen();
+    }
+    if (w == null) return;
+    final page = w;
+    Navigator.of(context, rootNavigator: true)
+        .push<void>(MaterialPageRoute(builder: (_) => page));
   }
 
   @override
@@ -102,7 +108,7 @@ class _HomeBannerCarouselState extends ConsumerState<HomeBannerCarousel> {
                 padding: const EdgeInsetsDirectional.symmetric(horizontal: 5),
                 child: _BannerCard(
                   banner: items[i],
-                  onTap: () => _open(items[i]),
+                  onTap: () => _open(items[i].targetRoute),
                 ),
               ),
             ),
@@ -144,10 +150,7 @@ class _BannerCard extends StatelessWidget {
     final hasButton = (banner.buttonLabel ?? '').trim().isNotEmpty;
     final hasTitle = (banner.title ?? '').trim().isNotEmpty;
     final hasSub = (banner.subtitle ?? '').trim().isNotEmpty;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: ClipRRect(
+    return ClipRRect(
       borderRadius: BorderRadius.circular(20),
       child: Stack(
         fit: StackFit.expand,
@@ -228,7 +231,6 @@ class _BannerCard extends StatelessWidget {
             ),
           ),
         ],
-      ),
       ),
     );
   }

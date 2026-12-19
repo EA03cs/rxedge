@@ -84,21 +84,55 @@ class LearnRepositoryImpl implements LearnRepository {
 
   @override
   Future<Result<ProductLearningEntity>> getProductById(String id) async {
-    if (_memoryProducts != null) {
-      final found = _memoryProducts!.where((p) => p.id == id);
-      if (found.isNotEmpty) return Result.success(found.first);
+    final existing = _memoryProducts?.cast<ProductLearningEntity?>().firstWhere(
+          (p) => p?.id == id,
+          orElse: () => null,
+        );
+
+    try {
+      final dto = await _remoteDatasource.getProductById(id);
+      final domain = dto.toDomain();
+      if (domain.id.isNotEmpty) {
+        final completed = await _localDatasource.getCompletedLessonIds();
+        final bookmarks = await _localDatasource.getBookmarkedLessonIds();
+        final merged = _applyLocalLessonFlags(
+          domain,
+          completed: completed,
+          bookmarks: bookmarks,
+          fallback: existing,
+        );
+        if (_memoryProducts != null) {
+          final index = _memoryProducts!.indexWhere((p) => p.id == id);
+          if (index != -1) {
+            final updated = List<ProductLearningEntity>.from(_memoryProducts!);
+            updated[index] = merged;
+            _memoryProducts = updated;
+          }
+        }
+        return Result.success(merged);
+      }
+    } catch (e, st) {
+      AppLogger.w('Remote product detail fetch failed for $id', error: e);
+      if (existing != null) {
+        return Result.success(existing);
+      }
+
+      final productsResult = await getProducts();
+      return productsResult.when(
+        success: (list) {
+          final found = list.where((p) => p.id == id);
+          if (found.isNotEmpty) return Result.success(found.first);
+          return Result.failure(ExceptionMapper.map(e, st));
+        },
+        failure: (_) => Result.failure(ExceptionMapper.map(e, st)),
+      );
     }
 
-    final productsResult = await getProducts();
-    return productsResult.when(
-      success: (list) {
-        final found = list.where((p) => p.id == id);
-        if (found.isNotEmpty) return Result.success(found.first);
-        return Result.failure(
-          ExceptionMapper.map(Exception('Product not found: $id')),
-        );
-      },
-      failure: (f) => Result.failure(f),
+    if (existing != null) {
+      return Result.success(existing);
+    }
+    return Result.failure(
+      ExceptionMapper.map(Exception('Product not found: $id')),
     );
   }
 
@@ -273,19 +307,50 @@ class LearnRepositoryImpl implements LearnRepository {
     final completed = await _localDatasource.getCompletedLessonIds();
     final bookmarks = await _localDatasource.getBookmarkedLessonIds();
 
-    return dtoList.map((dto) {
-      final domainProduct = dto.toDomain();
-      final updatedLessons = domainProduct.lessons.map((lesson) {
-        final isDone = lesson.isCompleted || completed.contains(lesson.id);
-        final isMarked = lesson.isBookmarked || bookmarks.contains(lesson.id);
-        return lesson.copyWith(
-          isCompleted: isDone,
-          isBookmarked: isMarked,
-        );
-      }).toList();
+    return dtoList
+        .map(
+          (dto) => _applyLocalLessonFlags(
+            dto.toDomain(),
+            completed: completed,
+            bookmarks: bookmarks,
+          ),
+        )
+        .toList();
+  }
 
-      return domainProduct.copyWith(lessons: updatedLessons);
+  ProductLearningEntity _applyLocalLessonFlags(
+    ProductLearningEntity product, {
+    required Set<String> completed,
+    required Set<String> bookmarks,
+    ProductLearningEntity? fallback,
+  }) {
+    final fallbackLessonsById = {
+      if (fallback != null)
+        for (final lesson in fallback.lessons) lesson.id: lesson,
+    };
+    final sourceLessons = product.lessons.isNotEmpty
+        ? product.lessons
+        : (fallback?.lessons ?? const <LessonEntity>[]);
+
+    final updatedLessons = sourceLessons.map((lesson) {
+      final prev = fallbackLessonsById[lesson.id];
+      return lesson.copyWith(
+        isCompleted: lesson.isCompleted ||
+            (prev?.isCompleted ?? false) ||
+            completed.contains(lesson.id),
+        isBookmarked: lesson.isBookmarked ||
+            (prev?.isBookmarked ?? false) ||
+            bookmarks.contains(lesson.id),
+      );
     }).toList();
+
+    return product.copyWith(
+      isRecommended: fallback?.isRecommended ?? product.isRecommended,
+      competitors: product.competitors.isNotEmpty
+          ? product.competitors
+          : (fallback?.competitors ?? const <CompetitorComparisonEntity>[]),
+      lessons: updatedLessons,
+    );
   }
 }
 

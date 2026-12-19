@@ -30,6 +30,7 @@ const productPageSections = <String>[
 class ProductPageV2 extends StatefulWidget {
   final ProductLearningEntity product;
   final int initialSection;
+  final bool isLoadingDetails;
   final VoidCallback onLessons;
 
   const ProductPageV2({
@@ -37,6 +38,7 @@ class ProductPageV2 extends StatefulWidget {
     required this.product,
     required this.onLessons,
     this.initialSection = 0,
+    this.isLoadingDetails = false,
   });
 
   @override
@@ -58,6 +60,23 @@ class _ProductPageV2State extends State<ProductPageV2> {
     _scroll.addListener(_onScroll);
     if (_active != 0) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _jump(_active));
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant ProductPageV2 oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final loadedDetailsForInitialTab =
+        (widget.initialSection == 4 &&
+            oldWidget.product.supportingStudies.isEmpty &&
+            widget.product.supportingStudies.isNotEmpty) ||
+        (widget.initialSection == 5 &&
+            oldWidget.product.faqs.isEmpty &&
+            widget.product.faqs.isNotEmpty);
+    if (loadedDetailsForInitialTab) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _jump(widget.initialSection),
+      );
     }
   }
 
@@ -114,13 +133,25 @@ class _ProductPageV2State extends State<ProductPageV2> {
 
   String get _tech => (widget.product.technologyTag ?? '').trim();
 
+  String? _resolveOpenableStudyUrl(String rawUrl) {
+    final raw = rawUrl.trim();
+    if (raw.isEmpty) return null;
+    final isAbsolute = raw.startsWith('http://') || raw.startsWith('https://');
+    final isServerPath = raw.startsWith('/') || raw.startsWith('uploads/');
+    if (!isAbsolute && !isServerPath) return null;
+    final url = UrlResolver.resolve(raw) ?? '';
+    return (url.startsWith('http://') || url.startsWith('https://'))
+        ? url
+        : null;
+  }
+
   Future<void> _openStudy(SupportingStudyEntity s) async {
-    final url = UrlResolver.resolve(s.fileUrl) ?? '';
-    if (!(url.startsWith('http://') || url.startsWith('https://'))) {
+    final url = _resolveOpenableStudyUrl(s.fileUrl);
+    if (url == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(context.l10n.learnFileNotAvailable),
-          duration: Duration(seconds: 2),
+          duration: const Duration(seconds: 2),
         ),
       );
       return;
@@ -166,7 +197,7 @@ class _ProductPageV2State extends State<ProductPageV2> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _hero(p),
+                _hero(p, shots),
                 const SizedBox(height: 12),
                 _chips(),
                 const SizedBox(height: 12),
@@ -196,12 +227,12 @@ class _ProductPageV2State extends State<ProductPageV2> {
                 _card(
                   4,
                   'SUPPORTING STUDIES',
-                  studies.isEmpty ? null : _studies(studies),
+                  _studiesContent(studies),
                 ),
                 _card(
                   5,
                   'FAQ \u00b7 ${faqs.length} QUESTIONS',
-                  faqs.isEmpty ? null : _faqs(faqs),
+                  _faqsContent(faqs),
                 ),
                 if (p.competitors.isNotEmpty)
                   _card(
@@ -292,13 +323,48 @@ class _ProductPageV2State extends State<ProductPageV2> {
     );
   }
 
-  Widget _hero(ProductLearningEntity p) {
+  Color _brandColor(BuildContext context, ProductLearningEntity p) {
     final n = p.name.toLowerCase();
-    final brand = n.contains('cool')
+    return n.contains('cool')
         ? const Color(0xFF0EA5E9)
         : n.contains('aqua')
         ? context.rxColors.success
         : _blue(context);
+  }
+
+  List<_PackShotEntry> _packShotEntries(
+    BuildContext context,
+    List<ProductPackShotEntity> shots,
+  ) {
+    final labels = ['Front', context.l10n.learnBack];
+    final count = shots.isEmpty ? 2 : shots.length.clamp(1, 2);
+    return [
+      for (var i = 0; i < count; i++)
+        (url: shots.isEmpty ? null : shots[i].imageUrl, label: labels[i]),
+    ];
+  }
+
+  void _openPackShotGallery(
+    ProductLearningEntity p,
+    List<ProductPackShotEntity> shots, {
+    int initialIndex = 0,
+  }) {
+    final entries = _packShotEntries(context, shots);
+    Navigator.of(context, rootNavigator: true).push<void>(
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (_) => _PackShotGalleryScreen(
+          product: p,
+          brandColor: _brandColor(context, p),
+          entries: entries,
+          initialIndex: initialIndex,
+        ),
+      ),
+    );
+  }
+
+  Widget _hero(ProductLearningEntity p, List<ProductPackShotEntity> shots) {
+    final brand = _brandColor(context, p);
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: _cardDeco(),
@@ -307,20 +373,25 @@ class _ProductPageV2State extends State<ProductPageV2> {
         children: [
           Row(
         children: [
-          Container(
-            width: 52,
-            height: 62,
-            decoration: BoxDecoration(
-              color: context.rxColors.surfaceMuted,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            alignment: Alignment.center,
-            child: ProductVisual(
-              name: p.name,
-              imageUrl: p.boxImageUrl,
-              kind: ProductVisual.parseKind(p.kind),
-              brandColor: brand,
-              height: 50,
+          Material(
+            color: context.rxColors.surfaceMuted,
+            borderRadius: BorderRadius.circular(12),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: () => _openPackShotGallery(p, shots, initialIndex: 0),
+              child: SizedBox(
+                width: 52,
+                height: 62,
+                child: Center(
+                  child: ProductVisual(
+                    name: p.name,
+                    imageUrl: p.boxImageUrl,
+                    kind: ProductVisual.parseKind(p.kind),
+                    brandColor: brand,
+                    height: 50,
+                  ),
+                ),
+              ),
             ),
           ),
           const SizedBox(width: 12),
@@ -530,46 +601,79 @@ class _ProductPageV2State extends State<ProductPageV2> {
     ProductLearningEntity p,
     List<ProductPackShotEntity> shots,
   ) {
-    Widget tile(String? url, String label) => Expanded(
-      child: Column(
-        children: [
-          Container(
-            height: 64,
-            decoration: BoxDecoration(
-              color: context.rxColors.surfaceMuted,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            clipBehavior: Clip.antiAlias,
-            alignment: Alignment.center,
-            child: url == null
-                ? ProductVisual(
-                    name: p.name,
-                    imageUrl: p.boxImageUrl,
-                    kind: ProductVisual.parseKind(p.kind),
-                    height: 56,
-                  )
-                : RxNetworkImage(
-                    imageUrl: url,
-                    height: 60,
-                    fit: BoxFit.contain,
-                    fallbackIcon: LucideIcons.packageCheck,
+    final entries = _packShotEntries(context, shots);
+    Widget tile(int index, _PackShotEntry entry) => Expanded(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: () => _openPackShotGallery(p, shots, initialIndex: index),
+        child: Column(
+          children: [
+            Container(
+              height: 64,
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: context.rxColors.surfaceMuted,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  if (entry.url == null)
+                    ProductVisual(
+                      name: p.name,
+                      imageUrl: p.boxImageUrl,
+                      kind: ProductVisual.parseKind(p.kind),
+                      height: 56,
+                    )
+                  else
+                    RxNetworkImage(
+                      imageUrl: entry.url!,
+                      height: 60,
+                      fit: BoxFit.contain,
+                      fallbackIcon: LucideIcons.packageCheck,
+                    ),
+                  Positioned(
+                    top: 5,
+                    right: 5,
+                    child: Icon(
+                      LucideIcons.maximize2,
+                      size: 11,
+                      color: _muted(context).withValues(alpha: 0.7),
+                    ),
                   ),
-          ),
-          const SizedBox(height: 4),
-          Text(label, style: TextStyle(fontSize: 9.5, color: _muted(context))),
-        ],
+                ],
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              entry.label,
+              style: TextStyle(fontSize: 9.5, color: _muted(context)),
+            ),
+          ],
+        ),
       ),
     );
-    final labels = ['Front', context.l10n.learnBack];
-    final count = shots.isEmpty ? 2 : shots.length.clamp(1, 2);
     return Row(
       children: [
-        for (var i = 0; i < count; i++) ...[
+        for (var i = 0; i < entries.length; i++) ...[
           if (i > 0) const SizedBox(width: 10),
-          tile(shots.isEmpty ? null : shots[i].imageUrl, labels[i]),
+          tile(i, entries[i]),
         ],
       ],
     );
+  }
+
+  Widget _studiesContent(List<SupportingStudyEntity> studies) {
+    if (studies.isEmpty) {
+      return Text(
+        widget.isLoadingDetails
+            ? 'Loading supporting studies...'
+            : 'No supporting studies available yet.',
+        style: TextStyle(fontSize: 12, color: _muted(context)),
+      );
+    }
+    return _studies(studies);
   }
 
   Widget _studies(List<SupportingStudyEntity> studies) {
@@ -620,17 +724,24 @@ class _ProductPageV2State extends State<ProductPageV2> {
                     ],
                   ),
                 ),
-                if (studies[i].fileUrl.trim().isNotEmpty)
-                  Tooltip(
-                    message: 'Open Study',
-                    child: Icon(LucideIcons.download, size: 14, color: _muted(context)),
-                  ),
               ],
             ),
           ),
         ],
       ],
     );
+  }
+
+  Widget _faqsContent(List<ProductFaqEntity> faqs) {
+    if (faqs.isEmpty) {
+      return Text(
+        widget.isLoadingDetails
+            ? 'Loading FAQs...'
+            : context.l10n.noFaqsAvailable,
+        style: TextStyle(fontSize: 12, color: _muted(context)),
+      );
+    }
+    return _faqs(faqs);
   }
 
   Widget _faqs(List<ProductFaqEntity> faqs) {
@@ -719,6 +830,274 @@ class _ProductPageV2State extends State<ProductPageV2> {
             ),
           ),
       ],
+    );
+  }
+}
+
+typedef _PackShotEntry = ({String? url, String label});
+
+class _PackShotGalleryScreen extends StatefulWidget {
+  final ProductLearningEntity product;
+  final Color brandColor;
+  final List<_PackShotEntry> entries;
+  final int initialIndex;
+
+  const _PackShotGalleryScreen({
+    required this.product,
+    required this.brandColor,
+    required this.entries,
+    required this.initialIndex,
+  });
+
+  @override
+  State<_PackShotGalleryScreen> createState() => _PackShotGalleryScreenState();
+}
+
+class _PackShotGalleryScreenState extends State<_PackShotGalleryScreen> {
+  late final PageController _pageController;
+  late final TransformationController _zoomController;
+  late int _currentIndex;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentIndex = widget.initialIndex.clamp(0, widget.entries.length - 1);
+    _pageController = PageController(initialPage: _currentIndex);
+    _zoomController = TransformationController();
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    _zoomController.dispose();
+    super.dispose();
+  }
+
+  void _resetZoom() {
+    _zoomController.value = Matrix4.identity();
+  }
+
+  void _selectPage(int index) {
+    if (index == _currentIndex) return;
+    _resetZoom();
+    _pageController.animateToPage(
+      index,
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOut,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.rxColors;
+    final current = widget.entries[_currentIndex];
+
+    return RxBackdrop(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+                child: Row(
+                  children: [
+                    Tooltip(
+                      message: context.l10n.learnBack,
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: () => Navigator.of(context).maybePop(),
+                        child: Container(
+                          width: 38,
+                          height: 38,
+                          decoration: BoxDecoration(
+                            color: colors.surface,
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: colors.textPrimary.withValues(alpha: 0.08),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: Icon(
+                            LucideIcons.x,
+                            size: 18,
+                            color: colors.textPrimary,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            widget.product.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              color: colors.textPrimary,
+                            ),
+                          ),
+                          Text(
+                            current.label,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: colors.primary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Tooltip(
+                      message: context.l10n.resetZoom,
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: _resetZoom,
+                        child: Container(
+                          width: 38,
+                          height: 38,
+                          decoration: BoxDecoration(
+                            color: colors.surface,
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: colors.textPrimary.withValues(alpha: 0.08),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: Icon(
+                            LucideIcons.rotateCcw,
+                            size: 16,
+                            color: colors.textPrimary,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: PageView.builder(
+                  controller: _pageController,
+                  itemCount: widget.entries.length,
+                  onPageChanged: (index) {
+                    _resetZoom();
+                    setState(() => _currentIndex = index);
+                  },
+                  itemBuilder: (context, index) {
+                    final entry = widget.entries[index];
+                    return Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: colors.surface,
+                          borderRadius: BorderRadius.circular(20),
+                          boxShadow: [
+                            BoxShadow(
+                              color: colors.textPrimary.withValues(alpha: 0.08),
+                              blurRadius: 16,
+                              offset: const Offset(0, 6),
+                            ),
+                          ],
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: GestureDetector(
+                          onDoubleTap: _resetZoom,
+                          child: InteractiveViewer(
+                            transformationController: _zoomController,
+                            minScale: 0.8,
+                            maxScale: 4.5,
+                            child: Center(
+                              child: Padding(
+                                padding: const EdgeInsets.all(20),
+                                child: entry.url == null
+                                    ? ProductVisual(
+                                        name: widget.product.name,
+                                        imageUrl: widget.product.boxImageUrl,
+                                        kind: ProductVisual.parseKind(
+                                          widget.product.kind,
+                                        ),
+                                        brandColor: widget.brandColor,
+                                        height: 260,
+                                      )
+                                    : RxNetworkImage(
+                                        imageUrl: entry.url!,
+                                        fit: BoxFit.contain,
+                                        width: double.infinity,
+                                        height: double.infinity,
+                                        fallbackIcon: LucideIcons.packageCheck,
+                                      ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              if (widget.entries.length > 1)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      for (var i = 0; i < widget.entries.length; i++) ...[
+                        if (i > 0) const SizedBox(width: 10),
+                        InkWell(
+                          borderRadius: BorderRadius.circular(999),
+                          onTap: () => _selectPage(i),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 18,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: i == _currentIndex
+                                  ? colors.primary
+                                  : colors.surface,
+                              borderRadius: BorderRadius.circular(999),
+                              boxShadow: i == _currentIndex
+                                  ? null
+                                  : [
+                                      BoxShadow(
+                                        color: colors.textPrimary.withValues(
+                                          alpha: 0.06,
+                                        ),
+                                        blurRadius: 6,
+                                        offset: const Offset(0, 2),
+                                      ),
+                                    ],
+                            ),
+                            child: Text(
+                              widget.entries[i].label,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: i == _currentIndex
+                                    ? Colors.white
+                                    : colors.textPrimary,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

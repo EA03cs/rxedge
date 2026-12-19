@@ -6,6 +6,7 @@ import '../models/learning_dto.dart';
 /// Remote Datasource Contract for Learn
 abstract class LearnRemoteDatasource {
   Future<List<ProductLearningDto>> getProducts();
+  Future<ProductLearningDto> getProductById(String id);
   Future<void> completeLesson(String lessonId);
   Future<void> bookmarkLesson(String lessonId);
 }
@@ -68,6 +69,13 @@ class LearnRemoteDatasourceImpl implements LearnRemoteDatasource {
     }
 
     return dtos;
+  }
+
+  @override
+  Future<ProductLearningDto> getProductById(String id) async {
+    final response = await _dio.get<dynamic>(ApiEndpoints.productById(id));
+    final map = ApiResponseParser.unwrapMap(response.data);
+    return ProductLearningDto.fromJson(map);
   }
 
   @override

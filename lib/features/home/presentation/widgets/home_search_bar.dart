@@ -4,6 +4,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../app/l10n/l10n.dart';
 import '../../../../app/router/app_router.dart';
 import '../../../../app/theme/theme.dart';
+import '../../../search/presentation/screens/search_screen.dart';
 
 /// Global Search Bar trigger on the Home Tab
 ///
@@ -15,6 +16,17 @@ import '../../../../app/theme/theme.dart';
 class HomeSearchBar extends StatelessWidget {
   const HomeSearchBar({super.key});
 
+  void _openSearch(BuildContext context) {
+    final router = GoRouter.maybeOf(context);
+    if (router != null) {
+      router.push(AppRoutes.search);
+      return;
+    }
+    Navigator.of(context, rootNavigator: true).push<void>(
+      MaterialPageRoute(builder: (_) => const SearchScreen()),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
@@ -25,60 +37,64 @@ class HomeSearchBar extends StatelessWidget {
       child: Semantics(
         button: true,
         label: l10n.searchHintHome,
-        child: Material(
-          color: context.rxColors.surface,
-          borderRadius: BorderRadius.circular(30.0),
-          child: InkWell(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(30.0),
-            onTap: () => context.push(AppRoutes.search),
-            child: Container(
-              height: 52.0,
-              padding: const EdgeInsetsDirectional.fromSTEB(16.0, 4.0, 8.0, 4.0),
-              decoration: BoxDecoration(
-                color: context.rxColors.surface,
-                borderRadius: BorderRadius.circular(30.0),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF00386E).withValues(alpha: 0.18),
-                    blurRadius: 24.0,
-                    offset: const Offset(0, 10),
-                  ),
-                ],
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF00386E).withValues(alpha: 0.18),
+                blurRadius: 24.0,
+                offset: const Offset(0, 10),
               ),
-              child: Row(
-                children: [
-                  Icon(
-                    LucideIcons.search,
-                    size: 18.0,
-                    color: context.rxColors.textPrimary,
-                  ),
-                  const SizedBox(width: RxSpacing.s12),
-                  Expanded(
-                    child: Text(
-                      l10n.searchHintHome,
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: context.rxColors.textTertiary,
-                        fontSize: 13.5,
+            ],
+          ),
+          child: Material(
+            color: context.rxColors.surface,
+            borderRadius: BorderRadius.circular(30.0),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(30.0),
+              onTap: () => _openSearch(context),
+              child: SizedBox(
+                height: 52.0,
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(16.0, 4.0, 8.0, 4.0),
+                  child: Row(
+                    children: [
+                      Icon(
+                        LucideIcons.search,
+                        size: 18.0,
+                        color: context.rxColors.textPrimary,
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                      const SizedBox(width: RxSpacing.s12),
+                      Expanded(
+                        child: Text(
+                          l10n.searchHintHome,
+                          style: textTheme.bodyMedium?.copyWith(
+                            color: context.rxColors.textTertiary,
+                            fontSize: 13.5,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      Container(
+                        width: 36.0,
+                        height: 36.0,
+                        decoration: BoxDecoration(
+                          color: context.rxColors.primary,
+                          shape: BoxShape.circle,
+                        ),
+                        alignment: Alignment.center,
+                        child: const Icon(
+                          LucideIcons.arrowRight,
+                          size: 16.0,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ],
                   ),
-                  Container(
-                    width: 36.0,
-                    height: 36.0,
-                    decoration: BoxDecoration(
-                      color: context.rxColors.primary, // Brand blue
-                      shape: BoxShape.circle,
-                    ),
-                    alignment: Alignment.center,
-                    child: const Icon(
-                      LucideIcons.arrowRight,
-                      size: 16.0,
-                      color: Colors.white,
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),

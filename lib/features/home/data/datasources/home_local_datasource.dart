@@ -14,6 +14,8 @@ abstract class HomeLocalDatasource {
 /// Local Datasource implementation using in-memory / local storage cache
 class HomeLocalDatasourceImpl implements HomeLocalDatasource {
   static const String _cacheKey = 'rxedge_home_dashboard';
+  static const String _freshKey = 'rxedge_home_dashboard_fresh';
+  static const Duration _freshTtl = Duration(minutes: 1);
   final LocalCacheService _cacheService;
 
   HomeLocalDatasourceImpl(this._cacheService);
@@ -39,6 +41,13 @@ class HomeLocalDatasourceImpl implements HomeLocalDatasource {
         dto.toJson(),
         ttl: AppConstants.defaultCacheTtl,
       );
+      // Short freshness marker so dashboard changes (e.g. banners) appear promptly
+      // while keeping the 4-hour payload cache available offline.
+      _cacheService.put<bool>(
+        _freshKey,
+        true,
+        ttl: _freshTtl,
+      );
     } catch (e) {
       throw const CacheException('Failed to save home dashboard data to cache');
     }
@@ -46,13 +55,14 @@ class HomeLocalDatasourceImpl implements HomeLocalDatasource {
 
   @override
   bool isCacheFresh() {
-    return _cacheService.isFresh(_cacheKey);
+    return _cacheService.isFresh(_cacheKey) && _cacheService.isFresh(_freshKey);
   }
 
   @override
   Future<void> clearCache() async {
     try {
       _cacheService.remove(_cacheKey);
+      _cacheService.remove(_freshKey);
     } catch (e) {
       throw const CacheException('Failed to clear home dashboard cache');
     }

@@ -30,16 +30,38 @@ class ProductLearningScreen extends ConsumerWidget {
     this.initialTab = 0,
   });
 
+  ProductLearningEntity _resolveLiveProduct(WidgetRef ref) {
+    final baseProduct =
+        ref.watch(productLearningDetailProvider(product.id)) ?? product;
+    final remoteDetail =
+        ref.watch(productRemoteDetailProvider(product.id)).valueOrNull;
+    if (remoteDetail == null) return baseProduct;
+    return remoteDetail.copyWith(
+      isRecommended: baseProduct.isRecommended,
+      lessons: baseProduct.lessons.isNotEmpty
+          ? baseProduct.lessons
+          : remoteDetail.lessons,
+      competitors: remoteDetail.competitors.isNotEmpty
+          ? remoteDetail.competitors
+          : baseProduct.competitors,
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Reactively watch for lesson completion and updates
-    final liveProduct = ref.watch(productLearningDetailProvider(product.id)) ?? product;
+    final detailAsync = ref.watch(productRemoteDetailProvider(product.id));
+    final liveProduct = _resolveLiveProduct(ref);
+    final isLoadingDetails =
+        detailAsync.isLoading &&
+        liveProduct.faqs.isEmpty &&
+        liveProduct.supportingStudies.isEmpty;
 
     return AppScaffold(
       body: SafeArea(
         child: ProductPageV2(
           product: liveProduct,
           initialSection: initialTab,
+          isLoadingDetails: isLoadingDetails,
           onLessons: () => _openLessonsSheet(context, liveProduct),
         ),
       ),
