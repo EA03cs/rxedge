@@ -7,6 +7,10 @@ import '../../domain/entities/home_dashboard_entity.dart';
 class HomeDashboardDto {
   final ContinueLearningDto? continueLesson;
   final RecommendedProductDto? recommendedProduct;
+
+  /// Newest products, newest first; empty when the backend sends none.
+  final List<RecommendedProductDto> latestProducts;
+
   final MonthlyChallengeDto challenge;
   final DoctorObjectionDto objection;
   final List<MaterialUpdateDto> recentMaterials;
@@ -26,6 +30,7 @@ class HomeDashboardDto {
   const HomeDashboardDto({
     this.continueLesson,
     this.recommendedProduct,
+    this.latestProducts = const [],
     required this.challenge,
     required this.objection,
     required this.recentMaterials,
@@ -36,6 +41,17 @@ class HomeDashboardDto {
     this.upcomingQuizzes = const [],
     this.upcomingChallenge,
   });
+
+  /// Newest products, same shape as `recommended_product`. Absent or empty
+  /// means the backend has nothing to show.
+  static List<RecommendedProductDto> parseLatestProducts(Object? raw) {
+    if (raw is! List) return const [];
+    return raw
+        .whereType<Map<dynamic, dynamic>>()
+        .map((e) => RecommendedProductDto.fromJson(Map<String, dynamic>.from(e)))
+        .where((p) => p.id.isNotEmpty && p.productName.trim().isNotEmpty)
+        .toList();
+  }
 
   /// Latest updates: materials re-issued or published, plus announcements.
   /// Accepts the camelCase backend rows and the snake_case cached ones.
@@ -244,6 +260,8 @@ class HomeDashboardDto {
             Map<String, dynamic>.from(json['recommended_product'] as Map),
           )
         : null;
+    final latestProducts =
+        parseLatestProducts(json['latest_products'] ?? json['latestProducts']);
     final challenge = MonthlyChallengeDto.fromJson(
       Map<String, dynamic>.from(json['challenge'] as Map? ?? const {}),
     );
@@ -254,6 +272,7 @@ class HomeDashboardDto {
     return HomeDashboardDto(
       continueLesson: continueLesson,
       recommendedProduct: recommendedProduct,
+      latestProducts: latestProducts,
       challenge: challenge,
       objection: objection,
       recentMaterials: rawMaterials
@@ -296,6 +315,9 @@ class HomeDashboardDto {
       }
       continueLesson = ContinueLearningDto.fromJson(lessonMap);
     }
+
+    final latestProducts =
+        parseLatestProducts(json['latestProducts'] ?? json['latest_products']);
 
     final rawProduct = json['recommendedProduct'];
     final rawChallenge = json['monthlyChallenge'];
@@ -390,6 +412,7 @@ class HomeDashboardDto {
     return HomeDashboardDto(
       continueLesson: continueLesson,
       recommendedProduct: resolvedProduct,
+      latestProducts: latestProducts,
       challenge: resolvedChallenge,
       objection: resolvedObjection,
       recentMaterials: finalMaterials,
@@ -424,6 +447,7 @@ class HomeDashboardDto {
   Map<String, dynamic> toJson() => {
         'continue_lesson': continueLesson?.toJson(),
         'recommended_product': recommendedProduct?.toJson(),
+        'latest_products': latestProducts.map((p) => p.toJson()).toList(),
         'challenge': challenge.toJson(),
         'objection': objection.toJson(),
         'recent_materials': recentMaterials.map((e) => e.toJson()).toList(),
@@ -442,6 +466,7 @@ class HomeDashboardDto {
   HomeDashboardEntity toDomain() => HomeDashboardEntity(
         continueLesson: continueLesson?.toDomain(),
         recommendedProduct: recommendedProduct?.toDomain(),
+        latestProducts: latestProducts.map((p) => p.toDomain()).toList(),
         challenge: challenge.toDomain(),
         objection: objection.toDomain(),
         recentMaterials: recentMaterials.map((e) => e.toDomain()).toList(),

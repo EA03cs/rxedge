@@ -13,6 +13,7 @@ import '../../../library/presentation/screens/library_screen.dart';
 import '../../domain/entities/home_dashboard_entity.dart';
 import 'home_bento.dart';
 import '../open_tracking.dart';
+import 'home_for_you_card.dart';
 import 'home_material_opener.dart';
 
 /// "For you": one horizontal carousel of photo cards.
@@ -67,9 +68,9 @@ class HomeForYouSection extends ConsumerWidget {
     final products =
         ref.watch(learnControllerProvider).valueOrNull ?? const <ProductLearningEntity>[];
 
-    final cards = <_ForYouCard>[];
+    final cards = <HomeForYouCard>[];
     for (final q in quizzes.where((q) => q.isOpen && !q.isCompleted).take(2)) {
-      cards.add(_ForYouCard(
+      cards.add(HomeForYouCard(
         title: q.title,
         imageUrl: q.imageUrl,
         asset: _quizAsset,
@@ -89,7 +90,7 @@ class HomeForYouSection extends ConsumerWidget {
       final m = materials[i];
       final isNew = m.badgeType == MaterialBadgeType.newRelease;
       final url = (m.fileUrl ?? '').toLowerCase();
-      cards.add(_ForYouCard(
+      cards.add(HomeForYouCard(
         title: m.title,
         imageUrl: m.thumbnailUrl,
         asset: _materialAssets[i % _materialAssets.length],
@@ -113,7 +114,7 @@ class HomeForYouSection extends ConsumerWidget {
       ));
     }
     for (final p in products.take(4)) {
-      cards.add(_ForYouCard(
+      cards.add(HomeForYouCard(
         title: p.name,
         product: p,
         badge: context.l10n.labelProduct,
@@ -123,7 +124,7 @@ class HomeForYouSection extends ConsumerWidget {
       ));
     }
     if (products.isEmpty && recommendedProduct != null) {
-      cards.add(_ForYouCard(
+      cards.add(HomeForYouCard(
         title: recommendedProduct!.productName,
         productName: recommendedProduct!.productName,
         productImage: recommendedProduct!.boxImageUrl,
@@ -175,7 +176,7 @@ class HomeForYouSection extends ConsumerWidget {
             padding: const EdgeInsetsDirectional.symmetric(horizontal: RxSpacing.s16),
             itemCount: cards.length,
             separatorBuilder: (context, index) => const SizedBox(width: 12),
-            itemBuilder: (context, i) => _CardView(card: cards[i]),
+            itemBuilder: (context, i) => HomeForYouCardView(card: cards[i]),
           ),
         ),
       ],
@@ -183,163 +184,3 @@ class HomeForYouSection extends ConsumerWidget {
   }
 }
 
-class _ForYouCard {
-  final String title;
-  final String? imageUrl;
-  final String? asset;
-  final ProductLearningEntity? product;
-  final String? productName;
-  final String? productImage;
-  final String badge;
-  final Color badgeColor;
-  final List<(String, String)> stats;
-  final VoidCallback? onTap;
-  const _ForYouCard({
-    required this.title,
-    this.imageUrl,
-    this.asset,
-    this.product,
-    this.productName,
-    this.productImage,
-    required this.badge,
-    required this.badgeColor,
-    required this.stats,
-    required this.onTap,
-  });
-}
-
-class _CardView extends StatelessWidget {
-  final _ForYouCard card;
-  const _CardView({required this.card});
-
-  Widget _photo(BuildContext context) {
-    final p = card.product;
-    if (p != null || card.productName != null) {
-      final base = HomeForYouSection.parseColor(p?.brandColor) ?? context.rxColors.primary;
-      return DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color.lerp(base, context.rxColors.surface, 0.8)!,
-              Color.lerp(base, context.rxColors.surface, 0.55)!,
-            ],
-          ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(10),
-          child: Center(
-            child: ProductVisual(
-              name: p?.name ?? card.productName!,
-              imageUrl: p?.boxImageUrl ?? card.productImage,
-              kind: HomeForYouSection.parseKind(p?.kind),
-              brandColor: base,
-              height: 84,
-            ),
-          ),
-        ),
-      );
-    }
-    return HomePhoto(url: card.imageUrl, asset: card.asset);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 172,
-      child: Material(
-        color: context.rxColors.surface,
-        borderRadius: BorderRadius.circular(RxRadii.card),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: card.onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(
-                  height: 108,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        _photo(context),
-                        PositionedDirectional(
-                          top: 8,
-                          start: 8,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                            decoration: BoxDecoration(
-                              color: card.badgeColor,
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            child: Text(
-                              card.badge,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  card.title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: context.rxColors.textPrimary,
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w700,
-                    height: 1.2,
-                  ),
-                ),
-                const Spacer(),
-                Row(
-                  children: [
-                    for (final s in card.stats.take(2))
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              s.$1,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: context.rxColors.textPrimary,
-                                fontSize: 15,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            if (s.$2.isNotEmpty)
-                              Text(
-                                s.$2,
-                                maxLines: 1,
-                                style: TextStyle(
-                                  color: context.rxColors.textSecondary,
-                                  fontSize: 11,
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}

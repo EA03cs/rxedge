@@ -4570,6 +4570,12 @@ abstract class AppLocalizations {
   /// **'Product spotlight'**
   String get homeProductSpotlight;
 
+  /// No description provided for @homeLatestProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest products'**
+  String get homeLatestProducts;
+
   /// No description provided for @homeOpenMaterial.
   ///
   /// In en, this message translates to:

@@ -492,6 +492,11 @@ class HomeDashboardEntity {
   final ContinueLearningEntity? continueLearning;
 
   final RecommendedProductEntity? recommendedProduct;
+
+  /// The newest products the rep can see, newest first. Empty when the
+  /// backend sends nothing, in which case Home hides the shelf.
+  final List<RecommendedProductEntity> latestProducts;
+
   final MonthlyChallengeEntity challenge;
   final DoctorObjectionEntity objection;
   final List<MaterialUpdateEntity> recentMaterials;
@@ -511,6 +516,7 @@ class HomeDashboardEntity {
     this.continueLesson,
     this.continueLearning,
     this.recommendedProduct,
+    this.latestProducts = const [],
     required this.challenge,
     required this.objection,
     required this.recentMaterials,

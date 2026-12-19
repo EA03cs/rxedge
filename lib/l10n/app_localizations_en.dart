@@ -2542,6 +2542,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeProductSpotlight => 'Product spotlight';
 
   @override
+  String get homeLatestProducts => 'Latest products';
+
+  @override
   String get homeOpenMaterial => 'Open';
 
   @override

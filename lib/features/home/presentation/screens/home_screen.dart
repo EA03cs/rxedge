@@ -10,6 +10,7 @@ import '../controllers/home_controller.dart';
 import '../widgets/home_bento.dart';
 import '../widgets/home_challenges_section.dart';
 import '../widgets/home_header.dart';
+import '../widgets/home_latest_products_section.dart';
 import '../widgets/home_latest_updates.dart';
 import '../widgets/home_product_spotlight.dart';
 import '../widgets/home_search_bar.dart';
@@ -186,6 +187,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                       const SizedBox(height: RxSpacing.s20),
                       HomeProductSpotlight(
                         recommendedProduct: dashboard.recommendedProduct,
+                      ),
+                      const SizedBox(height: RxSpacing.s20),
+                      HomeLatestProductsSection(
+                        products: dashboard.latestProducts,
                       ),
                       const SizedBox(height: RxSpacing.s20),
                       HomeForYouSection(

@@ -81,6 +81,23 @@ Map<String, dynamic> v2Payload() => {
           'challengeMarksReward': 25,
         },
       ],
+      'latest_products': [
+        {
+          'id': 'prod_rohto',
+          'brandCode': 'ROHTO-DRY-AID',
+          'name': 'Rohto Dry Aid',
+          'therapeutic_area': 'Ophthalmology',
+          'therapeuticAreaName': 'Ophthalmology (Dry Eye)',
+          'box_image_url': 'https://cdn.example.com/rohto.png',
+          'key_message': 'Tearshield restoration.',
+        },
+        {
+          'id': 'prod_cardura',
+          'name': 'Cardura XL',
+          'therapeutic_area': 'Cardiology',
+          'box_image_url': 'https://cdn.example.com/cardura.png',
+        },
+      ],
       'upcoming_challenge': {
         'id': 'chal_jan',
         'title': 'January Field Sprint',
@@ -495,6 +512,68 @@ void main() {
       final dashboard = HomeDashboardDto.fromJson(payload).toDomain();
       expect(dashboard.latestUpdates, isEmpty);
       expect(dashboard.upcomingQuizzes, isEmpty);
+    });
+  });
+
+  group('Latest products', () {
+    test('the v2 list keeps its order and its fields', () {
+      final products =
+          HomeDashboardDto.fromJson(v2Payload()).toDomain().latestProducts;
+
+      expect(products, hasLength(2));
+      expect(products.first.productName, 'Rohto Dry Aid');
+      expect(products.first.therapeuticArea, 'Ophthalmology (Dry Eye)');
+      expect(products.first.boxImageUrl, 'https://cdn.example.com/rohto.png');
+      expect(products.last.productName, 'Cardura XL');
+    });
+
+    test('the legacy camelCase key fills the same list', () {
+      final payload = legacyPayload()
+        ..['latestProducts'] = [
+          {
+            'id': 'prod_rohto',
+            'name': 'Rohto Dry Aid',
+            'therapeuticAreaName': 'Ophthalmology',
+          },
+        ];
+
+      final products =
+          HomeDashboardDto.fromJson(payload).toDomain().latestProducts;
+      expect(products, hasLength(1));
+      expect(products.single.productName, 'Rohto Dry Aid');
+    });
+
+    test('no list means no products, not an error', () {
+      final payload = v2Payload()..remove('latest_products');
+      expect(
+        HomeDashboardDto.fromJson(payload).toDomain().latestProducts,
+        isEmpty,
+      );
+    });
+
+    test('a row without an id or a name is dropped', () {
+      final payload = v2Payload()
+        ..['latest_products'] = [
+          {'id': 'prod_ok', 'name': 'Cardura XL'},
+          {'id': '', 'name': 'No id'},
+          {'id': 'prod_nameless'},
+        ];
+
+      final products =
+          HomeDashboardDto.fromJson(payload).toDomain().latestProducts;
+      expect(products.map((p) => p.id), ['prod_ok']);
+    });
+
+    test('the shelf survives the cache round trip', () {
+      final original = HomeDashboardDto.fromJson(v2Payload());
+      final cached = HomeDashboardDto.fromJson(original.toJson());
+
+      expect(cached.latestProducts, hasLength(2));
+      expect(cached.latestProducts.first.productName, 'Rohto Dry Aid');
+      expect(
+        cached.latestProducts.first.boxImageUrl,
+        'https://cdn.example.com/rohto.png',
+      );
     });
   });
 
