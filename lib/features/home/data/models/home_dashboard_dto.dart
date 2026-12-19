@@ -30,18 +30,48 @@ class HomeDashboardDto {
     if (raw is! List) return const [];
     return raw
         .whereType<Map<dynamic, dynamic>>()
-        .map((m) => HomeBannerEntity(
-              imageUrl: (m['imageUrl'] ?? m['image_url'] ?? '').toString(),
-              title: m['title']?.toString(),
-              targetRoute:
-                  (m['targetRoute'] ?? m['target_route'])?.toString(),
-              subtitle: m['subtitle']?.toString(),
-              buttonLabel: (m['buttonLabel'] ?? m['button_label'])?.toString(),
-              placement: m['placement']?.toString(),
-            ))
+        .map((m) {
+          final product =
+              m['product'] is Map ? Map<dynamic, dynamic>.from(m['product'] as Map) : null;
+          return HomeBannerEntity(
+            imageUrl: (m['imageUrl'] ?? m['image_url'] ?? '').toString(),
+            title: m['title']?.toString(),
+            targetRoute: (m['targetRoute'] ?? m['target_route'])?.toString(),
+            subtitle: m['subtitle']?.toString(),
+            buttonLabel: (m['buttonLabel'] ?? m['button_label'])?.toString(),
+            placement: m['placement']?.toString(),
+            targetType:
+                (m['targetType'] ?? m['target_type'])?.toString(),
+            targetId: (m['targetId'] ?? m['target_id'])?.toString(),
+            productName: (m['productName'] ??
+                    m['product_name'] ??
+                    product?['name'] ??
+                    product?['productName'])
+                ?.toString(),
+            productBoxImageUrl: (m['productBoxImageUrl'] ??
+                    m['product_box_image_url'] ??
+                    product?['boxImageUrl'])
+                ?.toString(),
+          );
+        })
         .where((b) => b.imageUrl.isNotEmpty)
         .toList();
   }
+
+  /// Inverse of [parseBanners] so a cached dashboard keeps its banners.
+  static Map<String, dynamic> bannerToJson(HomeBannerEntity b) => {
+        'imageUrl': b.imageUrl,
+        if (b.title != null) 'title': b.title,
+        if (b.targetRoute != null) 'targetRoute': b.targetRoute,
+        if (b.subtitle != null) 'subtitle': b.subtitle,
+        if (b.buttonLabel != null) 'buttonLabel': b.buttonLabel,
+        if (b.placement != null) 'placement': b.placement,
+        if (b.targetType != null) 'targetType': b.targetType,
+        if (b.targetId != null) 'targetId': b.targetId,
+        if (b.productName != null) 'productName': b.productName,
+        if (b.productBoxImageUrl != null)
+          'productBoxImageUrl': b.productBoxImageUrl,
+      };
 
   factory HomeDashboardDto.fromJson(Map<String, dynamic> json) {
     final bool isBackendPayload = json.containsKey('challengeMarks') ||
@@ -88,6 +118,7 @@ class HomeDashboardDto {
       ),
       unreadNotificationCount:
           (json['unread_notification_count'] as num?)?.toInt() ?? 0,
+      banners: parseBanners(json['homeBanners']),
     );
   }
 
@@ -239,6 +270,7 @@ class HomeDashboardDto {
         'recent_materials': recentMaterials.map((e) => e.toJson()).toList(),
         'stats': stats.toJson(),
         'unread_notification_count': unreadNotificationCount,
+        'homeBanners': banners.map(HomeDashboardDto.bannerToJson).toList(),
       };
 
   HomeDashboardEntity toDomain() => HomeDashboardEntity(

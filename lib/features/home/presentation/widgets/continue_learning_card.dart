@@ -37,6 +37,10 @@ class ContinueLearningCard extends ConsumerWidget {
     this.recommendedProduct,
   });
 
+  /// Public entry for callers that draw their own tile (the Home bento) but
+  /// need the same open behaviour as tapping this card.
+  void open(BuildContext context, WidgetRef ref) => _open(context, ref);
+
   void _open(BuildContext context, WidgetRef ref) {
     final it = item;
     if (it == null) {

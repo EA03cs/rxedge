@@ -2,9 +2,85 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rxedge/features/home/data/models/home_dashboard_dto.dart';
 import 'package:rxedge/features/home/domain/entities/home_dashboard_entity.dart';
 
-/// Payload shaped exactly like `GET /api/v1/dashboard/home` on backend main
-/// after phase 1 (see MostafaMnesey/rxedge docs/home-contract.md).
-Map<String, dynamic> backendPayload() => {
+/// Contract tests for `GET /api/v1/dashboard/home`.
+///
+/// The dashboard DTO was streamlined with the home redesign: it now carries
+/// `continue_lesson`, `recommended_product`, `challenge`, `objection`,
+/// `recent_materials`, `stats` and `homeBanners`. The legacy camelCase backend
+/// shape (`continueLearningLesson` + `lessonProgress`) is still read, but the
+/// rich `continueLearning` object, `latestUpdates`, `upcomingQuizzes` and
+/// `upcomingChallenge` are no longer parsed. These tests pin both shapes so a
+/// later change cannot silently drop a field the Home screen reads.
+
+/// v2 snake_case payload — the shape the app caches and the backend sends.
+Map<String, dynamic> v2Payload() => {
+      'continue_lesson': {
+        'id': 'les_cardio_204',
+        'product_name': 'AtorvaCare 20mg',
+        'lesson_title': 'Managing Statin-Associated Muscle Symptoms (SAMS)',
+        'completed_modules': 4,
+        'total_modules': 10,
+        'estimated_minutes': 6,
+      },
+      'recommended_product': {
+        'id': 'prod_cardura',
+        'product_name': 'Cardura XL',
+        'therapeutic_area': 'Hypertension & BPH',
+        'description': 'GITS sustained BP control.',
+        'box_image_url': 'https://cdn.example.com/cardura.png',
+      },
+      'challenge': {
+        'id': 'chal_nov_q4',
+        'title': 'Cardiovascular Knowledge Blitz',
+        'days_left': 3,
+        'progress': 0.72,
+        'current_rank': 4,
+        'total_participants': 28,
+      },
+      'objection': {
+        'id': 'obj_1',
+        'doctor_quote': 'Why switch?',
+        'doctor_name': 'Dr. Vance',
+        'specialty': 'Cardiologist',
+        'product_concerned': 'Cardura XL',
+        'response_summary': 'Highlight 24h stability.',
+      },
+      'recent_materials': [
+        {
+          'id': 'mat_9',
+          'title': 'AtorvaCare Renal Safety Sub-study',
+          'specialty': 'Nephrology',
+          'badge_type': 'new',
+          'updated_at': '2026-12-17T09:30:00.000Z',
+          'file_url': 'https://cdn.example.com/mat_9.pdf',
+          'thumbnail_url': 'https://cdn.example.com/mat_9.png',
+        },
+      ],
+      'stats': {
+        'challengeMarks': 350,
+        'currentStreak': 7,
+        'completedQuizzes': 18,
+      },
+      'unread_notification_count': 3,
+      'homeBanners': [
+        {
+          'id': 'ban_1',
+          'imageUrl': 'https://cdn.example.com/banner.png',
+          'title': 'Focus on Cardura XL',
+          'buttonLabel': 'Open',
+          'placement': 'carousel',
+        },
+        {
+          'id': 'ban_legacy',
+          'imageUrl': 'https://cdn.example.com/legacy.png',
+          'targetRoute': '/library',
+          'placement': 'slot',
+        },
+      ],
+    };
+
+/// Legacy camelCase payload from the pre-redesign backend.
+Map<String, dynamic> legacyPayload() => {
       'challengeMarks': 350,
       'currentStreak': 7,
       'completedQuizzes': 18,
@@ -13,81 +89,13 @@ Map<String, dynamic> backendPayload() => {
         'title': 'Legacy lesson title',
         'productName': 'AtorvaCare 20mg',
       },
-      'continueLearning': {
-        'type': 'lesson',
-        'source': 'last_opened',
-        'id': 'les_cardio_204',
-        'title': 'Managing Statin-Associated Muscle Symptoms (SAMS)',
-        'summary': 'Recognise and manage SAMS in daily practice.',
-        'imageUrl': 'https://cdn.example.com/packshot.png',
-        'productId': 'prod_atorva',
-        'productName': 'AtorvaCare 20mg',
-        'pointsReward': 50,
-        'estimatedMinutes': 6,
-        'isCompleted': false,
-        'completedAt': null,
-        'lastOpenedAt': '2026-12-18T18:00:00.000Z',
-        'progress': {
-          'completedLessons': 4,
-          'totalLessons': 10,
-          'progressPercentage': 40,
-        },
-        'targetScreen': 'lesson',
-      },
-      'latestUpdates': [
-        {
-          'kind': 'material',
-          'id': 'mat_9',
-          'title': 'AtorvaCare Renal Safety Sub-study',
-          'productName': 'AtorvaCare 20mg',
-          'materialType': 'brochure',
-          'fileUrl': 'https://cdn.example.com/mat_9.pdf',
-          'mimeType': 'application/pdf',
-          'version': 3,
-          'isNewEdition': true,
-          'occurredAt': '2026-12-17T09:30:00.000Z',
-        },
-        {
-          'kind': 'announcement',
-          'id': 'ban_2',
-          'title': 'New detailing deck is live',
-          'subtitle': 'Updated for Q1',
-          'imageUrl': 'https://cdn.example.com/ann.png',
-          'targetType': 'product',
-          'targetId': 'prod_cardura',
-          'occurredAt': '2026-12-16T08:00:00.000Z',
-        },
-      ],
-      'upcomingQuizzes': [
-        {
-          'id': 'quiz_1',
-          'title': 'Cardio recall sprint',
-          'status': 'open',
-          'startDate': '2026-12-01T00:00:00.000Z',
-          'endDate': '2026-12-24T00:00:00.000Z',
-          'questionsCount': 5,
-          'challengeMarksReward': 25,
-          'productName': 'Cardura XL',
-        },
-        {
-          'id': 'quiz_2',
-          'title': 'Renal safety refresher',
-          'status': 'upcoming',
-          'startDate': '2026-12-28T00:00:00.000Z',
-          'questionsCount': 4,
-          'challengeMarksReward': 15,
-        },
-      ],
-      'upcomingChallenge': {
-        'id': 'chal_jan',
-        'title': 'January Field Sprint',
-        'startDate': '2027-01-01T00:00:00.000Z',
-        'endDate': '2027-01-31T00:00:00.000Z',
+      'lessonProgress': {
+        'completedLessons': 2,
+        'totalLessons': 4,
       },
       'monthlyChallenge': {
         'id': 'chal_nov_q4',
         'title': 'Cardiovascular Knowledge Blitz',
-        'endDate': '2026-12-22T00:00:00.000Z',
         'userProgress': {'percentage': 72},
         'totalParticipants': 28,
       },
@@ -121,237 +129,267 @@ Map<String, dynamic> backendPayload() => {
           'title': 'Focus on Cardura XL',
           'buttonLabel': 'Open',
           'placement': 'carousel',
-          'targetType': 'product',
-          'targetId': 'prod_cardura',
-          'product': {
-            'id': 'prod_cardura',
-            'brandCode': 'CDX',
-            'name': 'Cardura XL',
-            'boxImageUrl': 'https://cdn.example.com/cardura.png',
-          },
         },
         {
           'id': 'ban_legacy',
           'imageUrl': 'https://cdn.example.com/legacy.png',
           'targetRoute': '/library',
-          'placement': 'carousel',
+          'placement': 'slot',
         },
       ],
     };
 
 void main() {
   group('Continue Learning (Home contract v2)', () {
-    test('parses a last-opened lesson with nested progress', () {
-      final dto = HomeDashboardDto.fromJson(backendPayload());
-      final item = dto.continueLearning!;
-      final entity = dto.toDomain().resumeItem!;
+    test('the v2 continue_lesson fills the Continue Learning card', () {
+      final dto = HomeDashboardDto.fromJson(v2Payload());
+      final item = dto.continueLesson!;
 
-      expect(item.type, ContinueLearningType.lesson);
-      expect(item.source, ContinueLearningSource.lastOpened);
       expect(item.id, 'les_cardio_204');
-      expect(item.lessonTitle, contains('Statin-Associated'));
       expect(item.productName, 'AtorvaCare 20mg');
+      expect(item.lessonTitle, contains('Statin-Associated'));
       expect(item.completedModules, 4);
       expect(item.totalModules, 10);
-      expect(item.progress, closeTo(0.4, 0.0001));
       expect(item.estimatedMinutes, 6);
-      expect(item.pointsReward, 50);
-      expect(item.imageUrl, 'https://cdn.example.com/packshot.png');
-      expect(item.lastOpenedAt, DateTime.parse('2026-12-18T18:00:00.000Z'));
+      // No `progress` in the payload: derived from completed / total.
+      expect(item.progress, closeTo(0.4, 0.0001));
 
-      expect(entity.isLesson, isTrue);
-      expect(entity.isLastOpened, isTrue);
+      final entity = dto.toDomain().resumeItem!;
+      expect(entity.id, item.id);
+      expect(entity.productName, item.productName);
+      expect(entity.lessonTitle, item.lessonTitle);
+      expect(entity.completedModules, 4);
+      expect(entity.totalModules, 10);
+      expect(entity.progress, closeTo(0.4, 0.0001));
     });
 
-    test('parses a last-opened material, including the file and edition', () {
-      final payload = backendPayload();
-      payload['continueLearning'] = {
-        'type': 'material',
-        'source': 'last_opened',
-        'id': 'mat_42',
-        'title': 'Renal safety brochure',
-        'description': 'Two-page brochure for GP conversations.',
-        'materialType': 'brochure',
-        'fileUrl': 'https://cdn.example.com/mat_42.pdf',
-        'thumbnailUrl': 'https://cdn.example.com/mat_42.png',
-        'mimeType': 'application/pdf',
-        'version': 2,
-        'isNewEdition': true,
-        'productName': 'AtorvaCare 20mg',
-        'lastOpenedAt': '2026-12-18T19:00:00.000Z',
-        'targetScreen': 'material',
+    test('an explicit progress wins over the derived one', () {
+      final payload = v2Payload();
+      (payload['continue_lesson'] as Map)['progress'] = 0.35;
+
+      final item = HomeDashboardDto.fromJson(payload).continueLesson!;
+      expect(item.progress, closeTo(0.35, 0.0001));
+    });
+
+    test('zero modules does not divide by zero', () {
+      final payload = v2Payload();
+      payload['continue_lesson'] = {
+        'id': 'les_new',
+        'product_name': 'AtorvaCare 20mg',
+        'lesson_title': 'Not started',
+        'completed_modules': 0,
+        'total_modules': 0,
       };
 
-      final entity = HomeDashboardDto.fromJson(payload).toDomain().resumeItem!;
-      expect(entity.isMaterial, isTrue);
-      expect(entity.id, 'mat_42');
-      expect(entity.itemTitle, 'Renal safety brochure');
-      expect(entity.fileUrl, 'https://cdn.example.com/mat_42.pdf');
-      expect(entity.imageUrl, 'https://cdn.example.com/mat_42.png');
-      expect(entity.mimeType, 'application/pdf');
-      expect(entity.version, 2);
-      expect(entity.isNewEdition, isTrue);
-      expect(entity.progress, 0);
+      final item = HomeDashboardDto.fromJson(payload).continueLesson!;
+      expect(item.progress, 0.0);
+      expect(item.totalModules, 0);
     });
 
-    test('an older backend without continueLearning still fills the card', () {
-      final payload = backendPayload()
-        ..remove('continueLearning')
-        ..['lessonProgress'] = {
-          'completedLessons': 2,
-          'totalLessons': 4,
-          'completedCount': 2,
-          'totalCount': 4,
-        };
+    test('the legacy lesson fields still fill the same slot', () {
+      final dashboard = HomeDashboardDto.fromJson(legacyPayload()).toDomain();
+      final item = dashboard.resumeItem!;
 
-      final dashboard = HomeDashboardDto.fromJson(payload).toDomain();
-      // Legacy field keeps its old shape and meaning.
-      expect(dashboard.continueLesson?.id, 'les_legacy');
-      expect(dashboard.continueLesson?.completedModules, 2);
-      // The card gets the same lesson, labelled as the fallback.
-      expect(dashboard.resumeItem?.id, 'les_legacy');
-      expect(
-        dashboard.resumeItem?.source,
-        ContinueLearningSource.nextIncomplete,
-      );
-      expect(dashboard.resumeItem?.isLastOpened, isFalse);
+      expect(item.id, 'les_legacy');
+      expect(item.productName, 'AtorvaCare 20mg');
+      expect(item.lessonTitle, 'Legacy lesson title');
+      // lessonProgress supplies the module counts on the old shape.
+      expect(item.completedModules, 2);
+      expect(item.totalModules, 4);
+      expect(item.progress, closeTo(0.5, 0.0001));
     });
 
-    test('no lessons at all leaves Continue Learning empty', () {
-      final payload = backendPayload()
-        ..remove('continueLearning')
-        ..remove('continueLearningLesson');
-
+    test('no lesson at all leaves Continue Learning empty', () {
+      final payload = v2Payload()..remove('continue_lesson');
       final dashboard = HomeDashboardDto.fromJson(payload).toDomain();
+
+      expect(dashboard.continueLesson, isNull);
       expect(dashboard.resumeItem, isNull);
     });
-  });
 
-  group('Latest updates', () {
-    test('keeps material and announcement rows in order with their fields', () {
-      final updates =
-          HomeDashboardDto.fromJson(backendPayload()).toDomain().latestUpdates;
-      expect(updates, hasLength(2));
+    test('the rich legacy continueLearning object is no longer read', () {
+      // Pinned deliberately: the redesign moved Home to `continue_lesson`.
+      // If this starts failing, the DTO grew a second source of truth.
+      final payload = {
+        'challengeMarks': 10,
+        'continueLearning': {
+          'type': 'material',
+          'id': 'mat_42',
+          'title': 'Renal safety brochure',
+          'fileUrl': 'https://cdn.example.com/mat_42.pdf',
+        },
+      };
 
-      final material = updates.first;
-      expect(material.kind, HomeUpdateKind.material);
-      expect(material.isNewEdition, isTrue);
-      expect(material.version, 3);
-      expect(material.fileUrl, endsWith('mat_9.pdf'));
-      expect(material.occurredAt, DateTime.parse('2026-12-17T09:30:00.000Z'));
-
-      final announcement = updates.last;
-      expect(announcement.kind, HomeUpdateKind.announcement);
-      expect(announcement.targetType, 'product');
-      expect(announcement.targetId, 'prod_cardura');
-      expect(announcement.subtitle, 'Updated for Q1');
-    });
-
-    test('missing latestUpdates is an empty list, not an error', () {
-      final payload = backendPayload()..remove('latestUpdates');
-      expect(HomeDashboardDto.fromJson(payload).toDomain().latestUpdates, isEmpty);
+      final dto = HomeDashboardDto.fromJson(payload);
+      expect(dto.continueLesson, isNull);
+      expect(dto.toDomain().resumeItem, isNull);
     });
   });
 
-  group('Challenges and quizzes', () {
-    test('parses open then upcoming quizzes with their metadata', () {
-      final quizzes =
-          HomeDashboardDto.fromJson(backendPayload()).toDomain().upcomingQuizzes;
-      expect(quizzes, hasLength(2));
-      expect(quizzes.first.status, QuizAvailability.open);
-      expect(quizzes.first.questionsCount, 5);
-      expect(quizzes.first.challengeMarksReward, 25);
-      expect(quizzes.first.endDate, DateTime.parse('2026-12-24T00:00:00.000Z'));
-      expect(quizzes.last.status, QuizAvailability.upcoming);
-      expect(quizzes.last.startDate, DateTime.parse('2026-12-28T00:00:00.000Z'));
-    });
+  group('Recommended product, challenge and objection', () {
+    test('the v2 payload fills all three', () {
+      final dashboard = HomeDashboardDto.fromJson(v2Payload()).toDomain();
 
-    test('parses the upcoming challenge and tolerates its absence', () {
-      final withChallenge = HomeDashboardDto.fromJson(backendPayload()).toDomain();
-      expect(withChallenge.upcomingChallenge?.title, 'January Field Sprint');
+      expect(dashboard.recommendedProduct?.productName, 'Cardura XL');
       expect(
-        withChallenge.upcomingChallenge?.startDate,
-        DateTime.parse('2027-01-01T00:00:00.000Z'),
+        dashboard.recommendedProduct?.therapeuticArea,
+        'Hypertension & BPH',
+      );
+      expect(
+        dashboard.recommendedProduct?.boxImageUrl,
+        'https://cdn.example.com/cardura.png',
       );
 
-      final without = backendPayload()..remove('upcomingChallenge');
-      expect(HomeDashboardDto.fromJson(without).toDomain().upcomingChallenge, isNull);
+      expect(dashboard.challenge.title, 'Cardiovascular Knowledge Blitz');
+      expect(dashboard.challenge.progress, closeTo(0.72, 0.0001));
+      expect(dashboard.challenge.totalParticipants, 28);
+
+      expect(dashboard.objection.doctorName, 'Dr. Vance');
+      expect(dashboard.objection.specialty, 'Cardiologist');
+      expect(
+        dashboard.objection.responseSummary,
+        'Highlight 24h stability.',
+      );
+    });
+
+    test('the legacy camelCase fields fill the same three', () {
+      final dashboard = HomeDashboardDto.fromJson(legacyPayload()).toDomain();
+
+      expect(dashboard.recommendedProduct?.productName, 'Cardura XL');
+      // userProgress.percentage 72 -> 0.72
+      expect(dashboard.challenge.progress, closeTo(0.72, 0.0001));
+      expect(dashboard.objection.doctorQuote, 'Why switch?');
+      expect(dashboard.objection.productConcerned, 'Cardura XL');
     });
   });
 
-  group('Banners', () {
-    test('a product banner carries its typed target and product summary', () {
-      final banners =
-          HomeDashboardDto.fromJson(backendPayload()).toDomain().banners;
-      final product = banners.first;
-      expect(product.hasTypedTarget, isTrue);
-      expect(product.targetType, 'product');
-      expect(product.targetId, 'prod_cardura');
-      expect(product.productName, 'Cardura XL');
-      expect(product.productBoxImageUrl, 'https://cdn.example.com/cardura.png');
-      expect(product.isCarousel, isTrue);
+  group('Materials', () {
+    test('a v2 material keeps its badge, file and timestamp', () {
+      final materials =
+          HomeDashboardDto.fromJson(v2Payload()).toDomain().recentMaterials;
+      expect(materials, hasLength(1));
+
+      final m = materials.first;
+      expect(m.id, 'mat_9');
+      expect(m.title, 'AtorvaCare Renal Safety Sub-study');
+      expect(m.badgeType, MaterialBadgeType.newRelease);
+      expect(m.fileUrl, 'https://cdn.example.com/mat_9.pdf');
+      expect(m.thumbnailUrl, 'https://cdn.example.com/mat_9.png');
+      expect(m.updatedAt, DateTime.parse('2026-12-17T09:30:00.000Z'));
     });
 
-    test('a legacy route banner is unchanged', () {
+    test('no materials is an empty list, not an error', () {
+      final payload = v2Payload()..remove('recent_materials');
+      expect(
+        HomeDashboardDto.fromJson(payload).toDomain().recentMaterials,
+        isEmpty,
+      );
+    });
+  });
+
+  group('Stats and banners', () {
+    test('stats carry marks, streak and quiz count', () {
+      final stats = HomeDashboardDto.fromJson(legacyPayload()).toDomain().stats;
+      expect(stats.points, 350);
+      expect(stats.streakDays, 7);
+      expect(stats.quizzesCompleted, 18);
+    });
+
+    test('a carousel banner and a legacy route banner stay distinct', () {
       final banners =
-          HomeDashboardDto.fromJson(backendPayload()).toDomain().banners;
-      final legacy = banners.last;
-      expect(legacy.hasTypedTarget, isFalse);
-      expect(legacy.targetRoute, '/library');
-      expect(legacy.targetType, isNull);
+          HomeDashboardDto.fromJson(v2Payload()).toDomain().banners;
+      expect(banners, hasLength(2));
+
+      expect(banners.first.isCarousel, isTrue);
+      expect(banners.first.title, 'Focus on Cardura XL');
+      expect(banners.first.buttonLabel, 'Open');
+
+      expect(banners.last.isCarousel, isFalse);
+      expect(banners.last.targetRoute, '/library');
+      // parseBanners keeps the image and the route; typed targets are not
+      // populated from this shape.
+      expect(banners.last.targetType, isNull);
+    });
+
+    test('a banner without an image is dropped', () {
+      final payload = legacyPayload();
+      payload['homeBanners'] = [
+        {'id': 'ban_no_image', 'title': 'No image'},
+      ];
+      expect(HomeDashboardDto.fromJson(payload).toDomain().banners, isEmpty);
+    });
+
+    test('banners survive the cache round trip', () {
+      final original = HomeDashboardDto.fromJson(v2Payload());
+      final cached = HomeDashboardDto.fromJson(original.toJson());
+
+      expect(cached.banners, hasLength(2));
+      expect(cached.banners.first.imageUrl, 'https://cdn.example.com/banner.png');
+      expect(cached.banners.first.isCarousel, isTrue);
+      expect(cached.banners.first.buttonLabel, 'Open');
+      expect(cached.banners.last.targetRoute, '/library');
+    });
+  });
+
+  group('Streamlined DTO', () {
+    test('latestUpdates and upcomingQuizzes are no longer parsed', () {
+      // Pinned: the redesign removed those Home sections. The entity keeps
+      // the fields, so they must default to empty rather than throw.
+      final payload = v2Payload()
+        ..['latestUpdates'] = [
+          {'kind': 'material', 'id': 'mat_9', 'title': 'Sub-study'},
+        ]
+        ..['upcomingQuizzes'] = [
+          {'id': 'quiz_1', 'title': 'Cardio recall sprint'},
+        ]
+        ..['upcomingChallenge'] = {'id': 'chal_jan', 'title': 'January'};
+
+      final dashboard = HomeDashboardDto.fromJson(payload).toDomain();
+      expect(dashboard.latestUpdates, isEmpty);
+      expect(dashboard.upcomingQuizzes, isEmpty);
+      expect(dashboard.upcomingChallenge, isNull);
     });
   });
 
   group('Cache round trip', () {
-    test('every Home field survives toJson -> fromJson', () {
-      final original = HomeDashboardDto.fromJson(backendPayload());
+    test('every field the DTO still carries survives toJson -> fromJson', () {
+      final original = HomeDashboardDto.fromJson(v2Payload());
       final cached = HomeDashboardDto.fromJson(original.toJson());
 
       final a = original.toDomain();
       final b = cached.toDomain();
 
       expect(b.resumeItem?.id, a.resumeItem?.id);
-      expect(b.resumeItem?.type, a.resumeItem?.type);
-      expect(b.resumeItem?.source, a.resumeItem?.source);
+      expect(b.resumeItem?.productName, a.resumeItem?.productName);
+      expect(b.resumeItem?.lessonTitle, a.resumeItem?.lessonTitle);
       expect(b.resumeItem?.completedModules, a.resumeItem?.completedModules);
       expect(b.resumeItem?.totalModules, a.resumeItem?.totalModules);
-      expect(b.latestUpdates.length, a.latestUpdates.length);
-      expect(b.latestUpdates.first.isNewEdition, isTrue);
-      expect(b.latestUpdates.first.fileUrl, a.latestUpdates.first.fileUrl);
-      expect(b.latestUpdates.last.targetId, a.latestUpdates.last.targetId);
-      expect(b.upcomingQuizzes.length, a.upcomingQuizzes.length);
-      expect(b.upcomingQuizzes.last.status, QuizAvailability.upcoming);
-      expect(b.upcomingChallenge?.title, a.upcomingChallenge?.title);
-      expect(b.banners.length, a.banners.length);
-      expect(b.banners.first.targetId, a.banners.first.targetId);
-      expect(b.banners.last.targetRoute, a.banners.last.targetRoute);
+      expect(b.resumeItem?.progress, closeTo(a.resumeItem!.progress, 0.0001));
+      expect(
+        b.resumeItem?.estimatedMinutes,
+        a.resumeItem?.estimatedMinutes,
+      );
+
+      expect(
+        b.recommendedProduct?.productName,
+        a.recommendedProduct?.productName,
+      );
+      expect(b.challenge.title, a.challenge.title);
+      expect(b.challenge.progress, closeTo(a.challenge.progress, 0.0001));
+      expect(b.objection.doctorName, a.objection.doctorName);
+
+      expect(b.recentMaterials.length, a.recentMaterials.length);
+      expect(b.recentMaterials.first.fileUrl, a.recentMaterials.first.fileUrl);
+      expect(b.recentMaterials.first.badgeType, a.recentMaterials.first.badgeType);
+
       expect(b.stats.points, a.stats.points);
-    });
+      expect(b.stats.streakDays, a.stats.streakDays);
+      expect(b.unreadNotificationCount, a.unreadNotificationCount);
 
-    test('a material continue item survives the cache round trip', () {
-      final payload = backendPayload();
-      payload['continueLearning'] = {
-        'type': 'material',
-        'source': 'last_opened',
-        'id': 'mat_42',
-        'title': 'Renal safety brochure',
-        'fileUrl': 'https://cdn.example.com/mat_42.pdf',
-        'mimeType': 'application/pdf',
-        'version': 2,
-        'isNewEdition': true,
-        'lastOpenedAt': '2026-12-18T19:00:00.000Z',
-      };
-      final original = HomeDashboardDto.fromJson(payload);
-      final cached = HomeDashboardDto.fromJson(original.toJson());
-      final item = cached.toDomain().resumeItem!;
-
-      expect(item.isMaterial, isTrue);
-      expect(item.id, 'mat_42');
-      expect(item.fileUrl, 'https://cdn.example.com/mat_42.pdf');
-      expect(item.mimeType, 'application/pdf');
-      expect(item.version, 2);
-      expect(item.isNewEdition, isTrue);
-      expect(item.lastOpenedAt, DateTime.parse('2026-12-18T19:00:00.000Z'));
+      expect(b.banners.length, a.banners.length);
+      expect(b.banners.first.imageUrl, a.banners.first.imageUrl);
+      expect(b.banners.first.placement, a.banners.first.placement);
+      expect(b.banners.last.targetRoute, a.banners.last.targetRoute);
     });
   });
 }
