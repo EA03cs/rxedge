@@ -146,6 +146,7 @@ void main() {
       );
       expect(find.text('Continue'), findsOneWidget);
       expect(find.text('Quick start', findRichText: true), findsOneWidget);
+      // One Library entry on Home: the bento tile. Nothing else labels it.
       expect(find.text('Library'), findsOneWidget);
       // Header stat chips come from RepStats.
       expect(find.textContaining('lessons'), findsOneWidget);
@@ -164,11 +165,14 @@ void main() {
       // 6. Core portfolio modules 2x2 grid is removed in Phase 2
       expect(find.text('Core Portfolio Modules'), findsNothing);
 
-      // 7. What's new section
+      // 7. For you section
       expect(find.text('For you', findRichText: true), findsOneWidget);
-      expect(find.text('Quick Quiz'), findsOneWidget);
-      expect(find.text('Visual Aid'), findsOneWidget);
+      // The tools row keeps only actions with no other Home entry point.
+      // Library and Challenges own a bento tile, so they are not repeated:
+      // "Visual Aid" (Library) and "Quick Quiz" (Challenges) are gone.
       expect(find.text('Log Voice'), findsOneWidget);
+      expect(find.text('Visual Aid'), findsNothing);
+      expect(find.text('Quick Quiz'), findsNothing);
       expect(find.text('AtorvaCare Phase IV Renal Safety Sub-study'), findsOneWidget);
       expect(find.text('Cardura XL 2026 Dosing & Titration Monograph'), findsOneWidget);
       expect(find.text('New'), findsOneWidget);
