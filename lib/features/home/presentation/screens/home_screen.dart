@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../widgets/home_tools_row.dart';
 import '../widgets/home_banner_carousel.dart';
 import '../widgets/home_for_you_section.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,7 +7,10 @@ import '../../../../app/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../controllers/home_controller.dart';
 import '../widgets/home_bento.dart';
+import '../widgets/home_challenges_section.dart';
 import '../widgets/home_header.dart';
+import '../widgets/home_latest_updates.dart';
+import '../widgets/home_product_spotlight.dart';
 import '../widgets/home_search_bar.dart';
 import '../widgets/home_skeleton_loader.dart';
 import '../widgets/objection_quote_card.dart';
@@ -124,8 +126,19 @@ class HomeScreen extends ConsumerWidget {
                         recommendedProduct: dashboard.recommendedProduct,
                         challenge: dashboard.challenge,
                       ),
-                      const SizedBox(height: RxSpacing.s16),
-                      const HomeToolsRow(),
+                      const SizedBox(height: RxSpacing.s20),
+                      HomeLatestUpdatesSection(
+                        updates: dashboard.latestUpdates,
+                      ),
+                      const SizedBox(height: RxSpacing.s20),
+                      HomeChallengesSection(
+                        upcomingChallenge: dashboard.upcomingChallenge,
+                        quizzes: dashboard.upcomingQuizzes,
+                      ),
+                      const SizedBox(height: RxSpacing.s20),
+                      HomeProductSpotlight(
+                        recommendedProduct: dashboard.recommendedProduct,
+                      ),
                       const SizedBox(height: RxSpacing.s20),
                       HomeForYouSection(
                         materials: dashboard.recentMaterials,

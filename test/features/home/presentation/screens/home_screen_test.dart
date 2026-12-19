@@ -167,10 +167,8 @@ void main() {
 
       // 7. For you section
       expect(find.text('For you', findRichText: true), findsOneWidget);
-      // The tools row keeps only actions with no other Home entry point.
-      // Library and Challenges own a bento tile, so they are not repeated:
-      // "Visual Aid" (Library) and "Quick Quiz" (Challenges) are gone.
-      expect(find.text('Log Voice'), findsOneWidget);
+      // The tools row is gone: Home carries content, not duplicated shortcuts.
+      expect(find.text('Log Voice'), findsNothing);
       expect(find.text('Visual Aid'), findsNothing);
       expect(find.text('Quick Quiz'), findsNothing);
       expect(find.text('AtorvaCare Phase IV Renal Safety Sub-study'), findsOneWidget);

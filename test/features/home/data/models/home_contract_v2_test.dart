@@ -61,6 +61,31 @@ Map<String, dynamic> v2Payload() => {
         'currentStreak': 7,
         'completedQuizzes': 18,
       },
+      'latest_updates': [
+        {
+          'kind': 'material',
+          'id': 'mat_9',
+          'title': 'AtorvaCare Phase IV Renal Safety Sub-study',
+          'fileUrl': 'https://cdn.example.com/mat_9.pdf',
+          'isNewEdition': true,
+          'occurredAt': '2026-12-17T09:30:00.000Z',
+        },
+      ],
+      'upcoming_quizzes': [
+        {
+          'id': 'quiz_1',
+          'title': 'Cardio recall sprint',
+          'status': 'open',
+          'endDate': '2026-12-24T00:00:00.000Z',
+          'questionsCount': 5,
+          'challengeMarksReward': 25,
+        },
+      ],
+      'upcoming_challenge': {
+        'id': 'chal_jan',
+        'title': 'January Field Sprint',
+        'startDate': '2027-01-01T00:00:00.000Z',
+      },
       'unread_notification_count': 3,
       'homeBanners': [
         {
@@ -113,6 +138,31 @@ Map<String, dynamic> legacyPayload() => {
         'therapeuticAreaName': 'Hypertension & BPH',
         'description': 'GITS sustained BP control.',
         'boxImageUrl': 'https://cdn.example.com/cardura.png',
+      },
+      'latestUpdates': [
+        {
+          'kind': 'material',
+          'id': 'mat_9',
+          'title': 'AtorvaCare Renal Safety Sub-study',
+          'fileUrl': 'https://cdn.example.com/mat_9.pdf',
+          'isNewEdition': true,
+          'occurredAt': '2026-12-17T09:30:00.000Z',
+        },
+      ],
+      'upcomingQuizzes': [
+        {
+          'id': 'quiz_1',
+          'title': 'Cardio recall sprint',
+          'status': 'open',
+          'endDate': '2026-12-24T00:00:00.000Z',
+          'questionsCount': 5,
+          'challengeMarksReward': 25,
+        },
+      ],
+      'upcomingChallenge': {
+        'id': 'chal_jan',
+        'title': 'January Field Sprint',
+        'startDate': '2027-01-01T00:00:00.000Z',
       },
       'recentClinicalMaterials': [
         {
@@ -331,23 +381,120 @@ void main() {
     });
   });
 
-  group('Streamlined DTO', () {
-    test('latestUpdates and upcomingQuizzes are no longer parsed', () {
-      // Pinned: the redesign removed those Home sections. The entity keeps
-      // the fields, so they must default to empty rather than throw.
+  group('Latest updates and challenges', () {
+    test('latest updates keep their kind, file and timestamp', () {
       final payload = v2Payload()
-        ..['latestUpdates'] = [
-          {'kind': 'material', 'id': 'mat_9', 'title': 'Sub-study'},
-        ]
-        ..['upcomingQuizzes'] = [
-          {'id': 'quiz_1', 'title': 'Cardio recall sprint'},
-        ]
-        ..['upcomingChallenge'] = {'id': 'chal_jan', 'title': 'January'};
+        ..['latest_updates'] = [
+          {
+            'kind': 'material',
+            'id': 'mat_9',
+            'title': 'AtorvaCare Phase IV Renal Safety Sub-study',
+            'productName': 'AtorvaCare 20mg',
+            'fileUrl': 'https://cdn.example.com/mat_9.pdf',
+            'mimeType': 'application/pdf',
+            'version': 3,
+            'isNewEdition': true,
+            'occurredAt': '2026-12-17T09:30:00.000Z',
+          },
+          {
+            'kind': 'announcement',
+            'id': 'ban_2',
+            'title': 'New detailing deck is live',
+            'subtitle': 'Updated for Q1',
+            'targetType': 'product',
+            'targetId': 'prod_cardura',
+            'occurredAt': '2026-12-16T08:00:00.000Z',
+          },
+        ];
 
+      final updates =
+          HomeDashboardDto.fromJson(payload).toDomain().latestUpdates;
+      expect(updates, hasLength(2));
+
+      final material = updates.first;
+      expect(material.kind, HomeUpdateKind.material);
+      expect(material.isNewEdition, isTrue);
+      expect(material.version, 3);
+      expect(material.fileUrl, endsWith('mat_9.pdf'));
+      expect(material.occurredAt, DateTime.parse('2026-12-17T09:30:00.000Z'));
+
+      final announcement = updates.last;
+      expect(announcement.kind, HomeUpdateKind.announcement);
+      expect(announcement.targetType, 'product');
+      expect(announcement.targetId, 'prod_cardura');
+      expect(announcement.subtitle, 'Updated for Q1');
+    });
+
+    test('upcoming quizzes keep their status and metadata', () {
+      final payload = v2Payload()
+        ..['upcoming_quizzes'] = [
+          {
+            'id': 'quiz_1',
+            'title': 'Cardio recall sprint',
+            'status': 'open',
+            'startDate': '2026-12-01T00:00:00.000Z',
+            'endDate': '2026-12-24T00:00:00.000Z',
+            'questionsCount': 5,
+            'challengeMarksReward': 25,
+            'productName': 'Cardura XL',
+          },
+          {
+            'id': 'quiz_2',
+            'title': 'Renal safety refresher',
+            'status': 'upcoming',
+            'startDate': '2026-12-28T00:00:00.000Z',
+            'questionsCount': 4,
+            'challengeMarksReward': 15,
+          },
+        ];
+
+      final quizzes =
+          HomeDashboardDto.fromJson(payload).toDomain().upcomingQuizzes;
+      expect(quizzes, hasLength(2));
+      expect(quizzes.first.status, QuizAvailability.open);
+      expect(quizzes.first.questionsCount, 5);
+      expect(quizzes.first.challengeMarksReward, 25);
+      expect(quizzes.first.endDate, DateTime.parse('2026-12-24T00:00:00.000Z'));
+      expect(quizzes.last.status, QuizAvailability.upcoming);
+      expect(quizzes.last.startDate, DateTime.parse('2026-12-28T00:00:00.000Z'));
+    });
+
+    test('the upcoming challenge parses, and is null when absent', () {
+      final payload = v2Payload()
+        ..['upcoming_challenge'] = {
+          'id': 'chal_jan',
+          'title': 'January Field Sprint',
+          'startDate': '2027-01-01T00:00:00.000Z',
+        };
+      final withChallenge = HomeDashboardDto.fromJson(payload).toDomain();
+      expect(withChallenge.upcomingChallenge?.title, 'January Field Sprint');
+      expect(
+        withChallenge.upcomingChallenge?.startDate,
+        DateTime.parse('2027-01-01T00:00:00.000Z'),
+      );
+
+      final without = HomeDashboardDto.fromJson(
+        v2Payload()..remove('upcoming_challenge'),
+      ).toDomain();
+      expect(without.upcomingChallenge, isNull);
+    });
+
+    test('the legacy camelCase keys fill the same three sections', () {
+      final dashboard = HomeDashboardDto.fromJson(legacyPayload()).toDomain();
+      expect(dashboard.latestUpdates, hasLength(1));
+      expect(dashboard.latestUpdates.first.isNewEdition, isTrue);
+      expect(dashboard.upcomingQuizzes, hasLength(1));
+      expect(dashboard.upcomingQuizzes.first.title, 'Cardio recall sprint');
+      expect(dashboard.upcomingChallenge?.title, 'January Field Sprint');
+    });
+
+    test('empty or missing lists are empty, not an error', () {
+      final payload = v2Payload()
+        ..['latest_updates'] = <Map<String, dynamic>>[]
+        ..remove('upcoming_quizzes');
       final dashboard = HomeDashboardDto.fromJson(payload).toDomain();
       expect(dashboard.latestUpdates, isEmpty);
       expect(dashboard.upcomingQuizzes, isEmpty);
-      expect(dashboard.upcomingChallenge, isNull);
     });
   });
 
@@ -390,6 +537,16 @@ void main() {
       expect(b.banners.first.imageUrl, a.banners.first.imageUrl);
       expect(b.banners.first.placement, a.banners.first.placement);
       expect(b.banners.last.targetRoute, a.banners.last.targetRoute);
+
+      expect(b.latestUpdates.length, a.latestUpdates.length);
+      expect(b.latestUpdates.first.title, a.latestUpdates.first.title);
+      expect(
+        b.latestUpdates.first.occurredAt,
+        a.latestUpdates.first.occurredAt,
+      );
+      expect(b.upcomingQuizzes.length, a.upcomingQuizzes.length);
+      expect(b.upcomingQuizzes.first.status, a.upcomingQuizzes.first.status);
+      expect(b.upcomingChallenge?.title, a.upcomingChallenge?.title);
     });
   });
 }

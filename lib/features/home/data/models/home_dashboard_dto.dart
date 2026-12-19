@@ -14,6 +14,15 @@ class HomeDashboardDto {
   final int unreadNotificationCount;
   final List<HomeBannerEntity> banners;
 
+  /// New/updated materials and announcements, newest first.
+  final List<HomeUpdateEntity> latestUpdates;
+
+  /// Quizzes the rep can still take: open first, then upcoming.
+  final List<UpcomingQuizEntity> upcomingQuizzes;
+
+  /// The next scheduled challenge, when the backend announces one.
+  final UpcomingChallengeEntity? upcomingChallenge;
+
   const HomeDashboardDto({
     this.continueLesson,
     this.recommendedProduct,
@@ -23,7 +32,145 @@ class HomeDashboardDto {
     required this.stats,
     this.unreadNotificationCount = 0,
     this.banners = const [],
+    this.latestUpdates = const [],
+    this.upcomingQuizzes = const [],
+    this.upcomingChallenge,
   });
+
+  /// Latest updates: materials re-issued or published, plus announcements.
+  /// Accepts the camelCase backend rows and the snake_case cached ones.
+  static List<HomeUpdateEntity> parseLatestUpdates(Object? raw) {
+    if (raw is! List) return const [];
+    return raw.whereType<Map<dynamic, dynamic>>().map((e) {
+      final m = Map<String, dynamic>.from(e);
+      final kind = (m['kind'] ?? m['type'])?.toString().toLowerCase() ==
+              'announcement'
+          ? HomeUpdateKind.announcement
+          : HomeUpdateKind.material;
+      final occurredRaw = m['occurredAt'] ??
+          m['occurred_at'] ??
+          m['updatedAt'] ??
+          m['updated_at'] ??
+          m['createdAt'] ??
+          m['created_at'];
+      return HomeUpdateEntity(
+        kind: kind,
+        id: m['id']?.toString() ?? '',
+        title: (m['title'] ?? m['name'] ?? '').toString(),
+        subtitle: (m['subtitle'] ?? m['description'])?.toString(),
+        imageUrl:
+            (m['imageUrl'] ?? m['image_url'] ?? m['thumbnailUrl'])?.toString(),
+        isNewEdition:
+            m['isNewEdition'] == true || m['is_new_edition'] == true,
+        occurredAt: occurredRaw == null
+            ? null
+            : DateTime.tryParse(occurredRaw.toString()),
+        fileUrl: (m['fileUrl'] ?? m['file_url'])?.toString(),
+        mimeType: (m['mimeType'] ?? m['mime_type'])?.toString(),
+        materialType: (m['materialType'] ?? m['material_type'])?.toString(),
+        version: (m['version'] as num?)?.toInt(),
+        productName: (m['productName'] ?? m['product_name'])?.toString(),
+        targetType: (m['targetType'] ?? m['target_type'])?.toString(),
+        targetId: (m['targetId'] ?? m['target_id'])?.toString(),
+        targetRoute: (m['targetRoute'] ?? m['target_route'])?.toString(),
+      );
+    }).where((u) => u.title.trim().isNotEmpty).toList();
+  }
+
+  /// Quizzes the rep can still take, open ones first.
+  static List<UpcomingQuizEntity> parseQuizzes(Object? raw) {
+    if (raw is! List) return const [];
+    DateTime? parseDate(Object? v) =>
+        v == null ? null : DateTime.tryParse(v.toString());
+    return raw.whereType<Map<dynamic, dynamic>>().map((e) {
+      final m = Map<String, dynamic>.from(e);
+      final status =
+          (m['status'] ?? m['availability'])?.toString().toLowerCase();
+      return UpcomingQuizEntity(
+        id: m['id']?.toString() ?? '',
+        title: (m['title'] ?? m['name'] ?? '').toString(),
+        status: status == 'upcoming'
+            ? QuizAvailability.upcoming
+            : QuizAvailability.open,
+        startDate: parseDate(m['startDate'] ?? m['start_date']),
+        endDate: parseDate(m['endDate'] ?? m['end_date']),
+        questionsCount: ((m['questionsCount'] ??
+                    m['questions_count'] ??
+                    m['questions']) as num?)
+                ?.toInt() ??
+            0,
+        challengeMarksReward: ((m['challengeMarksReward'] ??
+                    m['challenge_marks_reward'] ??
+                    m['challengeMarks']) as num?)
+                ?.toInt() ??
+            0,
+        imageUrl: (m['imageUrl'] ?? m['image_url'])?.toString(),
+        productName: (m['productName'] ?? m['product_name'])?.toString(),
+        lessonTitle: (m['lessonTitle'] ?? m['lesson_title'])?.toString(),
+      );
+    }).where((q) => q.title.trim().isNotEmpty).toList();
+  }
+
+  /// The next scheduled challenge, if the backend announces one.
+  static UpcomingChallengeEntity? parseUpcomingChallenge(Object? raw) {
+    if (raw is! Map) return null;
+    final m = Map<String, dynamic>.from(raw);
+    final title = (m['title'] ?? m['name'] ?? '').toString();
+    if (title.trim().isEmpty) return null;
+    DateTime? parseDate(Object? v) =>
+        v == null ? null : DateTime.tryParse(v.toString());
+    return UpcomingChallengeEntity(
+      id: m['id']?.toString() ?? '',
+      title: title,
+      startDate: parseDate(m['startDate'] ?? m['start_date']),
+      endDate: parseDate(m['endDate'] ?? m['end_date']),
+      imageUrl: (m['imageUrl'] ?? m['image_url'])?.toString(),
+      description: (m['description'] ?? m['subtitle'])?.toString(),
+    );
+  }
+
+  static Map<String, dynamic> updateToJson(HomeUpdateEntity u) => {
+        'kind':
+            u.kind == HomeUpdateKind.announcement ? 'announcement' : 'material',
+        'id': u.id,
+        'title': u.title,
+        if (u.subtitle != null) 'subtitle': u.subtitle,
+        if (u.imageUrl != null) 'imageUrl': u.imageUrl,
+        if (u.isNewEdition) 'isNewEdition': true,
+        if (u.occurredAt != null) 'occurredAt': u.occurredAt!.toIso8601String(),
+        if (u.fileUrl != null) 'fileUrl': u.fileUrl,
+        if (u.mimeType != null) 'mimeType': u.mimeType,
+        if (u.materialType != null) 'materialType': u.materialType,
+        if (u.version != null) 'version': u.version,
+        if (u.productName != null) 'productName': u.productName,
+        if (u.targetType != null) 'targetType': u.targetType,
+        if (u.targetId != null) 'targetId': u.targetId,
+        if (u.targetRoute != null) 'targetRoute': u.targetRoute,
+      };
+
+  static Map<String, dynamic> quizToJson(UpcomingQuizEntity q) => {
+        'id': q.id,
+        'title': q.title,
+        'status': q.status == QuizAvailability.upcoming ? 'upcoming' : 'open',
+        if (q.startDate != null) 'startDate': q.startDate!.toIso8601String(),
+        if (q.endDate != null) 'endDate': q.endDate!.toIso8601String(),
+        'questionsCount': q.questionsCount,
+        'challengeMarksReward': q.challengeMarksReward,
+        if (q.imageUrl != null) 'imageUrl': q.imageUrl,
+        if (q.productName != null) 'productName': q.productName,
+        if (q.lessonTitle != null) 'lessonTitle': q.lessonTitle,
+      };
+
+  static Map<String, dynamic> upcomingChallengeToJson(
+          UpcomingChallengeEntity c) =>
+      {
+        'id': c.id,
+        'title': c.title,
+        if (c.startDate != null) 'startDate': c.startDate!.toIso8601String(),
+        if (c.endDate != null) 'endDate': c.endDate!.toIso8601String(),
+        if (c.imageUrl != null) 'imageUrl': c.imageUrl,
+        if (c.description != null) 'description': c.description,
+      };
 
   /// Null-safe: absent/invalid `homeBanners` (backend not migrated) -> [].
   static List<HomeBannerEntity> parseBanners(Object? raw) {
@@ -119,6 +266,12 @@ class HomeDashboardDto {
       unreadNotificationCount:
           (json['unread_notification_count'] as num?)?.toInt() ?? 0,
       banners: parseBanners(json['homeBanners']),
+      latestUpdates:
+          parseLatestUpdates(json['latest_updates'] ?? json['latestUpdates']),
+      upcomingQuizzes:
+          parseQuizzes(json['upcoming_quizzes'] ?? json['upcomingQuizzes']),
+      upcomingChallenge: parseUpcomingChallenge(
+          json['upcoming_challenge'] ?? json['upcomingChallenge']),
     );
   }
 
@@ -259,6 +412,12 @@ class HomeDashboardDto {
       unreadNotificationCount:
           (json['relevantNotificationCount'] as num?)?.toInt() ?? 0,
       banners: parseBanners(json['homeBanners']),
+      latestUpdates:
+          parseLatestUpdates(json['latestUpdates'] ?? json['latest_updates']),
+      upcomingQuizzes:
+          parseQuizzes(json['upcomingQuizzes'] ?? json['upcoming_quizzes']),
+      upcomingChallenge: parseUpcomingChallenge(
+          json['upcomingChallenge'] ?? json['upcoming_challenge']),
     );
   }
 
@@ -271,6 +430,13 @@ class HomeDashboardDto {
         'stats': stats.toJson(),
         'unread_notification_count': unreadNotificationCount,
         'homeBanners': banners.map(HomeDashboardDto.bannerToJson).toList(),
+        'latest_updates':
+            latestUpdates.map(HomeDashboardDto.updateToJson).toList(),
+        'upcoming_quizzes':
+            upcomingQuizzes.map(HomeDashboardDto.quizToJson).toList(),
+        if (upcomingChallenge != null)
+          'upcoming_challenge':
+              HomeDashboardDto.upcomingChallengeToJson(upcomingChallenge!),
       };
 
   HomeDashboardEntity toDomain() => HomeDashboardEntity(
@@ -282,6 +448,9 @@ class HomeDashboardDto {
         stats: stats.toDomain(),
         unreadNotificationCount: unreadNotificationCount,
         banners: banners,
+        latestUpdates: latestUpdates,
+        upcomingQuizzes: upcomingQuizzes,
+        upcomingChallenge: upcomingChallenge,
       );
 }
 
