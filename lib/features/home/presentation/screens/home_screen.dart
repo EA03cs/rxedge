@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/l10n/l10n.dart';
 import '../../../../app/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
+import '../../../../app/router/route_observer.dart';
 import '../controllers/home_controller.dart';
 import '../widgets/home_bento.dart';
 import '../widgets/home_challenges_section.dart';
@@ -28,11 +29,58 @@ import '../widgets/objection_quote_card.dart';
 /// 6. Unified Quick Actions card: 4 pastel shortcuts (Visual Aid, Quick Quiz, Challenge, Log Voice).
 /// 7. 3D Monthly Challenge card: Left dark teal block with 3D trophy, days left pill, progress, rank.
 /// 8. Doctor Objection of the Month & What's New.
-class HomeScreen extends ConsumerWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen>
+    with RouteAware, WidgetsBindingObserver {
+  PageRoute<dynamic>? _subscribedRoute;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route is PageRoute<dynamic> && route != _subscribedRoute) {
+      if (_subscribedRoute != null) appRouteObserver.unsubscribe(this);
+      _subscribedRoute = route;
+      appRouteObserver.subscribe(this, route);
+    }
+  }
+
+  @override
+  void dispose() {
+    if (_subscribedRoute != null) appRouteObserver.unsubscribe(this);
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Back from a lesson, a material, search or any other pushed screen: read
+  /// the dashboard again so Continue Learning shows what was just opened.
+  @override
+  void didPopNext() => _refreshFromServer();
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _refreshFromServer();
+  }
+
+  void _refreshFromServer() {
+    if (!mounted) return;
+    ref.read(homeControllerProvider.notifier).refreshQuietly();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final dashboardAsync = ref.watch(homeControllerProvider);
 

@@ -7,6 +7,7 @@ import '../../../../app/l10n/l10n.dart';
 import '../../../../app/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../challenges/presentation/screens/challenges_screen.dart';
+import '../../../home/presentation/open_tracking.dart';
 import '../../../learn/data/repositories/learn_repository_impl.dart';
 import '../../../learn/domain/entities/learning_entities.dart';
 import '../../../learn/presentation/controllers/learn_controller.dart';
@@ -571,6 +572,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       }
 
       if (matchedMat != null && context.mounted) {
+        trackMaterialOpened(ref, matchedMat.id);
         final destination = matchedMat.fileType == MaterialFileType.pdf
             ? PdfViewerScreen(material: matchedMat)
             : ImageViewerScreen(material: matchedMat);

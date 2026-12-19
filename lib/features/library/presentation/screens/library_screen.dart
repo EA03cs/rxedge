@@ -5,6 +5,7 @@ import '../../../../app/l10n/l10n.dart';
 import '../../../../app/theme/theme.dart';
 import '../../../../core/network/url_resolver.dart';
 import '../../../../core/widgets/widgets.dart';
+import '../../../home/presentation/open_tracking.dart';
 import '../../domain/entities/material_item_entity.dart';
 import '../../../learn/presentation/controllers/learn_controller.dart';
 import '../controllers/library_controller.dart';
@@ -22,7 +23,7 @@ import '../../../../core/utils/in_app_document_url.dart';
 class LibraryScreen extends ConsumerWidget {
   const LibraryScreen({super.key});
 
-  void _openViewer(BuildContext context, MaterialItemEntity item) {
+  void _openViewer(BuildContext context, WidgetRef ref, MaterialItemEntity item) {
     if (!item.hasFileUrl &&
         !(item.fileType == MaterialFileType.edetailSlides &&
             item.slides.isNotEmpty)) {
@@ -34,6 +35,9 @@ class LibraryScreen extends ConsumerWidget {
       );
       return;
     }
+
+    // Opened for real: Home's Continue Learning card resumes from this.
+    trackMaterialOpened(ref, item.id);
 
     if (item.isExternalOnlineLink) {
       // Never leave the app: Drive/Docs links are converted to a direct file
@@ -487,7 +491,7 @@ class LibraryScreen extends ConsumerWidget {
               final item = sectionItems[index];
               return LibraryV2MaterialRow(
                 item: item,
-                onTap: () => _openViewer(context, item),
+                onTap: () => _openViewer(context, ref, item),
               );
             },
             childCount: sectionItems.length,

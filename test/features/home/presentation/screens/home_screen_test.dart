@@ -247,11 +247,19 @@ void main() {
 
     testWidgets('renders ErrorState on failure and handles retry',
         (WidgetTester tester) async {
-      when(() => mockRepository.getHomeDashboard(forceRefresh: false)).thenAnswer(
-        (_) async => const Result.failure(NetworkFailure(debugMessage: 'Connection failed')),
-      );
+      // Home now asks the server on every load, so the failure and the retry
+      // are two calls to the same method: fail first, succeed on retry.
+      var calls = 0;
       when(() => mockRepository.getHomeDashboard(forceRefresh: true))
-          .thenAnswer((_) async => Result.success(testDashboard));
+          .thenAnswer((_) async {
+        calls++;
+        if (calls == 1) {
+          return const Result<HomeDashboardEntity>.failure(
+            NetworkFailure(debugMessage: 'Connection failed'),
+          );
+        }
+        return Result<HomeDashboardEntity>.success(testDashboard);
+      });
 
       await tester.pumpWidget(buildTestableScreen(child: const HomeScreen()));
       await tester.pump();

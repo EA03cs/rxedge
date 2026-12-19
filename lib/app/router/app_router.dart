@@ -21,6 +21,7 @@ import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/search/presentation/screens/search_screen.dart';
 import '../../core/services/logger_service.dart';
 import '../l10n/l10n.dart';
+import 'route_observer.dart';
 
 final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
@@ -66,6 +67,7 @@ final routerProvider = Provider<GoRouter>((ref) {
 
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
+    observers: [appRouteObserver],
     initialLocation: AppRoutes.splash,
     refreshListenable: routerListenable,
     debugLogDiagnostics: false,

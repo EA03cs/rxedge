@@ -12,10 +12,13 @@ import 'package:rxedge/features/challenges/data/repositories/challenges_reposito
 import 'package:rxedge/features/learn/data/repositories/learn_repository_impl.dart';
 import 'package:rxedge/features/learn/domain/entities/learning_entities.dart';
 import 'package:rxedge/features/learn/domain/repositories/learn_repository.dart';
+import 'package:rxedge/features/home/data/repositories/home_repository_impl.dart';
+import 'package:rxedge/features/home/domain/repositories/home_repository.dart';
 import 'package:rxedge/features/learn/presentation/screens/lesson_screen.dart';
 
 class MockLearnRepository extends Mock implements LearnRepository {}
 class MockChallengesRepository extends Mock implements ChallengesRepository {}
+class MockHomeRepository extends Mock implements HomeRepository {}
 
 void main() {
   late MockLearnRepository mockRepo;
@@ -105,11 +108,15 @@ void main() {
         .thenAnswer((_) async => const Result.success(sampleObjection));
   });
 
-  Widget buildTestWidget({required LessonEntity lesson}) {
+  Widget buildTestWidget({
+    required LessonEntity lesson,
+    List<Override> extraOverrides = const [],
+  }) {
     return ProviderScope(
       overrides: [
         learnRepositoryProvider.overrideWithValue(mockRepo),
         challengesRepositoryProvider.overrideWithValue(mockChallengesRepo),
+        ...extraOverrides,
       ],
       child: MaterialApp(
         theme: RxTheme.light(),
@@ -121,6 +128,22 @@ void main() {
   }
 
   group('LessonScreen Widget Tests', () {
+    testWidgets('records the open so Home can resume from this lesson',
+        (tester) async {
+      final homeRepo = MockHomeRepository();
+      when(() => homeRepo.recordLessonOpen(any())).thenAnswer((_) async {});
+
+      await tester.pumpWidget(buildTestWidget(
+        lesson: sampleLesson,
+        extraOverrides: [homeRepositoryProvider.overrideWithValue(homeRepo)],
+      ));
+      await tester.pumpAndSettle();
+
+      // Opened from anywhere (library, search, bookmarks, product page, Home),
+      // the lesson reports itself so Continue Learning follows the rep.
+      verify(() => homeRepo.recordLessonOpen('les_test_01')).called(1);
+    });
+
     testWidgets('renders clean reading layout with top progress and sections', (tester) async {
       await tester.pumpWidget(buildTestWidget(lesson: sampleLesson));
       await tester.pumpAndSettle();

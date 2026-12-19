@@ -64,7 +64,8 @@ class ContinueLearningCard extends ConsumerWidget {
       return;
     }
 
-    unawaited(repository.recordLessonOpen(it.id));
+    // LessonScreen records the open itself, so every route into a lesson is
+    // covered by one call instead of one per entry point.
     unawaited(_openLesson(context, ref, it));
   }
 

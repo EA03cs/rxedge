@@ -12,6 +12,7 @@ import '../../../learn/presentation/screens/product_learning_screen.dart';
 import '../../../library/presentation/screens/library_screen.dart';
 import '../../domain/entities/home_dashboard_entity.dart';
 import 'home_bento.dart';
+import '../open_tracking.dart';
 import 'home_material_opener.dart';
 
 /// "For you": one horizontal carousel of photo cards.
@@ -98,14 +99,17 @@ class HomeForYouSection extends ConsumerWidget {
           (url.endsWith('.pdf') ? context.l10n.homeFileTypePdf : context.l10n.homeFileTypeAid, context.l10n.homeStatType),
           ('${m.updatedAt.day}/${m.updatedAt.month}', context.l10n.homeStatUpdated),
         ],
-        onTap: () => openHomeMaterial(
-          context,
-          id: m.id,
-          title: m.title,
-          fileUrl: m.fileUrl,
-          thumbnailUrl: m.thumbnailUrl,
-          updatedAt: m.updatedAt,
-        ),
+        onTap: () {
+          trackMaterialOpened(ref, m.id);
+          openHomeMaterial(
+            context,
+            id: m.id,
+            title: m.title,
+            fileUrl: m.fileUrl,
+            thumbnailUrl: m.thumbnailUrl,
+            updatedAt: m.updatedAt,
+          );
+        },
       ));
     }
     for (final p in products.take(4)) {

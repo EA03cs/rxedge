@@ -136,7 +136,50 @@ void main() {
       // Trigger manual refresh
       await container.read(homeControllerProvider.notifier).refresh();
 
+      // build() also asks the server now, so the refresh is the second call.
+      verify(() => mockRepository.getHomeDashboard(forceRefresh: true)).called(2);
+    });
+
+    test('the first load asks the server instead of trusting the cache', () async {
+      when(() => mockRepository.getHomeDashboard(forceRefresh: any(named: 'forceRefresh')))
+          .thenAnswer((_) async => Result.success(testDashboardEntity));
+
+      final container = ProviderContainer(
+        overrides: [
+          homeRepositoryProvider.overrideWithValue(mockRepository),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await container.read(homeControllerProvider.future);
+
       verify(() => mockRepository.getHomeDashboard(forceRefresh: true)).called(1);
+      verifyNever(() => mockRepository.getHomeDashboard(forceRefresh: false));
+    });
+
+    test('refreshQuietly re-reads the server without a loading flash', () async {
+      when(() => mockRepository.getHomeDashboard(forceRefresh: any(named: 'forceRefresh')))
+          .thenAnswer((_) async => Result.success(testDashboardEntity));
+
+      final container = ProviderContainer(
+        overrides: [
+          homeRepositoryProvider.overrideWithValue(mockRepository),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final subscription = container.listen(
+        homeControllerProvider,
+        (previous, next) {},
+      );
+      await container.read(homeControllerProvider.future);
+
+      await container.read(homeControllerProvider.notifier).refreshQuietly();
+
+      // Still data, never loading: the screen keeps its content while the
+      // server answers.
+      expect(subscription.read(), AsyncValue.data(testDashboardEntity));
+      verify(() => mockRepository.getHomeDashboard(forceRefresh: true)).called(2);
     });
   });
 }

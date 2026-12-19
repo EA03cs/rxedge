@@ -10,6 +10,7 @@ import '../../../challenges/presentation/controllers/challenges_controller.dart'
 import '../../../challenges/presentation/screens/quick_quiz_screen.dart';
 import '../../domain/entities/learning_entities.dart';
 import '../controllers/learn_controller.dart';
+import '../../../home/presentation/open_tracking.dart';
 
 /// Lesson Reading Screen
 ///
@@ -40,6 +41,10 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
+    // Whatever route brought the rep here (library, search, bookmarks, product
+    // page, Home), the lesson is now opened: Home's Continue Learning card
+    // resumes from it.
+    trackLessonOpened(ref, widget.lesson.id);
   }
 
   void _onScroll() {
