@@ -174,6 +174,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                         lesson: dashboard.continueLesson,
                         recommendedProduct: dashboard.recommendedProduct,
                         challenge: dashboard.challenge,
+                        latestUpdates: dashboard.latestUpdates,
+                        quizzes: dashboard.upcomingQuizzes,
+                        upcomingChallenge: dashboard.upcomingChallenge,
                       ),
                       const SizedBox(height: RxSpacing.s20),
                       HomeLatestUpdatesSection(

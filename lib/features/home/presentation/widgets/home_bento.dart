@@ -5,9 +5,10 @@ import 'package:lucide_icons/lucide_icons.dart';
 import '../../../../app/theme/theme.dart';
 import '../../../../core/widgets/rx_network_image.dart';
 import '../../../challenges/presentation/screens/challenges_screen.dart';
-import '../../../library/presentation/screens/library_screen.dart';
 import '../../domain/entities/home_dashboard_entity.dart';
 import 'continue_learning_card.dart';
+import 'home_material_opener.dart';
+import 'home_targets.dart';
 
 /// Photo slot. A dashboard URL (HomeBanner) wins when present. With no image,
 /// the bundled photo from assets/images/ is shown in debug and release alike;
@@ -50,27 +51,33 @@ class HomePhoto extends StatelessWidget {
   }
 }
 
-/// "Quick start" bento: Continue learning (large), Library, Challenge.
+/// "Quick start" bento: Continue learning (large) plus the two dynamic
+/// shortcuts that change from day to day — latest updates and latest
+/// challenges.
 ///
-/// Photos come from dashboard data (HomeBanner order: 1 = Continue learning,
-/// 2 = Library). With no image, the bundled photos from assets/images/ are
-/// shown (debug and release); a missing file falls back to a brand gradient.
+/// Library and Challenges used to have tiles here. They are permanent tabs in
+/// the bottom navigation, so the tiles repeated the navigation and took the
+/// space these shortcuts now use. Each shortcut reads the same dashboard data
+/// as the section further down and opens the same destination that section's
+/// first row opens.
 class HomeBento extends ConsumerWidget {
   final ContinueLearningEntity? lesson;
   final RecommendedProductEntity? recommendedProduct;
   final MonthlyChallengeEntity challenge;
+  final List<HomeUpdateEntity> latestUpdates;
+  final List<UpcomingQuizEntity> quizzes;
+  final UpcomingChallengeEntity? upcomingChallenge;
   final String? continueImageUrl;
-  final String? libraryImageUrl;
-  final String? challengeImageUrl;
 
   const HomeBento({
     super.key,
     required this.lesson,
     required this.recommendedProduct,
     required this.challenge,
+    this.latestUpdates = const [],
+    this.quizzes = const [],
+    this.upcomingChallenge,
     this.continueImageUrl,
-    this.libraryImageUrl,
-    this.challengeImageUrl,
   });
 
   Widget _tile({
@@ -99,6 +106,137 @@ class HomeBento extends ConsumerWidget {
     );
   }
 
+  /// Compact shortcut tile: one icon, a quiet label, today's value and an
+  /// optional count, with the same arrow affordance as the Continue tile so it
+  /// reads as a way in rather than a leftover grid cell.
+  Widget _shortcutTile(
+    BuildContext context, {
+    required IconData icon,
+    required String label,
+    required String value,
+    String? meta,
+    required VoidCallback onTap,
+  }) {
+    return _tile(
+      onTap: onTap,
+      gradient: const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFF0B2A4A), Color(0xFF123E6B)],
+      ),
+      child: Stack(
+        children: [
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(12, 12, 12, 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Container(
+                  width: 26,
+                  height: 26,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFF2FB8C9),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(icon, size: 15, color: Colors.white),
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.72),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.1,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      value,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        height: 1.22,
+                      ),
+                    ),
+                    if (meta != null && meta.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        meta,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.62),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ],
+            ),
+          ),
+          PositionedDirectional(
+            top: 11,
+            end: 11,
+            child: Icon(
+              LucideIcons.arrowUpRight,
+              size: 14,
+              color: Colors.white.withValues(alpha: 0.55),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Same destination as the first row of "Latest updates": the newest item
+  /// opens in its viewer, an announcement follows its banner target.
+  void _openLatestUpdate(
+    BuildContext context,
+    WidgetRef ref,
+    HomeUpdateEntity update,
+  ) {
+    if (update.isMaterial) {
+      openHomeMaterial(
+        context,
+        id: update.id,
+        title: update.title,
+        fileUrl: update.fileUrl,
+        thumbnailUrl: update.imageUrl,
+        productName: update.productName,
+        mimeType: update.mimeType,
+        updatedAt: update.occurredAt,
+      );
+      return;
+    }
+    openHomeTarget(
+      context,
+      ref,
+      targetType: update.targetType,
+      targetId: update.targetId,
+      targetRoute: update.targetRoute,
+    );
+  }
+
+  void _openChallenges(BuildContext context, {required int tab}) {
+    Navigator.of(context, rootNavigator: true).push<void>(
+      MaterialPageRoute(
+        builder: (_) => ChallengesScreen(initialTabIndex: tab),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final textTheme = Theme.of(context).textTheme;
@@ -115,7 +253,6 @@ class HomeBento extends ConsumerWidget {
       item: lesson,
       recommendedProduct: recommendedProduct,
     );
-    final showChallenge = challenge.id.isNotEmpty || challenge.title.isNotEmpty;
 
     final continueTile = _tile(
       onTap: () => cardLesson.open(context, ref),
@@ -198,119 +335,46 @@ class HomeBento extends ConsumerWidget {
               ],
             ),
           ),
-          PositionedDirectional(
-            top: 12,
-            end: 12,
-            child: Container(
-              width: 30,
-              height: 30,
-              decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-              child: Icon(LucideIcons.arrowUpRight, size: 16, color: context.rxColors.primary),
-            ),
-          ),
         ],
       ),
     );
 
-    final libraryTile = _tile(
-      onTap: () => Navigator.of(context, rootNavigator: true).push<void>(
-        MaterialPageRoute(builder: (_) => const LibraryScreen()),
-      ),
-      gradient: const LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [Color(0xFFBFE0F7), Color(0xFF6DB3E3)],
-      ),
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: HomePhoto(url: libraryImageUrl, asset: 'assets/images/3-home_library.jpg'),
-          ),
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    context.rxColors.primary.withValues(alpha: 0.05),
-                    const Color(0xFF00305A).withValues(alpha: 0.55),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          PositionedDirectional(
-            start: 14,
-            bottom: 12,
-            end: 12,
-            child: Text(
-              context.l10n.homeLibraryTitle,
-              style: RxTypography.display(
-                18,
-                color: Colors.white,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
+    // Latest challenges shows the live challenge when there is one, then the
+    // next scheduled challenge, then the first quiz the rep can take.
+    final challengeTitle = challenge.title.trim().isNotEmpty
+        ? challenge.title
+        : (upcomingChallenge?.title.trim().isNotEmpty ?? false
+            ? upcomingChallenge!.title
+            : (quizzes.isNotEmpty ? quizzes.first.title : ''));
+    final challengeTab = challenge.title.trim().isNotEmpty ||
+            (upcomingChallenge?.title.trim().isNotEmpty ?? false)
+        ? 0
+        : 1;
 
-    final challengeTile = _tile(
-      onTap: () => Navigator.of(context, rootNavigator: true).push<void>(
-        MaterialPageRoute(builder: (_) => const ChallengesScreen(initialTabIndex: 0)),
-      ),
-      color: const Color(0xFF0B2A4A),
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: HomePhoto(url: challengeImageUrl, asset: 'assets/images/4-home_challenge.jpg'),
-          ),
-          Positioned.fill(
-            child: ColoredBox(color: const Color(0xFF0B2A4A).withValues(alpha: 0.82)),
-          ),
-          Padding(
-            padding: const EdgeInsetsDirectional.all(12),
-            child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Container(
-              width: 26,
-              height: 26,
-              decoration: const BoxDecoration(color: Color(0xFF2FB8C9), shape: BoxShape.circle),
-              child: const Icon(LucideIcons.trophy, size: 16, color: Colors.white),
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  showChallenge ? challenge.title : context.l10n.homeChallengesTitle,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    height: 1.2,
-                  ),
-                ),
-                if (showChallenge) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    '${challenge.daysLeft} days left',
-                    style: TextStyle(color: Colors.white.withValues(alpha: 0.75), fontSize: 11),
-                  ),
-                ],
-              ],
-            ),
-          ],
+    final shortcuts = <Widget>[
+      if (latestUpdates.isNotEmpty)
+        _shortcutTile(
+          context,
+          icon: LucideIcons.newspaper,
+          label: context.l10n.homeLatestUpdates,
+          value: latestUpdates.first.title,
+          meta: latestUpdates.length > 1
+              ? '+${latestUpdates.length - 1} more'
+              : null,
+          onTap: () => _openLatestUpdate(context, ref, latestUpdates.first),
         ),
-          ),
-        ],
-      ),
-    );
+      if (challengeTitle.isNotEmpty)
+        _shortcutTile(
+          context,
+          icon: LucideIcons.trophy,
+          label: context.l10n.homeLatestChallenges,
+          value: challengeTitle,
+          meta: challenge.title.trim().isNotEmpty && challenge.daysLeft > 0
+              ? '${challenge.daysLeft} days left'
+              : null,
+          onTap: () => _openChallenges(context, tab: challengeTab),
+        ),
+    ];
 
     return Padding(
       padding: const EdgeInsetsDirectional.symmetric(horizontal: RxSpacing.s16),
@@ -319,16 +383,19 @@ class HomeBento extends ConsumerWidget {
         child: Row(
           children: [
             Expanded(child: continueTile),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                children: [
-                  Expanded(child: libraryTile),
-                  const SizedBox(height: 12),
-                  Expanded(child: challengeTile),
-                ],
+            if (shortcuts.isNotEmpty) ...[
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  children: [
+                    for (var i = 0; i < shortcuts.length; i++) ...[
+                      if (i > 0) const SizedBox(height: 12),
+                      Expanded(child: shortcuts[i]),
+                    ],
+                  ],
+                ),
               ),
-            ),
+            ],
           ],
         ),
       ),

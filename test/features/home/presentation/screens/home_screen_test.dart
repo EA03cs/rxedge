@@ -87,6 +87,30 @@ void main() {
         updatedAt: DateTime(2026, 11, 6),
       ),
     ],
+    latestUpdates: [
+      HomeUpdateEntity(
+        kind: HomeUpdateKind.material,
+        id: 'mat_01',
+        title: 'AtorvaCare Phase IV Renal Safety Sub-study',
+        isNewEdition: true,
+        occurredAt: DateTime(2026, 12, 17),
+      ),
+      HomeUpdateEntity(
+        kind: HomeUpdateKind.announcement,
+        id: 'ban_2',
+        title: 'New detailing deck is live',
+        occurredAt: DateTime(2026, 12, 16),
+      ),
+    ],
+    upcomingQuizzes: [
+      UpcomingQuizEntity(
+        id: 'quiz_1',
+        title: 'Cardio recall sprint',
+        status: QuizAvailability.open,
+        endDate: DateTime(2026, 12, 24),
+        questionsCount: 5,
+      ),
+    ],
     stats: const RepStatsEntity(
       points: 350,
       streakDays: 7,
@@ -146,8 +170,13 @@ void main() {
       );
       expect(find.text('Continue'), findsOneWidget);
       expect(find.text('Quick start', findRichText: true), findsOneWidget);
-      // One Library entry on Home: the bento tile. Nothing else labels it.
-      expect(find.text('Library'), findsOneWidget);
+      // Quick Start no longer repeats the bottom navigation: Library and
+      // Challenges have no tile here any more.
+      expect(find.text('Library'), findsNothing);
+      expect(find.text('Challenges'), findsNothing);
+      // The dynamic shortcuts take their place, with real content.
+      expect(find.text('Latest updates'), findsWidgets);
+      expect(find.text('Latest challenges'), findsWidgets);
       // Header stat chips come from RepStats.
       expect(find.textContaining('lessons'), findsOneWidget);
       expect(find.textContaining('quiz'), findsOneWidget);
@@ -171,7 +200,9 @@ void main() {
       expect(find.text('Log Voice'), findsNothing);
       expect(find.text('Visual Aid'), findsNothing);
       expect(find.text('Quick Quiz'), findsNothing);
-      expect(find.text('AtorvaCare Phase IV Renal Safety Sub-study'), findsOneWidget);
+      // The same material shows in the Quick Start shortcut, the Latest
+      // updates row and the For you card: one item, three real places.
+      expect(find.text('AtorvaCare Phase IV Renal Safety Sub-study'), findsWidgets);
       expect(find.text('Cardura XL 2026 Dosing & Titration Monograph'), findsOneWidget);
       expect(find.text('New'), findsOneWidget);
       expect(find.text('Updated'), findsWidgets);
@@ -394,8 +425,11 @@ void main() {
                 .isNotEmpty;
 
         expect(hasAssetImage('assets/images/1-home_header.jpg'), isTrue);
-        expect(hasAssetImage('assets/images/3-home_library.jpg'), isTrue);
-        expect(hasAssetImage('assets/images/4-home_challenge.jpg'), isTrue);
+        expect(hasAssetImage('assets/images/2-home_continue.jpg'), isTrue);
+        // The Library and Challenge tiles left Quick Start, and their bundled
+        // photos went with them.
+        expect(hasAssetImage('assets/images/3-home_library.jpg'), isFalse);
+        expect(hasAssetImage('assets/images/4-home_challenge.jpg'), isFalse);
       },
     );
   });
