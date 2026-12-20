@@ -69,6 +69,12 @@ class HomeBento extends ConsumerWidget {
   final UpcomingChallengeEntity? upcomingChallenge;
   final String? continueImageUrl;
 
+  /// Set by the Home layout the admin saved: a switched-off section hides its
+  /// tile here too, so the switch means the same thing everywhere on Home.
+  final bool showContinue;
+  final bool showLatestUpdates;
+  final bool showLatestChallenges;
+
   const HomeBento({
     super.key,
     required this.lesson,
@@ -78,6 +84,9 @@ class HomeBento extends ConsumerWidget {
     this.quizzes = const [],
     this.upcomingChallenge,
     this.continueImageUrl,
+    this.showContinue = true,
+    this.showLatestUpdates = true,
+    this.showLatestChallenges = true,
   });
 
   Widget _tile({
@@ -352,7 +361,7 @@ class HomeBento extends ConsumerWidget {
         : 1;
 
     final shortcuts = <Widget>[
-      if (latestUpdates.isNotEmpty)
+      if (showLatestUpdates && latestUpdates.isNotEmpty)
         _shortcutTile(
           context,
           icon: LucideIcons.newspaper,
@@ -363,7 +372,7 @@ class HomeBento extends ConsumerWidget {
               : null,
           onTap: () => _openLatestUpdate(context, ref, latestUpdates.first),
         ),
-      if (challengeTitle.isNotEmpty)
+      if (showLatestChallenges && challengeTitle.isNotEmpty)
         _shortcutTile(
           context,
           icon: LucideIcons.trophy,
@@ -376,13 +385,16 @@ class HomeBento extends ConsumerWidget {
         ),
     ];
 
+    // Nothing visible at all: leave no empty block behind.
+    if (!showContinue && shortcuts.isEmpty) return const SizedBox.shrink();
+
     return Padding(
       padding: const EdgeInsetsDirectional.symmetric(horizontal: RxSpacing.s16),
       child: SizedBox(
         height: 258,
         child: Row(
           children: [
-            Expanded(child: continueTile),
+            if (showContinue) Expanded(child: continueTile),
             if (shortcuts.isNotEmpty) ...[
               const SizedBox(width: 12),
               Expanded(

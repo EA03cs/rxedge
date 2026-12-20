@@ -10,6 +10,8 @@ class HomeDashboardDto {
 
   /// Newest products, newest first; empty when the backend sends none.
   final List<RecommendedProductDto> latestProducts;
+  final List<HomeBannerEntity> spotlightBanners;
+  final List<HomeSectionDto> homeSections;
 
   final MonthlyChallengeDto challenge;
   final DoctorObjectionDto objection;
@@ -31,6 +33,8 @@ class HomeDashboardDto {
     this.continueLesson,
     this.recommendedProduct,
     this.latestProducts = const [],
+    this.spotlightBanners = const [],
+    this.homeSections = const [],
     required this.challenge,
     required this.objection,
     required this.recentMaterials,
@@ -215,10 +219,44 @@ class HomeDashboardDto {
                     m['product_box_image_url'] ??
                     product?['boxImageUrl'])
                 ?.toString(),
+            productId: (m['productId'] ??
+                    m['product_id'] ??
+                    product?['id'])
+                ?.toString(),
+            productVideoUrl: (m['productVideoUrl'] ??
+                    m['product_video_url'] ??
+                    product?['videoUrl'] ??
+                    product?['video_url'])
+                ?.toString(),
           );
         })
         .where((b) => b.imageUrl.isNotEmpty)
         .toList();
+  }
+
+  /// The admin layout: `{ sections: [{ key, visible, order }] }`. A missing or
+  /// malformed layout yields an empty list, which Home reads as "built-in
+  /// order, everything visible".
+  static List<HomeSectionDto> parseHomeSections(Object? raw) {
+    final map = raw is Map
+        ? Map<dynamic, dynamic>.from(raw)
+        : const <dynamic, dynamic>{};
+    final sections = map['sections'];
+    if (sections is! List) return const [];
+    final parsed = <HomeSectionDto>[];
+    for (final entry in sections.whereType<Map<dynamic, dynamic>>()) {
+      final key = (entry['key'] ?? '').toString().trim();
+      if (key.isEmpty) continue;
+      parsed.add(
+        HomeSectionDto(
+          key: key,
+          visible: entry['visible'] != false,
+          order: (entry['order'] as num?)?.toInt() ?? parsed.length,
+        ),
+      );
+    }
+    parsed.sort((a, b) => a.order.compareTo(b.order));
+    return parsed;
   }
 
   /// Inverse of [parseBanners] so a cached dashboard keeps its banners.
@@ -285,6 +323,8 @@ class HomeDashboardDto {
       unreadNotificationCount:
           (json['unread_notification_count'] as num?)?.toInt() ?? 0,
       banners: parseBanners(json['homeBanners']),
+      spotlightBanners: parseBanners(json['spotlightBanners']),
+      homeSections: parseHomeSections(json['homeLayout']),
       latestUpdates:
           parseLatestUpdates(json['latest_updates'] ?? json['latestUpdates']),
       upcomingQuizzes:
@@ -435,6 +475,8 @@ class HomeDashboardDto {
       unreadNotificationCount:
           (json['relevantNotificationCount'] as num?)?.toInt() ?? 0,
       banners: parseBanners(json['homeBanners']),
+      spotlightBanners: parseBanners(json['spotlightBanners']),
+      homeSections: parseHomeSections(json['homeLayout']),
       latestUpdates:
           parseLatestUpdates(json['latestUpdates'] ?? json['latest_updates']),
       upcomingQuizzes:
@@ -454,6 +496,9 @@ class HomeDashboardDto {
         'stats': stats.toJson(),
         'unread_notification_count': unreadNotificationCount,
         'homeBanners': banners.map(HomeDashboardDto.bannerToJson).toList(),
+        'spotlightBanners':
+            spotlightBanners.map(HomeDashboardDto.bannerToJson).toList(),
+        'home_sections': homeSections.map((s) => s.toJson()).toList(),
         'latest_updates':
             latestUpdates.map(HomeDashboardDto.updateToJson).toList(),
         'upcoming_quizzes':
@@ -473,6 +518,8 @@ class HomeDashboardDto {
         stats: stats.toDomain(),
         unreadNotificationCount: unreadNotificationCount,
         banners: banners,
+        spotlightBanners: spotlightBanners,
+        homeSections: homeSections.map((s) => s.toDomain()).toList(),
         latestUpdates: latestUpdates,
         upcomingQuizzes: upcomingQuizzes,
         upcomingChallenge: upcomingChallenge,
@@ -549,6 +596,7 @@ class RecommendedProductDto {
   final String therapeuticArea;
   final String description;
   final String? boxImageUrl;
+  final String? videoUrl;
 
   const RecommendedProductDto({
     required this.id,
@@ -556,6 +604,7 @@ class RecommendedProductDto {
     required this.therapeuticArea,
     required this.description,
     this.boxImageUrl,
+    this.videoUrl,
   });
 
   factory RecommendedProductDto.fromJson(Map<String, dynamic> json) =>
@@ -573,6 +622,8 @@ class RecommendedProductDto {
             '',
         boxImageUrl:
             json['box_image_url']?.toString() ?? json['boxImageUrl']?.toString(),
+        videoUrl:
+            json['video_url']?.toString() ?? json['videoUrl']?.toString(),
       );
 
   Map<String, dynamic> toJson() => {
@@ -581,6 +632,7 @@ class RecommendedProductDto {
         'therapeutic_area': therapeuticArea,
         'description': description,
         if (boxImageUrl != null) 'box_image_url': boxImageUrl,
+        if (videoUrl != null) 'video_url': videoUrl,
       };
 
   RecommendedProductEntity toDomain() => RecommendedProductEntity(
@@ -589,6 +641,7 @@ class RecommendedProductDto {
         therapeuticArea: therapeuticArea,
         description: description,
         boxImageUrl: boxImageUrl,
+        videoUrl: videoUrl,
       );
 }
 
@@ -881,4 +934,26 @@ class RepStatsDto {
         totalLessons: totalLessons,
         quarterlyBadges: quarterlyBadges,
       );
+}
+
+/// One Home section as the dashboard ordered it.
+class HomeSectionDto {
+  final String key;
+  final bool visible;
+  final int order;
+
+  const HomeSectionDto({
+    required this.key,
+    this.visible = true,
+    this.order = 0,
+  });
+
+  HomeSectionEntity toDomain() =>
+      HomeSectionEntity(key: key, visible: visible, order: order);
+
+  Map<String, dynamic> toJson() => {
+        'key': key,
+        'visible': visible,
+        'order': order,
+      };
 }

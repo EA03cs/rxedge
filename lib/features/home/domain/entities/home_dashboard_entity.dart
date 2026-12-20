@@ -119,13 +119,20 @@ class RecommendedProductEntity {
   final String description;
   final String? boxImageUrl;
 
+  /// The short product clip (5-10 seconds) when the dashboard set one. Null
+  /// means no clip, and the card shows no play affordance.
+  final String? videoUrl;
+
   const RecommendedProductEntity({
     required this.id,
     required this.productName,
     required this.therapeuticArea,
     required this.description,
     this.boxImageUrl,
+    this.videoUrl,
   });
+
+  bool get hasVideo => (videoUrl ?? '').trim().isNotEmpty;
 
   @override
   bool operator ==(Object other) =>
@@ -134,10 +141,12 @@ class RecommendedProductEntity {
           runtimeType == other.runtimeType &&
           id == other.id &&
           productName == other.productName &&
-          boxImageUrl == other.boxImageUrl;
+          boxImageUrl == other.boxImageUrl &&
+          videoUrl == other.videoUrl;
 
   @override
-  int get hashCode => id.hashCode ^ productName.hashCode ^ boxImageUrl.hashCode;
+  int get hashCode =>
+      id.hashCode ^ productName.hashCode ^ boxImageUrl.hashCode ^ videoUrl.hashCode;
 }
 
 /// Active Monthly Challenge Card Data
@@ -449,6 +458,12 @@ class HomeBannerEntity {
   final String? productName;
   final String? productBoxImageUrl;
 
+  /// Id of the product this banner opens, when the dashboard resolved one.
+  final String? productId;
+
+  /// The product's short clip, so a spotlight banner can play it in place.
+  final String? productVideoUrl;
+
   const HomeBannerEntity({
     required this.imageUrl,
     this.title,
@@ -460,9 +475,16 @@ class HomeBannerEntity {
     this.targetId,
     this.productName,
     this.productBoxImageUrl,
+    this.productId,
+    this.productVideoUrl,
   });
 
   bool get isCarousel => placement == 'carousel';
+
+  /// A spotlight banner replaces the computed product spotlight on Home.
+  bool get isSpotlight => placement == 'spotlight';
+
+  bool get hasVideo => (productVideoUrl ?? '').trim().isNotEmpty;
 
   bool get hasTypedTarget =>
       (targetType ?? '').trim().isNotEmpty && (targetId ?? '').trim().isNotEmpty;
@@ -482,6 +504,29 @@ class HomeBannerEntity {
   @override
   int get hashCode => Object.hash(imageUrl, title, targetRoute, subtitle,
       buttonLabel, placement, targetType, targetId);
+}
+
+/// One Home section as the dashboard ordered it.
+class HomeSectionEntity {
+  final String key;
+  final bool visible;
+  final int order;
+
+  const HomeSectionEntity({
+    required this.key,
+    this.visible = true,
+    this.order = 0,
+  });
+
+  @override
+  bool operator ==(Object other) =>
+      other is HomeSectionEntity &&
+      key == other.key &&
+      visible == other.visible &&
+      order == other.order;
+
+  @override
+  int get hashCode => Object.hash(key, visible, order);
 }
 
 class HomeDashboardEntity {
@@ -512,6 +557,15 @@ class HomeDashboardEntity {
   final int unreadNotificationCount;
   final List<HomeBannerEntity> banners;
 
+  /// Admin-picked Home spotlight banners, in dashboard order. When this is not
+  /// empty the product spotlight section renders these instead of the card
+  /// computed from the newest active product.
+  final List<HomeBannerEntity> spotlightBanners;
+
+  /// Admin-controlled order and visibility of the Home sections. Empty means
+  /// the backend sent nothing, and Home keeps its built-in order.
+  final List<HomeSectionEntity> homeSections;
+
   const HomeDashboardEntity({
     this.continueLesson,
     this.continueLearning,
@@ -526,7 +580,33 @@ class HomeDashboardEntity {
     required this.stats,
     this.unreadNotificationCount = 0,
     this.banners = const [],
+    this.spotlightBanners = const [],
+    this.homeSections = const [],
   });
+
+  /// True when the dashboard wants [key] on Home. An unknown key is treated as
+  /// visible, so a section the app renders but the backend has never heard of
+  /// keeps showing.
+  bool sectionVisible(String key) {
+    for (final section in homeSections) {
+      if (section.key == key) return section.visible;
+    }
+    return true;
+  }
+
+  /// The section keys in the order the dashboard set, defaulting to [fallback]
+  /// for anything the layout did not mention.
+  List<String> orderedSections(List<String> fallback) {
+    if (homeSections.isEmpty) return fallback;
+    final known = <String>[];
+    for (final section in homeSections) {
+      if (section.visible && !known.contains(section.key)) known.add(section.key);
+    }
+    for (final key in fallback) {
+      if (!homeSections.any((s) => s.key == key)) known.add(key);
+    }
+    return known;
+  }
 
   /// What the Continue Learning card renders: the new field when the backend
   /// sends it, otherwise the legacy lesson field.

@@ -79,6 +79,7 @@ class HomeLatestProductsSection extends ConsumerWidget {
                   badge: context.l10n.homeForYouNewBadge,
                   badgeColor: context.rxColors.primary,
                   stats: [(p.therapeuticArea, '')],
+                  hasVideo: p.hasVideo,
                   onTap: () => _open(context, ref, p),
                 ),
               );

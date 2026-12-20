@@ -3,6 +3,7 @@ import '../../../../app/theme/theme.dart';
 import '../../../learn/domain/entities/learning_entities.dart';
 import '../../../../core/widgets/product_visual.dart';
 import 'home_bento.dart';
+import 'home_clip_badge.dart';
 
 /// The Home content card: a photo (or product pack shot), a badge, a title and
 /// up to two stat columns.
@@ -20,6 +21,9 @@ class HomeForYouCard {
   final Color badgeColor;
   final List<(String, String)> stats;
   final VoidCallback? onTap;
+
+  /// The product has a short clip, so the card shows a play badge.
+  final bool hasVideo;
   const HomeForYouCard({
     required this.title,
     this.imageUrl,
@@ -31,6 +35,7 @@ class HomeForYouCard {
     required this.badgeColor,
     required this.stats,
     required this.onTap,
+    this.hasVideo = false,
   });
 }
 
@@ -114,6 +119,12 @@ class HomeForYouCardView extends StatelessWidget {
                       fit: StackFit.expand,
                       children: [
                         _photo(context),
+                        if (card.hasVideo)
+                          const PositionedDirectional(
+                            bottom: 8,
+                            end: 8,
+                            child: ClipPlayBadge(),
+                          ),
                         PositionedDirectional(
                           top: 8,
                           start: 8,

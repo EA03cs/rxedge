@@ -7,12 +7,14 @@ import '../../../../app/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../../app/router/route_observer.dart';
 import '../controllers/home_controller.dart';
+import '../../domain/entities/home_dashboard_entity.dart';
 import '../widgets/home_bento.dart';
 import '../widgets/home_challenges_section.dart';
 import '../widgets/home_header.dart';
 import '../widgets/home_latest_products_section.dart';
 import '../widgets/home_latest_updates.dart';
 import '../widgets/home_product_spotlight.dart';
+import '../widgets/home_spotlight_banner.dart';
 import '../widgets/home_search_bar.dart';
 import '../widgets/home_skeleton_loader.dart';
 import '../widgets/objection_quote_card.dart';
@@ -80,6 +82,140 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     ref.read(homeControllerProvider.notifier).refreshQuietly();
   }
 
+  /// The order Home renders in when the dashboard has not set one: today's
+  /// Home, exactly as it ships. "continue_learning" is not here because it is
+  /// the large tile inside Quick start, which always sits under the header.
+  static const List<String> _defaultSectionOrder = [
+    'banners',
+    'latest_updates',
+    'latest_challenges',
+    'product_spotlight',
+    'latest_products',
+    'for_you',
+    'objection_of_month',
+  ];
+
+  /// Every section the dashboard can order, keyed by the same keys the backend
+  /// uses. A section with nothing to show returns null and leaves no gap.
+  Widget? _sectionWidget(
+    BuildContext context,
+    WidgetRef ref,
+    HomeDashboardEntity dashboard,
+    String key,
+  ) {
+    switch (key) {
+      case 'banners':
+        final carousel = dashboard.banners
+            .where((HomeBannerEntity b) => b.isCarousel)
+            .toList();
+        if (carousel.isEmpty) return null;
+        return HomeBannerCarousel(banners: carousel);
+      case 'latest_updates':
+        if (dashboard.latestUpdates.isEmpty) return null;
+        return HomeLatestUpdatesSection(updates: dashboard.latestUpdates);
+      case 'latest_challenges':
+        if (dashboard.upcomingChallenge == null &&
+            dashboard.upcomingQuizzes.isEmpty &&
+            dashboard.challenge.title.trim().isEmpty) {
+          return null;
+        }
+        return HomeChallengesSection(
+          upcomingChallenge: dashboard.upcomingChallenge,
+          quizzes: dashboard.upcomingQuizzes,
+        );
+      case 'product_spotlight':
+        if (dashboard.spotlightBanners.isNotEmpty) {
+          return HomeSpotlightBanner(banners: dashboard.spotlightBanners);
+        }
+        if (dashboard.recommendedProduct == null) return null;
+        return HomeProductSpotlight(
+          recommendedProduct: dashboard.recommendedProduct,
+        );
+      case 'latest_products':
+        if (dashboard.latestProducts.isEmpty) return null;
+        return HomeLatestProductsSection(products: dashboard.latestProducts);
+      case 'for_you':
+        return HomeForYouSection(
+          materials: dashboard.recentMaterials,
+          recommendedProduct: dashboard.recommendedProduct,
+        );
+      case 'objection_of_month':
+        if (dashboard.objection.doctorQuote.trim().isEmpty) return null;
+        return ObjectionQuoteCard(objection: dashboard.objection);
+      default:
+        return null;
+    }
+  }
+
+  /// The whole Home body in the dashboard's order: the header, then Quick
+  /// start, then every section the dashboard left visible, in its order.
+  List<Widget> _sections(
+    BuildContext context,
+    WidgetRef ref,
+    HomeDashboardEntity dashboard,
+  ) {
+    final showContinue = dashboard.sectionVisible('continue_learning');
+    final showUpdatesTile = dashboard.sectionVisible('latest_updates');
+    final showChallengesTile = dashboard.sectionVisible('latest_challenges');
+    final showBento = showContinue || showUpdatesTile || showChallengesTile;
+
+    final ordered = dashboard.orderedSections(_defaultSectionOrder);
+    final widgets = <Widget>[];
+    for (final key in ordered) {
+      if (!dashboard.sectionVisible(key)) continue;
+      final widget = _sectionWidget(context, ref, dashboard, key);
+      if (widget == null) continue;
+      if (widgets.isNotEmpty) widgets.add(const SizedBox(height: RxSpacing.s20));
+      widgets.add(widget);
+    }
+
+    return [
+      const SizedBox(height: 50),
+      if (showBento) ...[
+        Padding(
+          padding: const EdgeInsetsDirectional.symmetric(
+            horizontal: RxSpacing.s16,
+          ),
+          child: Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: 'Quick ',
+                  style: RxTypography.display(
+                    22,
+                    color: context.rxColors.textPrimary,
+                  ),
+                ),
+                TextSpan(
+                  text: 'start',
+                  style: RxTypography.display(
+                    22,
+                    color: context.rxColors.textSecondary,
+                    weight: FontWeight.w400,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: RxSpacing.s12),
+        HomeBento(
+          lesson: dashboard.continueLesson,
+          recommendedProduct: dashboard.recommendedProduct,
+          challenge: dashboard.challenge,
+          latestUpdates: dashboard.latestUpdates,
+          quizzes: dashboard.upcomingQuizzes,
+          upcomingChallenge: dashboard.upcomingChallenge,
+          showContinue: showContinue,
+          showLatestUpdates: showUpdatesTile,
+          showLatestChallenges: showChallengesTile,
+        ),
+        const SizedBox(height: RxSpacing.s20),
+      ],
+      ...widgets,
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -107,8 +243,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               ),
             ),
             data: (dashboard) {
-              final carouselBanners =
-                  dashboard.banners.where((b) => b.isCarousel).toList();
               return RefreshIndicator(
                 color: context.rxColors.primary,
                 backgroundColor: context.rxColors.surface,
@@ -139,69 +273,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                         ],
                       ),
                       const SizedBox(height: 50),
-                      HomeBannerCarousel(banners: carouselBanners),
-                      const SizedBox(height: RxSpacing.s16),
-
-                      // 2. Quick start bento
-                      Padding(
-                        padding: const EdgeInsetsDirectional.symmetric(
-                          horizontal: RxSpacing.s16,
-                        ),
-                        child: Text.rich(
-                          TextSpan(
-                            children: [
-                              TextSpan(
-                                text: 'Quick ',
-                                style: RxTypography.display(
-                                  22,
-                                  color: context.rxColors.textPrimary,
-                                ),
-                              ),
-                              TextSpan(
-                                text: 'start',
-                                style: RxTypography.display(
-                                  22,
-                                  color: context.rxColors.textSecondary,
-                                  weight: FontWeight.w400,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: RxSpacing.s12),
-                      HomeBento(
-                        lesson: dashboard.continueLesson,
-                        recommendedProduct: dashboard.recommendedProduct,
-                        challenge: dashboard.challenge,
-                        latestUpdates: dashboard.latestUpdates,
-                        quizzes: dashboard.upcomingQuizzes,
-                        upcomingChallenge: dashboard.upcomingChallenge,
-                      ),
-                      const SizedBox(height: RxSpacing.s20),
-                      HomeLatestUpdatesSection(
-                        updates: dashboard.latestUpdates,
-                      ),
-                      const SizedBox(height: RxSpacing.s20),
-                      HomeChallengesSection(
-                        upcomingChallenge: dashboard.upcomingChallenge,
-                        quizzes: dashboard.upcomingQuizzes,
-                      ),
-                      const SizedBox(height: RxSpacing.s20),
-                      HomeProductSpotlight(
-                        recommendedProduct: dashboard.recommendedProduct,
-                      ),
-                      const SizedBox(height: RxSpacing.s20),
-                      HomeLatestProductsSection(
-                        products: dashboard.latestProducts,
-                      ),
-                      const SizedBox(height: RxSpacing.s20),
-                      HomeForYouSection(
-                        materials: dashboard.recentMaterials,
-                        recommendedProduct: dashboard.recommendedProduct,
-                      ),
-                      const SizedBox(height: RxSpacing.s20),
-                      ObjectionQuoteCard(objection: dashboard.objection),
+                      ..._sections(context, ref, dashboard),
                     ],
                   ),
                 ),
