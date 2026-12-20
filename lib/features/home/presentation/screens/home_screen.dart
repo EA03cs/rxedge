@@ -82,11 +82,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     ref.read(homeControllerProvider.notifier).refreshQuietly();
   }
 
-  /// The order Home renders in when the dashboard has not set one: today's
-  /// Home, exactly as it ships. "continue_learning" is not here because it is
-  /// the large tile inside Quick start, which always sits under the header.
+  /// The order Home renders in when the dashboard has not set one: the same
+  /// default the backend serves. The banner hero comes first, directly under
+  /// the search bar, then Quick start.
   static const List<String> _defaultSectionOrder = [
     'banners',
+    'continue_learning',
     'latest_updates',
     'latest_challenges',
     'product_spotlight',
@@ -147,31 +148,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     }
   }
 
-  /// The whole Home body in the dashboard's order: the header, then Quick
-  /// start, then every section the dashboard left visible, in its order.
-  List<Widget> _sections(
+  /// The Quick start block: the Continue learning tile plus the two shortcuts
+  /// that change from day to day. Its own key is `continue_learning`, so it
+  /// moves with the order the dashboard set.
+  Widget _quickStart(
     BuildContext context,
-    WidgetRef ref,
-    HomeDashboardEntity dashboard,
-  ) {
-    final showContinue = dashboard.sectionVisible('continue_learning');
-    final showUpdatesTile = dashboard.sectionVisible('latest_updates');
-    final showChallengesTile = dashboard.sectionVisible('latest_challenges');
-    final showBento = showContinue || showUpdatesTile || showChallengesTile;
-
-    final ordered = dashboard.orderedSections(_defaultSectionOrder);
-    final widgets = <Widget>[];
-    for (final key in ordered) {
-      if (!dashboard.sectionVisible(key)) continue;
-      final widget = _sectionWidget(context, ref, dashboard, key);
-      if (widget == null) continue;
-      if (widgets.isNotEmpty) widgets.add(const SizedBox(height: RxSpacing.s20));
-      widgets.add(widget);
-    }
-
-    return [
-      const SizedBox(height: 50),
-      if (showBento) ...[
+    HomeDashboardEntity dashboard, {
+    required bool showContinue,
+    required bool showUpdatesTile,
+    required bool showChallengesTile,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
         Padding(
           padding: const EdgeInsetsDirectional.symmetric(
             horizontal: RxSpacing.s16,
@@ -210,10 +200,50 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           showLatestUpdates: showUpdatesTile,
           showLatestChallenges: showChallengesTile,
         ),
-        const SizedBox(height: RxSpacing.s20),
       ],
-      ...widgets,
-    ];
+    );
+  }
+
+  /// The whole Home body in the dashboard's order: the header, then every
+  /// section the dashboard left visible, in its order. Quick start is the
+  /// `continue_learning` entry, so a banner ordered before it sits under the
+  /// search bar.
+  List<Widget> _sections(
+    BuildContext context,
+    WidgetRef ref,
+    HomeDashboardEntity dashboard,
+  ) {
+    final showContinue = dashboard.sectionVisible('continue_learning');
+    final showUpdatesTile = dashboard.sectionVisible('latest_updates');
+    final showChallengesTile = dashboard.sectionVisible('latest_challenges');
+    final showBento = showContinue || showUpdatesTile || showChallengesTile;
+
+    final ordered = dashboard.orderedSections(_defaultSectionOrder);
+    final widgets = <Widget>[];
+
+    void add(Widget widget) {
+      if (widgets.isNotEmpty) widgets.add(const SizedBox(height: RxSpacing.s20));
+      widgets.add(widget);
+    }
+
+    for (final key in ordered) {
+      if (!dashboard.sectionVisible(key)) continue;
+      if (key == 'continue_learning') {
+        if (!showBento) continue;
+        add(_quickStart(
+          context,
+          dashboard,
+          showContinue: showContinue,
+          showUpdatesTile: showUpdatesTile,
+          showChallengesTile: showChallengesTile,
+        ));
+        continue;
+      }
+      final widget = _sectionWidget(context, ref, dashboard, key);
+      if (widget != null) add(widget);
+    }
+
+    return [const SizedBox(height: 50), ...widgets];
   }
 
   @override

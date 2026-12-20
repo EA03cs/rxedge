@@ -10,6 +10,7 @@ import 'package:rxedge/features/home/data/repositories/home_repository_impl.dart
 import 'package:rxedge/features/home/domain/entities/home_dashboard_entity.dart';
 import 'package:rxedge/features/home/domain/repositories/home_repository.dart';
 import 'package:rxedge/features/home/presentation/screens/home_screen.dart';
+import 'package:rxedge/features/home/presentation/widgets/home_banner_carousel.dart';
 import 'package:rxedge/features/home/presentation/widgets/home_latest_products_section.dart';
 import 'package:rxedge/features/home/presentation/widgets/home_latest_updates.dart';
 import 'package:rxedge/features/home/presentation/widgets/home_spotlight_banner.dart';
@@ -232,6 +233,15 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump(const Duration(seconds: 2));
     }
+
+    testWidgets('by default a banner sits under the search bar, above Quick start',
+        (tester) async {
+      await render(tester, dashboard: _dashboard(), check: () async {
+        final banner = tester.getTopLeft(find.byType(HomeBannerCarousel));
+        final quickStart = tester.getTopLeft(find.text('Quick start'));
+        expect(banner.dy, lessThan(quickStart.dy));
+      });
+    });
 
     testWidgets('the payload order decides what comes first', (tester) async {
       await render(
