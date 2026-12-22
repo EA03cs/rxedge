@@ -2,7 +2,10 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rxedge/features/home/data/datasources/home_remote_datasource.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rxedge/core/network/dio_client.dart';
+import 'package:rxedge/features/home/data/datasources/learning_sync.dart';
+import 'package:rxedge/features/home/domain/entities/learning_location.dart';
 
 class _RecordingAdapter implements HttpClientAdapter {
   _RecordingAdapter({this.fail = false});
@@ -25,7 +28,7 @@ class _RecordingAdapter implements HttpClientAdapter {
       );
     }
     return ResponseBody.fromString(
-      '{"success":true,"data":{"id":"x","tracked":true}}',
+      '{"success":true,"data":{"location":{"kind":"product","id":"p","section":2,"openedAt":100}}}',
       200,
       headers: {
         Headers.contentTypeHeader: [Headers.jsonContentType],
@@ -37,48 +40,43 @@ class _RecordingAdapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
-HomeRemoteDatasourceImpl _datasource(_RecordingAdapter adapter) {
+SyncLearning _client(_RecordingAdapter adapter) {
   final dio = Dio(BaseOptions(baseUrl: 'https://api.test/api/v1'))
     ..httpClientAdapter = adapter;
-  return HomeRemoteDatasourceImpl(dio: dio);
+  final container = ProviderContainer(
+    overrides: [dioClientProvider.overrideWithValue(dio)],
+  );
+  addTearDown(container.dispose);
+  return container.read(syncLearningProvider);
 }
 
 void main() {
-  test('recording a lesson open posts once to /learn/lessons/:id/open', () async {
+  const event = (
+    location: (kind: 'product', id: 'p', section: 2),
+    openedAt: 100,
+  );
+  test('sync sends the activity and parses the server result', () async {
     final adapter = _RecordingAdapter();
-    await _datasource(adapter).recordLessonOpen('les_1');
-
-    expect(adapter.requests, hasLength(1));
+    expect(await _client(adapter)('alice', event), event);
     final request = adapter.requests.single;
     expect(request.method, 'POST');
-    expect(request.uri.toString(), 'https://api.test/api/v1/learn/lessons/les_1/open');
+    expect(request.uri.path, '/api/v1/dashboard/learning-location');
+    expect(request.data, {
+      'accountId': 'alice',
+      'location': learningEventJson(event),
+    });
   });
 
-  test('recording a material open posts once to /media/materials/:id/open', () async {
+  test('reading from another device does not post cached activity', () async {
     final adapter = _RecordingAdapter();
-    await _datasource(adapter).recordMaterialOpen('mat_1');
-
-    expect(adapter.requests, hasLength(1));
-    final request = adapter.requests.single;
-    expect(request.method, 'POST');
-    expect(
-      request.uri.toString(),
-      'https://api.test/api/v1/media/materials/mat_1/open',
-    );
+    expect(await _client(adapter)('alice', null), event);
+    expect(adapter.requests.single.data, {'accountId': 'alice'});
   });
 
-  test('an empty id is not sent at all', () async {
-    final adapter = _RecordingAdapter();
-    await _datasource(adapter).recordLessonOpen('  ');
-    expect(adapter.requests, isEmpty);
-  });
-
-  test('a failed record never throws into the caller', () async {
-    final adapter = _RecordingAdapter(fail: true);
+  test('network failures reach the retry handler', () async {
     await expectLater(
-      _datasource(adapter).recordLessonOpen('les_1'),
-      completes,
+      _client(_RecordingAdapter(fail: true))('alice', event),
+      throwsA(isA<DioException>()),
     );
-    expect(adapter.requests, hasLength(1));
   });
 }

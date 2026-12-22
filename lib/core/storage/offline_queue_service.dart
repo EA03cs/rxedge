@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import '../config/app_constants.dart';
 import 'storage_initializer.dart';
+import '../../features/auth/presentation/controllers/auth_controller.dart';
 
 /// Represents a pending write/mutation queued while offline
 class OfflineQueueItem {
@@ -48,27 +49,28 @@ class OfflineQueueItem {
       retryCount: retryCount ?? this.retryCount,
       lastAttemptedAt: lastAttemptedAt ?? this.lastAttemptedAt,
       isFailed: clearError ? false : (isFailed ?? this.isFailed),
-      lastErrorStatusCode:
-          clearError ? null : (lastErrorStatusCode ?? this.lastErrorStatusCode),
-      lastErrorMessage:
-          clearError ? null : (lastErrorMessage ?? this.lastErrorMessage),
+      lastErrorStatusCode: clearError
+          ? null
+          : (lastErrorStatusCode ?? this.lastErrorStatusCode),
+      lastErrorMessage: clearError
+          ? null
+          : (lastErrorMessage ?? this.lastErrorMessage),
     );
   }
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'id': id,
-        'endpoint': endpoint,
-        'httpMethod': httpMethod,
-        'payload': payload,
-        'createdAt': createdAt.toIso8601String(),
-        'retryCount': retryCount,
-        if (lastAttemptedAt != null)
-          'lastAttemptedAt': lastAttemptedAt!.toIso8601String(),
-        if (isFailed) 'isFailed': isFailed,
-        if (lastErrorStatusCode != null)
-          'lastErrorStatusCode': lastErrorStatusCode,
-        if (lastErrorMessage != null) 'lastErrorMessage': lastErrorMessage,
-      };
+    'id': id,
+    'endpoint': endpoint,
+    'httpMethod': httpMethod,
+    'payload': payload,
+    'createdAt': createdAt.toIso8601String(),
+    'retryCount': retryCount,
+    if (lastAttemptedAt != null)
+      'lastAttemptedAt': lastAttemptedAt!.toIso8601String(),
+    if (isFailed) 'isFailed': isFailed,
+    if (lastErrorStatusCode != null) 'lastErrorStatusCode': lastErrorStatusCode,
+    if (lastErrorMessage != null) 'lastErrorMessage': lastErrorMessage,
+  };
 
   factory OfflineQueueItem.fromJson(Map<String, dynamic> json) {
     return OfflineQueueItem(
@@ -78,7 +80,8 @@ class OfflineQueueItem {
       payload: json['payload'] is Map
           ? Map<String, dynamic>.from(json['payload'] as Map)
           : const <String, dynamic>{},
-      createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
+      createdAt:
+          DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
           DateTime.now(),
       retryCount: (json['retryCount'] as num?)?.toInt() ?? 0,
       lastAttemptedAt: json['lastAttemptedAt'] != null
@@ -94,6 +97,10 @@ class OfflineQueueItem {
 /// Persistent Hive-backed queue for offline submissions with idempotent dedupe
 /// and in-memory fallback for unit tests.
 class OfflineQueueService {
+  final String? accountId;
+  OfflineQueueService({this.accountId});
+  String _key(String id) => 'account.${Uri.encodeComponent(accountId!)}:$id';
+
   static const String queueBoxName = StorageInitializer.offlineQueueBoxName;
   final List<OfflineQueueItem> _queue = [];
   final List<void Function()> _listeners = [];
@@ -114,7 +121,9 @@ class OfflineQueueService {
   }
 
   Box<String>? get _hiveBox =>
-      Hive.isBoxOpen(queueBoxName) ? Hive.box<String>(queueBoxName) : null;
+      accountId != null && accountId!.isNotEmpty && Hive.isBoxOpen(queueBoxName)
+      ? Hive.box<String>(queueBoxName)
+      : null;
 
   void _ensureHydrated() {
     if (_hydrated) return;
@@ -123,10 +132,16 @@ class OfflineQueueService {
     if (box == null) return;
 
     final loaded = <OfflineQueueItem>[];
-    for (final raw in box.values) {
+    // Keep legacy unowned rows intact. Ownership cannot be inferred safely.
+    for (final key in box.keys) {
+      if (key is! String || !key.startsWith(_key(''))) continue;
+      final raw = box.get(key);
+      if (raw == null) continue;
       try {
         final decoded = jsonDecode(raw);
-        if (decoded is Map) {
+        if (decoded is Map &&
+            decoded['accountId'] == accountId &&
+            key == _key(decoded['id'] as String)) {
           loaded.add(
             OfflineQueueItem.fromJson(Map<String, dynamic>.from(decoded)),
           );
@@ -155,11 +170,13 @@ class OfflineQueueService {
   void enqueue(OfflineQueueItem item) {
     _ensureHydrated();
     final subId = item.payload['clientSubmissionId']?.toString();
-    final exists = _queue.any((q) =>
-        q.id == item.id ||
-        (subId != null &&
-            subId.isNotEmpty &&
-            q.payload['clientSubmissionId']?.toString() == subId));
+    final exists = _queue.any(
+      (q) =>
+          q.id == item.id ||
+          (subId != null &&
+              subId.isNotEmpty &&
+              q.payload['clientSubmissionId']?.toString() == subId),
+    );
     if (exists) return;
 
     _queue.add(item);
@@ -180,11 +197,7 @@ class OfflineQueueService {
     _notifyListeners();
   }
 
-  void markFailed(
-    String id, {
-    int? statusCode,
-    String? errorMessage,
-  }) {
+  void markFailed(String id, {int? statusCode, String? errorMessage}) {
     _ensureHydrated();
     final index = _queue.indexWhere((item) => item.id == id);
     if (index == -1) return;
@@ -213,14 +226,14 @@ class OfflineQueueService {
   void remove(String id) {
     _ensureHydrated();
     _queue.removeWhere((item) => item.id == id);
-    _hiveBox?.delete(id);
+    _hiveBox?.delete(_key(id));
     _notifyListeners();
   }
 
   void clear() {
     _ensureHydrated();
+    _hiveBox?.deleteAll(_queue.map((item) => _key(item.id)).toList());
     _queue.clear();
-    _hiveBox?.clear();
     _notifyListeners();
   }
 
@@ -235,18 +248,22 @@ class OfflineQueueService {
   void _persistItem(OfflineQueueItem item) {
     final box = _hiveBox;
     if (box == null) return;
-    box.put(item.id, jsonEncode(item.toJson()));
+    box.put(
+      _key(item.id),
+      jsonEncode({...item.toJson(), 'accountId': accountId}),
+    );
   }
 }
 
 /// Riverpod provider for OfflineQueueService
 final offlineQueueServiceProvider = Provider<OfflineQueueService>((ref) {
-  return OfflineQueueService();
+  return OfflineQueueService(accountId: ref.watch(activeAccountIdProvider));
 });
 
 /// Reactive list of all items currently in the offline queue.
-final offlineQueueItemsProvider =
-    Provider.autoDispose<List<OfflineQueueItem>>((ref) {
+final offlineQueueItemsProvider = Provider.autoDispose<List<OfflineQueueItem>>((
+  ref,
+) {
   final queue = ref.watch(offlineQueueServiceProvider);
   void listener() => ref.invalidateSelf();
   queue.addListener(listener);
@@ -255,8 +272,9 @@ final offlineQueueItemsProvider =
 });
 
 /// Reactive list of offline queue items that failed with non-retryable client errors.
-final failedQueueItemsProvider =
-    Provider.autoDispose<List<OfflineQueueItem>>((ref) {
+final failedQueueItemsProvider = Provider.autoDispose<List<OfflineQueueItem>>((
+  ref,
+) {
   final items = ref.watch(offlineQueueItemsProvider);
   return items.where((item) => item.isFailed).toList(growable: false);
 });

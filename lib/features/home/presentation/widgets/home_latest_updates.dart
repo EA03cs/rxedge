@@ -8,7 +8,7 @@ import '../../../../app/theme/theme.dart';
 import '../../../../core/components/status_badge.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/rx_network_image.dart';
-import '../../data/repositories/home_repository_impl.dart';
+import '../open_tracking.dart';
 import '../../domain/entities/home_dashboard_entity.dart';
 import 'home_material_opener.dart';
 import 'home_targets.dart';
@@ -24,7 +24,7 @@ class HomeLatestUpdatesSection extends ConsumerWidget {
 
   void _open(BuildContext context, WidgetRef ref, HomeUpdateEntity update) {
     if (update.isMaterial) {
-      unawaited(ref.read(homeRepositoryProvider).recordMaterialOpen(update.id));
+      trackMaterialOpened(ref, update.id);
       unawaited(openHomeMaterial(
         context,
         id: update.id,

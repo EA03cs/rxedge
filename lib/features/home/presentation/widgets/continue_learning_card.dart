@@ -7,11 +7,10 @@ import '../../../../app/l10n/l10n.dart';
 import '../../../../app/theme/theme.dart';
 import '../../../../core/widgets/product_visual.dart';
 import '../../../learn/domain/entities/learning_entities.dart';
-import '../../../learn/presentation/controllers/learn_controller.dart';
 import '../../../learn/presentation/screens/learn_screen.dart';
 import '../../../learn/presentation/screens/lesson_screen.dart';
 import '../../../learn/presentation/screens/product_learning_screen.dart';
-import '../../data/repositories/home_repository_impl.dart';
+import '../open_tracking.dart';
 import '../../domain/entities/home_dashboard_entity.dart';
 import 'home_material_opener.dart';
 import 'home_photo.dart';
@@ -24,9 +23,6 @@ import 'home_targets.dart';
 /// activity yet it falls back to the next uncompleted lesson, labelled "Next
 /// up", and with nothing at all it offers the recommended product instead.
 ///
-/// Opening an item records it (`/open`) so Home resumes the same item next time.
-/// Lessons are rendered from the already-fetched list, so this call is the only
-/// open event for a Home-initiated lesson.
 class ContinueLearningCard extends ConsumerWidget {
   final ContinueLearningEntity? item;
   final RecommendedProductEntity? recommendedProduct;
@@ -48,9 +44,8 @@ class ContinueLearningCard extends ConsumerWidget {
       return;
     }
 
-    final repository = ref.read(homeRepositoryProvider);
     if (it.isMaterial) {
-      unawaited(repository.recordMaterialOpen(it.id));
+      trackMaterialOpened(ref, it.id);
       unawaited(openHomeMaterial(
         context,
         id: it.id,

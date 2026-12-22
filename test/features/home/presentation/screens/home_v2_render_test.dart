@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:rxedge/core/utils/result.dart';
@@ -41,7 +40,7 @@ const _user = UserEntity(
   token: 'jwt_mock_token',
 );
 
-final _lesson = ContinueLearningEntity(
+const _lesson = ContinueLearningEntity(
   id: 'les_rda_1',
   productName: 'Rohto Dry Aid',
   lessonTitle: 'Tearshield Technology & 3-Layer Tear Film Support',
@@ -54,7 +53,7 @@ final _lesson = ContinueLearningEntity(
   imageUrl: null,
 );
 
-final _material = ContinueLearningEntity(
+const _material = ContinueLearningEntity(
   id: 'mat_42',
   productName: 'Rohto Dry Aid',
   lessonTitle: 'Dry Eye Detailing Brochure',
@@ -194,7 +193,7 @@ HomeDashboardEntity _dashboard({
 
 void main() {
   setUpAll(() {
-    registerFallbackValue(HomeBannerEntity(imageUrl: ''));
+    registerFallbackValue(const HomeBannerEntity(imageUrl: ''));
   });
 
   Future<void> render(
@@ -206,16 +205,14 @@ void main() {
     double height = 1500,
   }) async {
     final repo = MockHomeRepository();
-    when(() => repo.recordLessonOpen(any())).thenAnswer((_) async {});
-    when(() => repo.recordMaterialOpen(any())).thenAnswer((_) async {});
     when(() => repo.getHomeDashboard(forceRefresh: any(named: 'forceRefresh')))
         .thenAnswer((_) async => Result.success(dashboard));
 
     await loadRenderFonts();
     final child = rtl
-        ? Directionality(
+        ? const Directionality(
             textDirection: TextDirection.rtl,
-            child: const HomeScreen(),
+            child: HomeScreen(),
           )
         : const HomeScreen();
 

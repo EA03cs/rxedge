@@ -1,3 +1,9 @@
+import 'package:rxedge/features/home/data/datasources/learning_sync.dart';
+import 'dart:io';
+import 'package:hive_flutter/hive_flutter.dart';
+import 'package:rxedge/core/storage/storage_initializer.dart';
+import 'package:rxedge/features/home/presentation/open_tracking.dart';
+import 'package:rxedge/features/learn/presentation/screens/product_learning_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -33,7 +39,9 @@ class FakeAuthController extends AuthController {
 class SeededLearnController extends LearnController {
   @override
   Future<List<ProductLearningEntity>> build() async =>
-      RohtoSeedData.products.map((p) => p.toDomain()).toList();
+      RohtoSeedData.products
+          .map((p) => p.toDomain().copyWith(boxImageUrl: '', packShots: const []))
+          .toList();
 }
 
 const _user = UserEntity(
@@ -114,7 +122,31 @@ HomeDashboardEntity _dashboard({
 
 void main() {
   setUpAll(() {
-    registerFallbackValue(HomeBannerEntity(imageUrl: ''));
+    registerFallbackValue(const HomeBannerEntity(imageUrl: ''));
+  });
+
+  test('a saved topic survives reopening storage and stays with its account', () async {
+    final directory = await Directory.systemTemp.createTemp('rxedge_learning_');
+    Hive.init(directory.path);
+    addTearDown(() async {
+      await Hive.close();
+      await directory.delete(recursive: true);
+    });
+    final box = await Hive.openBox<String>(StorageInitializer.preferencesBoxName);
+    await StorageInitializer.writePreference('learning.usr_01', '["product","p1",2]');
+    await box.close();
+    await Hive.openBox<String>(StorageInitializer.preferencesBoxName);
+
+    LearningLocation? readFor(UserEntity user) {
+      final container = ProviderContainer(overrides: [
+        authControllerProvider.overrideWith(() => FakeAuthController(AuthAuthenticated(user: user))),
+      ]);
+      addTearDown(container.dispose);
+      return container.read(learningLocationProvider);
+    }
+
+    expect(readFor(_user), (kind: 'product', id: 'p1', section: 2));
+    expect(readFor(_user.copyWith(id: 'usr_02')), isNull);
   });
 
   group('Home layout from the payload', () {
@@ -198,8 +230,6 @@ void main() {
       required Future<void> Function() check,
     }) async {
       final repo = MockHomeRepository();
-      when(() => repo.recordLessonOpen(any())).thenAnswer((_) async {});
-      when(() => repo.recordMaterialOpen(any())).thenAnswer((_) async {});
       when(() => repo.getHomeDashboard(forceRefresh: any(named: 'forceRefresh')))
           .thenAnswer((_) async => Result.success(dashboard));
 
@@ -214,6 +244,7 @@ void main() {
           const HomeScreen(),
           overrides: [
             homeRepositoryProvider.overrideWithValue(repo),
+            syncLearningProvider.overrideWithValue((_, pending) async => pending),
             authControllerProvider.overrideWith(
               () => FakeAuthController(const AuthAuthenticated(user: _user)),
             ),
@@ -243,21 +274,47 @@ void main() {
       });
     });
 
+    testWidgets('For you resumes the saved product section and shows the live challenge', (tester) async {
+      await render(tester, dashboard: _dashboard(), check: () async {
+        expect(find.text('Latest Challenge'), findsOneWidget);
+        expect(find.text('Next up'), findsOneWidget);
+        final container = ProviderScope.containerOf(tester.element(find.byType(HomeScreen)), listen: false);
+        await tester.ensureVisible(find.text('Next up'));
+        await tester.tap(find.text('Next up'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        await tester.ensureVisible(find.text('Messaging'));
+        await tester.pump();
+        await tester.tap(find.text('Messaging'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(container.read(learningLocationProvider)?.section, 2);
+        Navigator.of(tester.element(find.byType(ProductLearningScreen))).pop();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(find.text('Continue Learning'), findsOneWidget);
+        await tester.ensureVisible(find.text('Continue Learning'));
+        await tester.tap(find.text('Continue Learning'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(tester.widget<ProductLearningScreen>(find.byType(ProductLearningScreen)).initialTab, 2);
+      });
+    });
+
     testWidgets('the payload order decides what comes first', (tester) async {
       await render(
         tester,
         dashboard: _dashboard(
           sections: const [
-            HomeSectionEntity(key: 'latest_products', visible: true, order: 0),
+            HomeSectionEntity(key: 'banners', visible: true, order: 0),
             HomeSectionEntity(key: 'latest_updates', visible: true, order: 1),
           ],
         ),
         check: () async {
-          final products =
-              tester.getTopLeft(find.byType(HomeLatestProductsSection));
+          final banner = tester.getTopLeft(find.byType(HomeBannerCarousel));
           final updates =
               tester.getTopLeft(find.byType(HomeLatestUpdatesSection));
-          expect(products.dy, lessThan(updates.dy));
+          expect(banner.dy, lessThan(updates.dy));
         },
       );
     });
@@ -272,7 +329,7 @@ void main() {
           ],
         ),
         check: () async {
-          expect(find.byType(HomeLatestProductsSection), findsOneWidget);
+          expect(find.byType(HomeLatestProductsSection), findsNothing);
           expect(find.byType(HomeLatestUpdatesSection), findsNothing);
         },
       );

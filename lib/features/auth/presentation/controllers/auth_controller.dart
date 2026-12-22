@@ -134,6 +134,16 @@ class AuthController extends Notifier<AuthState> {
     state = AuthUnauthenticated(sessionMessage: message);
   }
 
+  void updateAccessToken(String token) {
+    final current = state;
+    if (current is AuthAuthenticated) {
+      state = AuthAuthenticated(
+        user: current.user.copyWith(token: token),
+        promptBiometrics: current.promptBiometrics,
+      );
+    }
+  }
+
   /// Handles 401 Unauthorized expiration
   void handleSessionExpired() {
     AppLogger.w('Handling centralized session expiration');
@@ -145,3 +155,9 @@ class AuthController extends Notifier<AuthState> {
 final authControllerProvider = NotifierProvider<AuthController, AuthState>(
   AuthController.new,
 );
+
+/// Rebuild account-bound storage only when the signed-in identity changes.
+final activeAccountIdProvider = Provider<String?>((ref) {
+  return ref.watch(authControllerProvider.select((auth) =>
+      auth is AuthAuthenticated && auth.user.id.isNotEmpty ? auth.user.id : null));
+});

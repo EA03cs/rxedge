@@ -20,16 +20,27 @@ class SyncService {
   final ConnectivityService _connectivityService;
 
   bool _isSyncing = false;
+  final _cancel = CancelToken();
+
+  void dispose() => _cancel.cancel('Account changed');
+
+  bool get _active =>
+      !_cancel.isCancelled && (_queueService.accountId?.isNotEmpty ?? false);
+
+  Options _options(String method) => Options(
+    method: method,
+    headers: {'X-Sync-Account': _queueService.accountId},
+  );
 
   SyncService({
     required Dio dio,
     required OfflineQueueService queueService,
     required LocalCacheService cacheService,
     required ConnectivityService connectivityService,
-  })  : _dio = dio,
-        _queueService = queueService,
-        _cacheService = cacheService,
-        _connectivityService = connectivityService;
+  }) : _dio = dio,
+       _queueService = queueService,
+       _cacheService = cacheService,
+       _connectivityService = connectivityService;
 
   bool get isSyncing => _isSyncing;
   int get pendingCount => _queueService.pendingCount;
@@ -40,18 +51,16 @@ class SyncService {
   /// Flushes all pending queue items eligible for retry.
   /// Returns the number of items successfully synced.
   Future<int> flushQueue({bool force = false}) async {
-    if (_isSyncing) return 0;
+    if (!_active || _isSyncing) return 0;
     final items = _queueService.pendingItems;
     if (items.isEmpty) return 0;
 
-    final hasNetwork = await _connectivityService.checkIsOnline();
-    if (!hasNetwork) return 0;
-
     _isSyncing = true;
     var syncedCount = 0;
-
     try {
+      if (!await _connectivityService.checkIsOnline()) return 0;
       for (final item in List<OfflineQueueItem>.from(items)) {
+        if (!_active) break;
         if (!force && !_queueService.canRetry(item)) continue;
 
         final synced = await _processItem(item, clearFailureBeforeTry: force);
@@ -67,15 +76,13 @@ class SyncService {
   /// Manually retries a single queued item (including failed items).
   /// Returns true if synced or deduplicated (409), false otherwise.
   Future<bool> retryItem(String id) async {
-    if (_isSyncing) return false;
+    if (!_active || _isSyncing) return false;
     final match = _queueService.pendingItems.where((item) => item.id == id);
     if (match.isEmpty) return false;
 
-    final hasNetwork = await _connectivityService.checkIsOnline();
-    if (!hasNetwork) return false;
-
     _isSyncing = true;
     try {
+      if (!await _connectivityService.checkIsOnline() || !_active) return false;
       return await _processItem(match.first, clearFailureBeforeTry: true);
     } finally {
       _isSyncing = false;
@@ -84,11 +91,12 @@ class SyncService {
 
   /// Discards a queued item that the user chooses not to retry.
   Future<void> discardItem(String id) async {
+    if (!_active) return;
     final match = _queueService.pendingItems.where((item) => item.id == id);
     if (match.isNotEmpty) {
       final item = match.first;
-      final localAttachmentPath =
-          item.payload['localAttachmentPath']?.toString();
+      final localAttachmentPath = item.payload['localAttachmentPath']
+          ?.toString();
       final localVoiceNotePath = item.payload['localVoiceNotePath']?.toString();
       await deleteLocalFile(localAttachmentPath);
       await deleteLocalFile(localVoiceNotePath);
@@ -111,9 +119,11 @@ class SyncService {
       AppLogger.i('Synced offline queue item: ${item.id}', tag: 'Sync');
       return true;
     } on DioException catch (e) {
+      if (!_active || CancelToken.isCancel(e)) return false;
       final status = e.response?.statusCode;
       final responseData = e.response?.data;
-      final extractedMsg = ApiResponseParser.extractErrorMessage(responseData) ??
+      final extractedMsg =
+          ApiResponseParser.extractErrorMessage(responseData) ??
           e.message ??
           (status != null ? 'HTTP $status' : 'Network sync error');
 
@@ -161,7 +171,9 @@ class SyncService {
 
   Future<void> _replayItem(OfflineQueueItem item) async {
     final payload = Map<String, dynamic>.from(item.payload);
-    final localAttachmentPath = payload.remove('localAttachmentPath')?.toString();
+    final localAttachmentPath = payload
+        .remove('localAttachmentPath')
+        ?.toString();
     final localVoiceNotePath = payload.remove('localVoiceNotePath')?.toString();
     payload.remove('localItemId');
 
@@ -184,7 +196,8 @@ class SyncService {
     await _dio.request<dynamic>(
       item.endpoint,
       data: payload,
-      options: Options(method: item.httpMethod),
+      options: _options(item.httpMethod),
+      cancelToken: _cancel,
     );
 
     for (final path in pathsToDelete) {
@@ -205,7 +218,9 @@ class SyncService {
       return;
     }
     final bytes = await readLocalFileBytes(localPath);
-    if (bytes == null || bytes.isEmpty) return;
+    if (bytes == null || bytes.isEmpty) {
+      throw StateError('Queued attachment is unavailable');
+    }
 
     final filename = localPath.split(RegExp(r'[/\\]')).last;
     final formData = FormData.fromMap(<String, dynamic>{
@@ -218,6 +233,8 @@ class SyncService {
     final uploadResp = await _dio.post<dynamic>(
       ApiEndpoints.mediaUpload,
       data: formData,
+      options: _options('POST'),
+      cancelToken: _cancel,
     );
     final map = ApiResponseParser.unwrapMap(uploadResp.data);
     final rawUrl = map['url']?.toString() ?? '';
@@ -228,6 +245,8 @@ class SyncService {
     if (resolvedUrl != null && resolvedUrl.isNotEmpty) {
       payload[payloadKey] = resolvedUrl;
       pathsToDelete.add(localPath);
+    } else {
+      throw StateError('Upload did not return a file URL');
     }
   }
 
@@ -237,7 +256,9 @@ class SyncService {
       final hasNetwork = await _connectivityService.checkIsOnline();
       if (!hasNetwork) return false;
 
-      final lastSync = _cacheService.get<String>(AppConstants.keyLastSyncManifest);
+      final lastSync = _cacheService.get<String>(
+        AppConstants.keyLastSyncManifest,
+      );
       final response = await _dio.get<dynamic>(
         ApiEndpoints.syncManifest,
         queryParameters: lastSync != null ? {'lastSyncedAt': lastSync} : null,
@@ -275,10 +296,12 @@ class SyncService {
 }
 
 final syncServiceProvider = Provider<SyncService>((ref) {
-  return SyncService(
+  final service = SyncService(
     dio: ref.watch(dioClientProvider),
     queueService: ref.watch(offlineQueueServiceProvider),
     cacheService: ref.watch(localCacheServiceProvider),
     connectivityService: ref.watch(connectivityServiceProvider),
   );
+  ref.onDispose(service.dispose);
+  return service;
 });

@@ -49,10 +49,14 @@ class AuthRepositoryImpl implements AuthRepository {
       await _localDatasource.saveToken(userDto.token);
       if (userDto.refreshToken != null && userDto.refreshToken!.isNotEmpty) {
         await _localDatasource.saveRefreshToken(userDto.refreshToken!);
+      } else {
+        await _localDatasource.clearRefreshToken();
       }
 
       if (keepSignedIn) {
         await _localDatasource.saveUser(userDto);
+      } else {
+        await _localDatasource.clearUser();
       }
 
       final domainUser = userDto.toDomain();
@@ -96,10 +100,15 @@ class AuthRepositoryImpl implements AuthRepository {
         currentToken: token,
         currentRefreshToken: refreshToken,
       );
+      final active = await _localDatasource.getToken();
+      if (active == null || active.isEmpty) return null;
       await _localDatasource.saveUser(remoteUser);
-      return remoteUser.toDomain();
+      return remoteUser.toDomain().copyWith(token: active);
     } catch (_) {
-      return cachedUser?.toDomain();
+      // A rejected refresh clears credentials while /me is in flight.
+      final active = await _localDatasource.getToken();
+      if (active == null || active.isEmpty) return null;
+      return cachedUser?.toDomain().copyWith(token: active);
     }
   }
 
@@ -132,7 +141,8 @@ final authRemoteDatasourceProvider = Provider<AuthRemoteDatasource>((ref) {
 
 final authLocalDatasourceProvider = Provider<AuthLocalDatasource>((ref) {
   final secureStorage = ref.watch(secureStorageServiceProvider);
-  final cache = ref.watch(localCacheServiceProvider);
+  // Authentication precedes account-scoped providers. Only remove old global profile entries here.
+  final cache = LocalCacheService();
   return AuthLocalDatasourceImpl(
     secureStorage: secureStorage,
     cacheService: cache,

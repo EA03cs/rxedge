@@ -11,8 +11,6 @@ import 'product_learning_screen.dart';
 
 /// Product Navigator (Learn tab), Clear Sight v2 frame 36-4.
 ///
-/// Title and subtitle, search, one card per product (tile, name, meta line,
-/// description, three quick links) and a "Not sure which to suggest?" card.
 class LearnScreen extends ConsumerStatefulWidget {
   const LearnScreen({super.key});
 
@@ -269,180 +267,43 @@ class _ProductCard extends StatelessWidget {
     return const Color(0xFF38BDF8);
   }
 
-  /// "Eye drops · 10 mL": the product's kind and pack size fields.
-  String get _meta => [
-        (product.kind ?? '').trim(),
-        (product.packSize ?? '').trim(),
-      ].where((e) => e.isNotEmpty).join(' \u00b7 ');
-
-  String get _blurb {
-    final text = (product.productOverview ?? '').trim();
-    return text.isNotEmpty ? text : product.therapeuticArea;
-  }
-
-  void _open(BuildContext context, int tab) {
-    Navigator.of(context, rootNavigator: true).push<void>(
-      MaterialPageRoute(
-        builder: (_) =>
-            ProductLearningScreen(product: product, initialTab: tab),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsetsDirectional.only(bottom: 12.0),
-      child: Container(
-        padding: const EdgeInsetsDirectional.fromSTEB(12.0, 12.0, 12.0, 10.0),
-        decoration: BoxDecoration(
-          color: context.rxColors.surface,
-          borderRadius: BorderRadius.circular(18.0),
-          boxShadow: [
-            BoxShadow(
-              color: context.rxColors.textPrimary.withValues(alpha: 0.07),
-              blurRadius: 14.0,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Column(
-          children: [
-            InkWell(
-              borderRadius: BorderRadius.circular(12.0),
-              onTap: () => _open(context, 0),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 52.0,
-                    height: 62.0,
-                    decoration: BoxDecoration(
-                      color: context.rxColors.surfaceMuted,
-                      borderRadius: BorderRadius.circular(12.0),
-                    ),
-                    alignment: Alignment.center,
-                    child: ProductVisual(
-                      name: product.name,
-                      imageUrl: product.boxImageUrl,
-                      kind: ProductVisual.parseKind(product.kind),
-                      brandColor: _brand,
-                      height: 50.0,
-                    ),
-                  ),
-                  const SizedBox(width: 12.0),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          product.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.w800,
-                            color: context.rxColors.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: 1.0),
-                        Text(
-                          _meta,
-                          style: TextStyle(
-                            fontSize: 10.5,
-                            color: context.rxColors.textTertiary,
-                          ),
-                        ),
-                        const SizedBox(height: 4.0),
-                        Text(
-                          _blurb,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            height: 1.3,
-                            color: context.rxColors.textPrimary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 6.0),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 20.0),
-                    child: Icon(
-                      LucideIcons.chevronRight,
-                      size: 16.0,
-                      color: context.rxColors.textTertiary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 10.0),
-            Row(
-              children: [
-                _QuickLink(
-                  icon: LucideIcons.eye,
-                  label: context.l10n.learnTabOverview,
-                  onTap: () => _open(context, 0),
-                ),
-                const SizedBox(width: 8.0),
-                _QuickLink(
-                  icon: LucideIcons.messageSquare,
-                  label: context.l10n.learnTabMessaging,
-                  onTap: () => _open(context, 2),
-                ),
-                const SizedBox(width: 8.0),
-                _QuickLink(
-                  icon: LucideIcons.helpCircle,
-                  label: context.l10n.learnTabFaq,
-                  onTap: () => _open(context, 5),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _QuickLink extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  const _QuickLink({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
+      padding: const EdgeInsets.only(bottom: 12),
       child: Material(
         color: context.rxColors.surface,
-        shape: StadiumBorder(side: BorderSide(color: context.rxColors.border)),
+        borderRadius: BorderRadius.circular(18),
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
-          customBorder: const StadiumBorder(),
-          onTap: onTap,
+          onTap: () => Navigator.of(context, rootNavigator: true).push<void>(
+            MaterialPageRoute(
+              builder: (_) => ProductLearningScreen(product: product),
+            ),
+          ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 8.0),
+            padding: const EdgeInsets.all(12),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(icon, size: 12.0, color: _teal),
-                const SizedBox(width: 5.0),
-                Flexible(
+                SizedBox(
+                  width: 86,
+                  child: ProductVisual(
+                    name: product.name,
+                    imageUrl: product.boxImageUrl?.trim().isNotEmpty == true
+                      ? product.boxImageUrl
+                      : product.packShots.firstOrNull?.imageUrl,
+                    kind: ProductVisual.parseKind(product.kind),
+                    brandColor: _brand,
+                    height: 78,
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
                   child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    product.name,
                     style: TextStyle(
-                      fontSize: 11.0,
-                      fontWeight: FontWeight.w700,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
                       color: context.rxColors.textPrimary,
                     ),
                   ),

@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/components/skeleton_box.dart';
 
-/// Loading skeleton for the Product Navigator (v2 frame 36-4): title and
-/// subtitle, search pill, three product cards (tile, text lines, three quick
-/// links) and the guide card. Widths are fractions of the screen so it never
-/// overflows on narrow devices.
+/// Mirrors the pack shot and name in each Product Navigator row.
 class LearnSkeletonLoader extends StatelessWidget {
   const LearnSkeletonLoader({super.key});
 
@@ -62,47 +59,15 @@ class _ProductCardSkeleton extends StatelessWidget {
           color: Colors.white,
           borderRadius: BorderRadius.circular(18.0),
         ),
-        child: Column(
+        child: Row(
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SkeletonBox(
-                  width: 52.0,
-                  height: 62.0,
-                  borderRadius: BorderRadius.circular(12.0),
-                ),
-                const SizedBox(width: 12.0),
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _Bar(factor: 0.6, height: 15.0),
-                      SizedBox(height: 6.0),
-                      _Bar(factor: 0.4, height: 10.0),
-                      SizedBox(height: 8.0),
-                      _Bar(factor: 1.0, height: 11.0),
-                      SizedBox(height: 5.0),
-                      _Bar(factor: 0.8, height: 11.0),
-                    ],
-                  ),
-                ),
-              ],
+            SkeletonBox(
+              width: 86,
+              height: 78,
+              borderRadius: BorderRadius.circular(12),
             ),
-            const SizedBox(height: 10.0),
-            Row(
-              children: [
-                for (var i = 0; i < 3; i++) ...[
-                  if (i > 0) const SizedBox(width: 8.0),
-                  Expanded(
-                    child: SkeletonBox(
-                      height: 32.0,
-                      borderRadius: BorderRadius.circular(999.0),
-                    ),
-                  ),
-                ],
-              ],
-            ),
+            const SizedBox(width: 16),
+            const Expanded(child: _Bar(factor: 0.75, height: 16)),
           ],
         ),
       ),

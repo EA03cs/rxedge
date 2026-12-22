@@ -68,25 +68,6 @@ class HomeRepositoryImpl implements HomeRepository {
       return Result.failure(failure);
     }
   }
-
-  @override
-  Future<void> recordLessonOpen(String lessonId) async {
-    try {
-      await _remoteDatasource.recordLessonOpen(lessonId);
-    } catch (e) {
-      // Tracking is best effort: navigation must not depend on it.
-      AppLogger.w('recordLessonOpen failed for $lessonId: $e');
-    }
-  }
-
-  @override
-  Future<void> recordMaterialOpen(String materialId) async {
-    try {
-      await _remoteDatasource.recordMaterialOpen(materialId);
-    } catch (e) {
-      AppLogger.w('recordMaterialOpen failed for $materialId: $e');
-    }
-  }
 }
 
 /// Riverpod Providers for Home Data Layer (Overridable in tests)

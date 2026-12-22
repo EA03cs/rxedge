@@ -55,6 +55,7 @@ class AuthLocalDatasourceImpl implements AuthLocalDatasource {
 
   @override
   Future<void> saveRefreshToken(String refreshToken) async {
+    await _secureStorage.delete(AppConstants.keyRefreshRequestId);
     await _secureStorage.write(AppConstants.keyRefreshToken, refreshToken);
   }
 
@@ -66,32 +67,32 @@ class AuthLocalDatasourceImpl implements AuthLocalDatasource {
   @override
   Future<void> clearRefreshToken() async {
     await _secureStorage.delete(AppConstants.keyRefreshToken);
+    await _secureStorage.delete(AppConstants.keyRefreshRequestId);
   }
 
   @override
   Future<void> saveUser(UserDto user) async {
-    final jsonStr = jsonEncode(user.toJson());
-    await _secureStorage.write(_keyUserCache, jsonStr);
-    _cacheService.put(_keyUserCache, user.toJson());
+    final profile = user.toJson()
+      ..remove('token')
+      ..remove('refreshToken');
+    await _secureStorage.write(_keyUserCache, jsonEncode(profile));
+    _cacheService.remove(_keyUserCache);
   }
 
   @override
   Future<UserDto?> getUser() async {
-    final cached = _cacheService.get<Map<String, dynamic>>(_keyUserCache);
-    if (cached != null) {
-      return UserDto.fromJson(cached);
-    }
+    // Older builds also wrote the session into the shared Hive cache.
+    _cacheService.remove(_keyUserCache);
     final raw = await _secureStorage.read(_keyUserCache);
-    if (raw != null && raw.isNotEmpty) {
-      try {
-        final decoded = jsonDecode(raw) as Map<String, dynamic>;
-        _cacheService.put(_keyUserCache, decoded);
-        return UserDto.fromJson(decoded);
-      } catch (_) {
-        return null;
-      }
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      decoded.remove('token');
+      decoded.remove('refreshToken');
+      return UserDto.fromJson(decoded);
+    } on FormatException {
+      return null;
     }
-    return null;
   }
 
   @override

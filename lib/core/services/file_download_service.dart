@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
+import '../../features/auth/presentation/controllers/auth_controller.dart';
 import '../network/dio_client.dart';
 import '../network/url_resolver.dart';
 import 'logger_service.dart';
@@ -14,7 +15,14 @@ typedef DownloadProgressCallback = void Function(int received, int total);
 class FileDownloadService {
   final Dio _dio;
 
-  FileDownloadService(this._dio);
+  final String _directory;
+  final _cancel = CancelToken();
+
+  FileDownloadService(this._dio, {String? accountId})
+    : _directory =
+          'rxedge_downloads/user_${Uri.encodeComponent(accountId ?? "")}';
+
+  void dispose() => _cancel.cancel('Account changed');
 
   /// Downloads [fileUrl] to [savePath] (or automatically chooses an app cache
   /// file path when only [savePath] filename is given) reporting progress.
@@ -32,6 +40,7 @@ class FileDownloadService {
       await _dio.get<List<int>>(
         resolvedUrl,
         options: Options(responseType: ResponseType.bytes),
+        cancelToken: _cancel,
         onReceiveProgress: (received, total) {
           if (total > 0 && onProgress != null) {
             onProgress(received, total);
@@ -44,12 +53,13 @@ class FileDownloadService {
     var targetPath = savePath;
     if (!targetPath.contains('/') && !targetPath.contains('\\')) {
       final dir = await getApplicationDocumentsDirectory();
-      targetPath = '${dir.path}/rxedge_downloads/$targetPath';
+      targetPath = '${dir.path}/$_directory/$targetPath';
     }
 
     await _dio.download(
       resolvedUrl,
       targetPath,
+      cancelToken: _cancel,
       onReceiveProgress: (received, total) {
         if (total > 0 && onProgress != null) {
           onProgress(received, total);
@@ -62,14 +72,22 @@ class FileDownloadService {
   }
 
   /// Resolves the destination path under the app documents directory for a material ID.
-  Future<String> resolveLocalMaterialPath(String materialId, {String ext = 'bin'}) async {
+  Future<String> resolveLocalMaterialPath(
+    String materialId, {
+    String ext = 'bin',
+  }) async {
     if (kIsWeb) return 'web_cached_$materialId.$ext';
     final dir = await getApplicationDocumentsDirectory();
-    return '${dir.path}/rxedge_downloads/$materialId.$ext';
+    return '${dir.path}/$_directory/$materialId.$ext';
   }
 }
 
 final fileDownloadServiceProvider = Provider<FileDownloadService>((ref) {
   final dio = ref.watch(dioClientProvider);
-  return FileDownloadService(dio);
+  final service = FileDownloadService(
+    dio,
+    accountId: ref.watch(activeAccountIdProvider),
+  );
+  ref.onDispose(service.dispose);
+  return service;
 });

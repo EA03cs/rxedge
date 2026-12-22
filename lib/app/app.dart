@@ -12,6 +12,7 @@ import '../features/feedback/data/repositories/feedback_repository_impl.dart';
 import '../features/feedback/presentation/controllers/feedback_controller.dart';
 import '../features/home/data/repositories/home_repository_impl.dart';
 import '../features/home/presentation/controllers/home_controller.dart';
+import '../features/home/presentation/open_tracking.dart';
 import '../features/learn/data/repositories/learn_repository_impl.dart';
 import '../features/learn/presentation/controllers/learn_controller.dart';
 import '../features/library/data/repositories/library_repository_impl.dart';
@@ -33,9 +34,33 @@ class RxEdgeApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
 
+    void flushAccountQueue(String owner) {
+      ref.read(syncServiceProvider).flushQueue().then((count) {
+        if (!context.mounted ||
+            count == 0 ||
+            ref.read(activeAccountIdProvider) != owner) {
+          return;
+        }
+        ref.read(localCacheServiceProvider).remove('feedback_submissions');
+        ref.invalidate(feedbackRepositoryProvider);
+        ref.invalidate(feedbackListControllerProvider);
+        ref.invalidate(challengesControllerProvider);
+        ref.invalidate(learnControllerProvider);
+      });
+    }
+
     ref.listen<AuthState>(authControllerProvider, (previous, next) {
       if (next is AuthAuthenticated) {
         ref.read(socketServiceProvider).connectIfAuthenticated();
+        if (previous is! AuthAuthenticated ||
+            previous.user.id != next.user.id) {
+          Future.microtask(() {
+            if (context.mounted &&
+                ref.read(activeAccountIdProvider) == next.user.id) {
+              flushAccountQueue(next.user.id);
+            }
+          });
+        }
       } else if (next is AuthUnauthenticated) {
         ref.read(socketServiceProvider).disconnect();
       }
@@ -89,13 +114,10 @@ class RxEdgeApp extends ConsumerWidget {
     ref.listen<AsyncValue<bool>>(isOnlineStreamProvider, (previous, next) {
       final becameOnline =
           previous?.valueOrNull == false && next.valueOrNull == true;
-      if (becameOnline && ref.read(authControllerProvider) is AuthAuthenticated) {
-        ref.read(syncServiceProvider).flushQueue().then((syncedCount) {
-          if (syncedCount > 0) {
-            ref.invalidate(feedbackListControllerProvider);
-            ref.invalidate(challengesControllerProvider);
-          }
-        });
+      final owner = ref.read(activeAccountIdProvider);
+      if (becameOnline && owner != null) {
+        ref.read(learningLocationProvider.notifier).sync();
+        flushAccountQueue(owner);
       }
     });
 

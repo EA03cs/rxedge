@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import '../config/app_constants.dart';
 import 'storage_initializer.dart';
+import '../../features/auth/presentation/controllers/auth_controller.dart';
 
 /// Cache entry wrapper with TTL expiration checking
 class CacheEntry<T> {
@@ -23,6 +24,12 @@ class CacheEntry<T> {
 /// Uses Hive (`rxedge_cache`) when initialized in the app runtime,
 /// and seamlessly falls back to memory in unit tests.
 class LocalCacheService {
+  final String _prefix;
+  LocalCacheService({String? accountId})
+    : _prefix = accountId == null
+          ? ''
+          : 'account.${Uri.encodeComponent(accountId)}:';
+
   static const String cacheBoxName = StorageInitializer.cacheBoxName;
   final Map<String, CacheEntry<dynamic>> _memoryCache = {};
 
@@ -34,12 +41,9 @@ class LocalCacheService {
     T data, {
     Duration ttl = AppConstants.defaultCacheTtl,
   }) {
+    key = _prefix + key;
     final now = DateTime.now();
-    _memoryCache[key] = CacheEntry<T>(
-      data: data,
-      cachedAt: now,
-      ttl: ttl,
-    );
+    _memoryCache[key] = CacheEntry<T>(data: data, cachedAt: now, ttl: ttl);
 
     final box = _hiveBox;
     if (box != null) {
@@ -57,6 +61,7 @@ class LocalCacheService {
   }
 
   T? get<T>(String key) {
+    key = _prefix + key;
     final memEntry = _memoryCache[key];
     if (memEntry != null) {
       if (memEntry.isExpired) {
@@ -80,8 +85,9 @@ class LocalCacheService {
       }
       final cachedAt =
           DateTime.tryParse(decoded['cachedAt']?.toString() ?? '') ??
-              DateTime.fromMillisecondsSinceEpoch(0);
-      final ttlSeconds = (decoded['ttlSeconds'] as num?)?.toInt() ??
+          DateTime.fromMillisecondsSinceEpoch(0);
+      final ttlSeconds =
+          (decoded['ttlSeconds'] as num?)?.toInt() ??
           AppConstants.defaultCacheTtl.inSeconds;
       final ttl = Duration(seconds: ttlSeconds);
       final value = decoded['value'];
@@ -118,9 +124,8 @@ class LocalCacheService {
       }
       // If T is List of Maps, ensure typed maps
       if (<Map<String, dynamic>>[] is T) {
-        return value
-            .map((e) => Map<String, dynamic>.from(e as Map))
-            .toList() as T;
+        return value.map((e) => Map<String, dynamic>.from(e as Map)).toList()
+            as T;
       }
       return null;
     }
@@ -131,6 +136,7 @@ class LocalCacheService {
   }
 
   bool isFresh(String key) {
+    key = _prefix + key;
     final memEntry = _memoryCache[key];
     if (memEntry != null) {
       return !memEntry.isExpired;
@@ -146,31 +152,41 @@ class LocalCacheService {
       if (decoded is! Map) return false;
       final cachedAt = DateTime.tryParse(decoded['cachedAt']?.toString() ?? '');
       if (cachedAt == null) return false;
-      final ttlSeconds = (decoded['ttlSeconds'] as num?)?.toInt() ??
+      final ttlSeconds =
+          (decoded['ttlSeconds'] as num?)?.toInt() ??
           AppConstants.defaultCacheTtl.inSeconds;
-      return DateTime.now().difference(cachedAt) <= Duration(seconds: ttlSeconds);
+      return DateTime.now().difference(cachedAt) <=
+          Duration(seconds: ttlSeconds);
     } catch (_) {
       return false;
     }
   }
 
   void remove(String key) {
+    key = _prefix + key;
     _memoryCache.remove(key);
     _hiveBox?.delete(key);
   }
 
   void clear() {
     _memoryCache.clear();
-    _hiveBox?.clear();
+    final box = _hiveBox;
+    if (box != null) {
+      box.deleteAll(box.keys.where((key) => _owns(key)).toList());
+    }
   }
+
+  bool _owns(dynamic key) =>
+      key is String &&
+      (_prefix.isEmpty ? !key.startsWith('account.') : key.startsWith(_prefix));
 
   /// Estimates total stored bytes across persistent Hive cache entries.
   int estimateStoredBytes() {
     final box = _hiveBox;
     if (box != null) {
       var total = 0;
-      for (final val in box.values) {
-        total += val.length * 2;
+      for (final key in box.keys.where(_owns)) {
+        total += (box.get(key)?.length ?? 0) * 2;
       }
       return total;
     }
@@ -184,5 +200,6 @@ class LocalCacheService {
 
 /// Riverpod provider for LocalCacheService
 final localCacheServiceProvider = Provider<LocalCacheService>((ref) {
-  return LocalCacheService();
+  final account = ref.watch(activeAccountIdProvider);
+  return LocalCacheService(accountId: account ?? '');
 });

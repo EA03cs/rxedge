@@ -23,7 +23,7 @@ import '../../../../core/utils/in_app_document_url.dart';
 class LibraryScreen extends ConsumerWidget {
   const LibraryScreen({super.key});
 
-  void _openViewer(BuildContext context, WidgetRef ref, MaterialItemEntity item) {
+  static void openViewer(BuildContext context, WidgetRef ref, MaterialItemEntity item) {
     if (!item.hasFileUrl &&
         !(item.fileType == MaterialFileType.edetailSlides &&
             item.slides.isNotEmpty)) {
@@ -491,7 +491,7 @@ class LibraryScreen extends ConsumerWidget {
               final item = sectionItems[index];
               return LibraryV2MaterialRow(
                 item: item,
-                onTap: () => _openViewer(context, ref, item),
+                onTap: () => openViewer(context, ref, item),
               );
             },
             childCount: sectionItems.length,

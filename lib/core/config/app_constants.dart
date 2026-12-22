@@ -2,6 +2,7 @@
 abstract final class AppConstants {
   // Storage Keys
   static const String keyAuthToken = 'rxedge_auth_token';
+  static const String keyRefreshRequestId = 'rxedge_pending_refresh_id';
   static const String keyRefreshToken = 'rxedge_refresh_token';
   static const String keyUserId = 'rxedge_user_id';
   static const String keyUserRole = 'rxedge_user_role';

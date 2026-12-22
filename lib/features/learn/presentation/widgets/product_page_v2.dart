@@ -32,11 +32,13 @@ class ProductPageV2 extends StatefulWidget {
   final int initialSection;
   final bool isLoadingDetails;
   final VoidCallback onLessons;
+  final ValueChanged<int>? onSectionChanged;
 
   const ProductPageV2({
     super.key,
     required this.product,
     required this.onLessons,
+    this.onSectionChanged,
     this.initialSection = 0,
     this.isLoadingDetails = false,
   });
@@ -58,9 +60,14 @@ class _ProductPageV2State extends State<ProductPageV2> {
   void initState() {
     super.initState();
     _scroll.addListener(_onScroll);
-    if (_active != 0) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _jump(_active));
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (_active != 0) {
+        _jump(_active);
+      } else {
+        widget.onSectionChanged?.call(0);
+      }
+    });
   }
 
   @override
@@ -73,7 +80,7 @@ class _ProductPageV2State extends State<ProductPageV2> {
         (widget.initialSection == 5 &&
             oldWidget.product.faqs.isEmpty &&
             widget.product.faqs.isNotEmpty);
-    if (loadedDetailsForInitialTab) {
+    if (loadedDetailsForInitialTab && _active == widget.initialSection) {
       WidgetsBinding.instance.addPostFrameCallback(
         (_) => _jump(widget.initialSection),
       );
@@ -102,7 +109,10 @@ class _ProductPageV2State extends State<ProductPageV2> {
       if (dy <= 90) best = i;
     }
     if (max > 0 && top >= max - 4) best = _lastVisibleSection();
-    if (best != _active) setState(() => _active = best);
+    if (best != _active && !_jumping) {
+      setState(() => _active = best);
+      widget.onSectionChanged?.call(best);
+    }
   }
 
   int _lastVisibleSection() {
@@ -112,17 +122,21 @@ class _ProductPageV2State extends State<ProductPageV2> {
     return 0;
   }
 
+  bool _jumping = false;
   Future<void> _jump(int i) async {
+    if (!mounted) return;
+    widget.onSectionChanged?.call(i);
     setState(() => _active = i);
     final ctx = _keys[i].currentContext;
     if (ctx == null) return;
+    _jumping = true;
     await Scrollable.ensureVisible(
       ctx,
       duration: const Duration(milliseconds: 280),
       curve: Curves.easeOut,
       alignment: 0.0,
     );
-    if (mounted) setState(() => _active = i);
+    _jumping = false;
   }
 
   /// "Eye drops · 10 mL": the product's kind and pack size fields.
@@ -455,17 +469,17 @@ class _ProductPageV2State extends State<ProductPageV2> {
           color: _blue(context),
           borderRadius: BorderRadius.circular(12),
         ),
-        child: Row(
+        child: const Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(LucideIcons.play, size: 15, color: Colors.white),
-            const SizedBox(width: 8),
-            const Flexible(
+            Icon(LucideIcons.play, size: 15, color: Colors.white),
+            SizedBox(width: 8),
+            Flexible(
               child: Text(
                 'Watch product clip',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w700,
                   color: Colors.white,

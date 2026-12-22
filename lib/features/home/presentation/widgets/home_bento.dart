@@ -1,3 +1,5 @@
+import 'learning_target.dart';
+import '../open_tracking.dart';
 import '../../../../app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -61,6 +63,7 @@ class HomePhoto extends StatelessWidget {
 /// as the section further down and opens the same destination that section's
 /// first row opens.
 class HomeBento extends ConsumerWidget {
+  final LearningTarget? target;
   final ContinueLearningEntity? lesson;
   final RecommendedProductEntity? recommendedProduct;
   final MonthlyChallengeEntity challenge;
@@ -77,6 +80,7 @@ class HomeBento extends ConsumerWidget {
 
   const HomeBento({
     super.key,
+    this.target,
     required this.lesson,
     required this.recommendedProduct,
     required this.challenge,
@@ -217,6 +221,7 @@ class HomeBento extends ConsumerWidget {
     HomeUpdateEntity update,
   ) {
     if (update.isMaterial) {
+      trackMaterialOpened(ref, update.id);
       openHomeMaterial(
         context,
         id: update.id,
@@ -249,22 +254,22 @@ class HomeBento extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final textTheme = Theme.of(context).textTheme;
-    final hasContinue = lesson != null;
-    final title = hasContinue
+    final hasContinue = target != null || lesson != null;
+    final title = target?.title ?? (lesson != null
         ? lesson!.productName
         : (recommendedProduct != null
             ? 'Start with ${recommendedProduct!.productName}'
-            : 'Start learning');
-    final subtitle = hasContinue
+            : 'Start learning'));
+    final subtitle = target?.subtitle ?? (lesson != null
         ? lesson!.lessonTitle
-        : (recommendedProduct?.therapeuticArea ?? 'Pick a product');
+        : (recommendedProduct?.therapeuticArea ?? 'Pick a product'));
     final cardLesson = ContinueLearningCard(
       item: lesson,
       recommendedProduct: recommendedProduct,
     );
 
     final continueTile = _tile(
-      onTap: () => cardLesson.open(context, ref),
+      onTap: () => (target?.open ?? cardLesson.open)(context, ref),
       gradient: LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
@@ -313,7 +318,7 @@ class HomeBento extends ConsumerWidget {
                     fontSize: 12,
                   ),
                 ),
-                if (hasContinue) ...[
+                if (target == null && lesson != null) ...[
                   const SizedBox(height: 8),
                   ClipRRect(
                     borderRadius: RxRadii.borderPill,

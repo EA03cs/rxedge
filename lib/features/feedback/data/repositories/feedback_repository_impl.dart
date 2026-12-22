@@ -180,6 +180,8 @@ class FeedbackRepositoryImpl implements FeedbackRepository {
 
   List<FeedbackItemEntity> _combineWithPending(List<FeedbackItemEntity> items) {
     if (_pendingSubmissions.isEmpty) return items;
+    final confirmed = items.map((item) => item.clientSubmissionId).whereType<String>().toSet();
+    _pendingSubmissions.removeWhere((item) => confirmed.contains(item.clientSubmissionId));
     final combined = List<FeedbackItemEntity>.from(_pendingSubmissions);
     for (final it in items) {
       if (!combined.any((p) => p.id == it.id)) {

@@ -163,10 +163,10 @@ void main() {
       expect(find.text('Search drug monographs, guidelines...'), findsOneWidget);
 
       // 3. Continue learning card
-      expect(find.text('AtorvaCare 20mg'), findsOneWidget);
+      expect(find.text('AtorvaCare 20mg'), findsNWidgets(2));
       expect(
         find.text('Managing Statin-Associated Muscle Symptoms (SAMS)'),
-        findsOneWidget,
+        findsNWidgets(2),
       );
       expect(find.text('Continue'), findsOneWidget);
       expect(find.text('Quick start', findRichText: true), findsOneWidget);
@@ -183,8 +183,8 @@ void main() {
       expect(find.textContaining('-day streak'), findsOneWidget);
 
       // 4. This month's challenge
-      expect(find.text('Cardiovascular Knowledge Blitz'), findsOneWidget);
-      expect(find.text('4 days left'), findsOneWidget);
+      expect(find.text('Cardiovascular Knowledge Blitz'), findsNWidgets(2));
+      expect(find.text('4 days left'), findsNWidgets(2));
 
       // 5. Objection of the month
       expect(find.text('Objection of the Month'), findsOneWidget);
@@ -200,12 +200,10 @@ void main() {
       expect(find.text('Log Voice'), findsNothing);
       expect(find.text('Visual Aid'), findsNothing);
       expect(find.text('Quick Quiz'), findsNothing);
-      // The same material shows in the Quick Start shortcut, the Latest
-      // updates row and the For you card: one item, three real places.
-      expect(find.text('AtorvaCare Phase IV Renal Safety Sub-study'), findsWidgets);
-      expect(find.text('Cardura XL 2026 Dosing & Titration Monograph'), findsOneWidget);
-      expect(find.text('New'), findsOneWidget);
-      expect(find.text('Updated'), findsWidgets);
+      expect(find.text('Latest Challenge'), findsOneWidget);
+      expect(find.text('Next up'), findsOneWidget);
+      expect(find.text('AtorvaCare Phase IV Renal Safety Sub-study'), findsNWidgets(2));
+      expect(find.text('Cardura XL 2026 Dosing & Titration Monograph'), findsNothing);
 
       // 8. Stats moved to Profile in Home v3
       expect(find.text('Challenge Marks'), findsNothing);
@@ -305,7 +303,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
 
       // Successfully resolved after retry
-      expect(find.text('AtorvaCare 20mg'), findsOneWidget);
+      expect(find.text('AtorvaCare 20mg'), findsNWidgets(2));
       expect(find.text('Continue'), findsOneWidget);
     });
 
@@ -426,10 +424,9 @@ void main() {
 
         expect(hasAssetImage('assets/images/1-home_header.jpg'), isTrue);
         expect(hasAssetImage('assets/images/2-home_continue.jpg'), isTrue);
-        // The Library and Challenge tiles left Quick Start, and their bundled
-        // photos went with them.
+        // The active challenge now has a photo in For you.
         expect(hasAssetImage('assets/images/3-home_library.jpg'), isFalse);
-        expect(hasAssetImage('assets/images/4-home_challenge.jpg'), isFalse);
+        expect(hasAssetImage('assets/images/4-home_challenge.jpg'), isTrue);
       },
     );
   });

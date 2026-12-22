@@ -129,6 +129,8 @@ class LibraryState {
 
 /// Controller managing Resource Library state and actions
 class LibraryController extends AutoDisposeAsyncNotifier<LibraryState> {
+  int _generation = 0;
+
   List<MaterialItemEntity> _sanitizeMaterials(List<MaterialItemEntity> items) {
     return items.map((item) {
       if (item.downloadState is Downloaded &&
@@ -144,6 +146,7 @@ class LibraryController extends AutoDisposeAsyncNotifier<LibraryState> {
 
   @override
   Future<LibraryState> build() async {
+    ref.onDispose(() => _generation++);
     final repository = ref.watch(libraryRepositoryProvider);
     final result = await repository.getMaterials();
 
@@ -239,6 +242,7 @@ class LibraryController extends AutoDisposeAsyncNotifier<LibraryState> {
   }
 
   Future<void> startDownload(String materialId) async {
+    final generation = _generation;
     final current = state.valueOrNull;
     if (current == null) return;
     if (current.isOffline) {
@@ -283,6 +287,7 @@ class LibraryController extends AutoDisposeAsyncNotifier<LibraryState> {
         fileUrl: fileUrl,
         savePath: savePath,
         onProgress: (received, total) {
+          if (_generation != generation) return;
           if (total <= 0) return;
           final latestState = state.valueOrNull;
           if (latestState == null) return;
@@ -302,6 +307,7 @@ class LibraryController extends AutoDisposeAsyncNotifier<LibraryState> {
         },
       );
 
+      if (_generation != generation) return;
       // Only mark Downloaded when the real file actually exists on disk.
       if (localPath.trim().isEmpty || !localFileExists(localPath)) {
         cancelDownload(materialId);
@@ -314,6 +320,7 @@ class LibraryController extends AutoDisposeAsyncNotifier<LibraryState> {
         materialId,
         localFilePath: localPath,
       );
+      if (_generation != generation) return;
       if (markResult.isFailure) {
         cancelDownload(materialId);
         _notify(LibraryNotice.downloadNotSaved);
@@ -338,6 +345,7 @@ class LibraryController extends AutoDisposeAsyncNotifier<LibraryState> {
         allMaterials: finishedList,
       ));
     } catch (_) {
+      if (_generation != generation) return;
       cancelDownload(materialId);
       _notify(LibraryNotice.downloadFailed);
     }

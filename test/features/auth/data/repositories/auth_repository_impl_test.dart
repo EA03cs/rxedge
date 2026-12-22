@@ -117,6 +117,19 @@ void main() {
       expect(result.failureOrNull, isA<NetworkFailure>());
     });
 
+    test('a rejected refresh cannot restore a cached profile during startup', () async {
+      String? active = 'expired';
+      when(() => mockLocal.getToken()).thenAnswer((_) async => active);
+      when(() => mockLocal.getRefreshToken()).thenAnswer((_) async => 'old');
+      when(() => mockLocal.getUser()).thenAnswer((_) async => testUserDto);
+      when(() => mockRemote.getMe(currentToken: 'expired', currentRefreshToken: 'old'))
+          .thenAnswer((_) async {
+            active = null;
+            throw const UnauthorizedException();
+          });
+      expect(await repository.getCurrentUser(), isNull);
+    });
+
     test('logout calls remote logout when refresh token exists and clears local storage', () async {
       when(() => mockLocal.getRefreshToken())
           .thenAnswer((_) async => 'refresh_token_123');

@@ -44,7 +44,9 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
     // Whatever route brought the rep here (library, search, bookmarks, product
     // page, Home), the lesson is now opened: Home's Continue Learning card
     // resumes from it.
-    trackLessonOpened(ref, widget.lesson.id);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) trackLessonOpened(ref, widget.lesson.id);
+    });
   }
 
   void _onScroll() {

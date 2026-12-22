@@ -7,11 +7,12 @@ import '../../../../app/theme/theme.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../../app/router/route_observer.dart';
 import '../controllers/home_controller.dart';
+import '../open_tracking.dart';
 import '../../domain/entities/home_dashboard_entity.dart';
 import '../widgets/home_bento.dart';
 import '../widgets/home_challenges_section.dart';
 import '../widgets/home_header.dart';
-import '../widgets/home_latest_products_section.dart';
+import '../widgets/learning_target.dart';
 import '../widgets/home_latest_updates.dart';
 import '../widgets/home_product_spotlight.dart';
 import '../widgets/home_spotlight_banner.dart';
@@ -47,6 +48,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.read(learningLocationProvider.notifier).sync();
+    });
   }
 
   @override
@@ -79,6 +83,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
   void _refreshFromServer() {
     if (!mounted) return;
+    ref.read(learningLocationProvider.notifier).sync();
     ref.read(homeControllerProvider.notifier).refreshQuietly();
   }
 
@@ -91,7 +96,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     'latest_updates',
     'latest_challenges',
     'product_spotlight',
-    'latest_products',
     'for_you',
     'objection_of_month',
   ];
@@ -132,14 +136,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         return HomeProductSpotlight(
           recommendedProduct: dashboard.recommendedProduct,
         );
-      case 'latest_products':
-        if (dashboard.latestProducts.isEmpty) return null;
-        return HomeLatestProductsSection(products: dashboard.latestProducts);
       case 'for_you':
-        return HomeForYouSection(
-          materials: dashboard.recentMaterials,
-          recommendedProduct: dashboard.recommendedProduct,
-        );
+        return HomeForYouSection(dashboard: dashboard);
       case 'objection_of_month':
         if (dashboard.objection.doctorQuote.trim().isEmpty) return null;
         return ObjectionQuoteCard(objection: dashboard.objection);
@@ -190,7 +188,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         ),
         const SizedBox(height: RxSpacing.s12),
         HomeBento(
-          lesson: dashboard.continueLesson,
+          target: showContinue ? ref.watch(learningTargetProvider) : null,
+          lesson: dashboard.resumeItem,
           recommendedProduct: dashboard.recommendedProduct,
           challenge: dashboard.challenge,
           latestUpdates: dashboard.latestUpdates,
@@ -276,7 +275,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
               return RefreshIndicator(
                 color: context.rxColors.primary,
                 backgroundColor: context.rxColors.surface,
-                onRefresh: () => ref.read(homeControllerProvider.notifier).refresh(),
+                onRefresh: () async {
+                  await Future.wait([
+                    ref.read(learningLocationProvider.notifier).sync(),
+                    ref.read(homeControllerProvider.notifier).refresh(),
+                  ]);
+                },
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsetsDirectional.only(bottom: RxSpacing.s24),

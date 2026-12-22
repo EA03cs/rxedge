@@ -99,21 +99,19 @@ void main() {
       expect(find.text('Cardura XL'), findsOneWidget);
     });
 
-    testWidgets('renders v2 product cards with three quick links and the guide card', (tester) async {
+    testWidgets('shows product name without description or section shortcuts', (tester) async {
       when(() => mockRepo.getProducts(forceRefresh: any(named: 'forceRefresh')))
           .thenAnswer((_) async => Result.success(sampleProducts));
 
       await tester.pumpWidget(buildTestWidget());
       await tester.pumpAndSettle();
 
-      // Product name & therapeutic area
       expect(find.text('Cardura XL'), findsOneWidget);
-      expect(find.text('Hypertension & BPH'), findsOneWidget);
+      expect(find.text('Hypertension & BPH'), findsNothing);
 
-      // Quick links (open the product page on a tab)
-      expect(find.text('Overview'), findsOneWidget);
-      expect(find.text('Messaging'), findsOneWidget);
-      expect(find.text('FAQ'), findsOneWidget);
+      expect(find.text('Overview'), findsNothing);
+      expect(find.text('Messaging'), findsNothing);
+      expect(find.text('FAQ'), findsNothing);
       expect(find.text('Product Navigator'), findsOneWidget);
       expect(find.text('Not sure which to suggest?'), findsOneWidget);
 

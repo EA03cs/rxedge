@@ -1,3 +1,4 @@
+import '../../../home/presentation/open_tracking.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
@@ -61,6 +62,11 @@ class ProductLearningScreen extends ConsumerWidget {
         child: ProductPageV2(
           product: liveProduct,
           initialSection: initialTab,
+          onSectionChanged: (section) {
+            if (ModalRoute.of(context)?.isCurrent == true) {
+              rememberLearning(ref, 'product', product.id, section: section);
+            }
+          },
           isLoadingDetails: isLoadingDetails,
           onLessons: () => _openLessonsSheet(context, liveProduct),
         ),

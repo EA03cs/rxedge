@@ -32,6 +32,10 @@ final dioClientProvider = Provider<Dio>((ref) {
     AuthInterceptor(
       secureStorage,
       refreshBaseUrl: EnvConfig.baseUrl,
+      currentAccount: () => ref.read(activeAccountIdProvider),
+      onTokenRefreshed: (token) {
+        ref.read(authControllerProvider.notifier).updateAccessToken(token);
+      },
       onSessionExpired: () {
         ref.read(authControllerProvider.notifier).handleSessionExpired();
       },
