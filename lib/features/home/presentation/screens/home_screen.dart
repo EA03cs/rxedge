@@ -12,7 +12,6 @@ import '../../domain/entities/home_dashboard_entity.dart';
 import '../widgets/home_bento.dart';
 import '../widgets/home_challenges_section.dart';
 import '../widgets/home_header.dart';
-import '../widgets/learning_target.dart';
 import '../widgets/home_latest_updates.dart';
 import '../widgets/home_product_spotlight.dart';
 import '../widgets/home_spotlight_banner.dart';
@@ -20,19 +19,6 @@ import '../widgets/home_search_bar.dart';
 import '../widgets/home_skeleton_loader.dart';
 import '../widgets/objection_quote_card.dart';
 
-/// Home Tab Screen
-///
-/// Goal: In 3 seconds the MR knows what to do today.
-///
-/// Executive Visual Hierarchy:
-/// 1. Top Brand Header: Mentholatum logo, language pill, notification bell, user avatar.
-/// 2. Personalized Greeting Row: Salutation, Rep First Name, Subtitle, 3D graduation cap illustration.
-/// 3. Modern Pill Search Bar with circular teal filter action.
-/// 4. Sapphire "Continue Learning" card with mint progress and glowing 3D heart hologram.
-/// 5. Slim Stats Strip: 3 modern cards with pastel badges and bottom wave charts.
-/// 6. Unified Quick Actions card: 4 pastel shortcuts (Visual Aid, Quick Quiz, Challenge, Log Voice).
-/// 7. 3D Monthly Challenge card: Left dark teal block with 3D trophy, days left pill, progress, rank.
-/// 8. Doctor Objection of the Month & What's New.
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
@@ -146,16 +132,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     }
   }
 
-  /// The Quick start block: the Continue learning tile plus the two shortcuts
-  /// that change from day to day. Its own key is `continue_learning`, so it
-  /// moves with the order the dashboard set.
-  Widget _quickStart(
-    BuildContext context,
-    HomeDashboardEntity dashboard, {
-    required bool showContinue,
-    required bool showUpdatesTile,
-    required bool showChallengesTile,
-  }) {
+  Widget _quickStart(BuildContext context, HomeDashboardEntity dashboard) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -188,16 +165,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         ),
         const SizedBox(height: RxSpacing.s12),
         HomeBento(
-          target: showContinue ? ref.watch(learningTargetProvider) : null,
-          lesson: dashboard.resumeItem,
-          recommendedProduct: dashboard.recommendedProduct,
-          challenge: dashboard.challenge,
-          latestUpdates: dashboard.latestUpdates,
-          quizzes: dashboard.upcomingQuizzes,
-          upcomingChallenge: dashboard.upcomingChallenge,
-          showContinue: showContinue,
-          showLatestUpdates: showUpdatesTile,
-          showLatestChallenges: showChallengesTile,
+          showQuizzes: dashboard.sectionVisible('latest_challenges'),
+          showObjection: dashboard.sectionVisible('objection_of_month'),
         ),
       ],
     );
@@ -212,11 +181,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     WidgetRef ref,
     HomeDashboardEntity dashboard,
   ) {
-    final showContinue = dashboard.sectionVisible('continue_learning');
-    final showUpdatesTile = dashboard.sectionVisible('latest_updates');
-    final showChallengesTile = dashboard.sectionVisible('latest_challenges');
-    final showBento = showContinue || showUpdatesTile || showChallengesTile;
-
     final ordered = dashboard.orderedSections(_defaultSectionOrder);
     final widgets = <Widget>[];
 
@@ -228,21 +192,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     for (final key in ordered) {
       if (!dashboard.sectionVisible(key)) continue;
       if (key == 'continue_learning') {
-        if (!showBento) continue;
-        add(_quickStart(
-          context,
-          dashboard,
-          showContinue: showContinue,
-          showUpdatesTile: showUpdatesTile,
-          showChallengesTile: showChallengesTile,
-        ));
+        add(_quickStart(context, dashboard));
+        // Keep resume available if the dashboard disables For You.
+        if (!dashboard.sectionVisible('for_you')) {
+          add(HomeForYouSection(dashboard: dashboard, resumeOnly: true));
+        }
         continue;
       }
       final widget = _sectionWidget(context, ref, dashboard, key);
       if (widget != null) add(widget);
     }
 
-    return [const SizedBox(height: 50), ...widgets];
+    return widgets;
   }
 
   @override
@@ -292,21 +253,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                       Stack(
                         clipBehavior: Clip.none,
                         children: [
-                          HomeHeader(
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 26),
+                            child: HomeHeader(
                             productName: dashboard.recommendedProduct?.productName,
                             productImageUrl: dashboard.recommendedProduct?.boxImageUrl,
                             bannerImageUrl: null,
                             stats: dashboard.stats,
+                            ),
                           ),
                           const PositionedDirectional(
                             start: 0,
                             end: 0,
-                            bottom: -26,
+                            bottom: 0,
                             child: HomeSearchBar(),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 50),
+                      const SizedBox(height: 24),
                       ..._sections(context, ref, dashboard),
                     ],
                   ),

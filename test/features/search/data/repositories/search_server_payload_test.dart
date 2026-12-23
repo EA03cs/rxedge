@@ -60,6 +60,7 @@ void main() {
     expect(adapter.last?.queryParameters['q'], 'rohto');
     final grouped = result.when(success: (g) => g, failure: (_) => null)!;
     expect(grouped[SearchResultCategory.lesson]!.length, 2); // product + lesson
+    expect(grouped[SearchResultCategory.lesson]!.last.targetId, 'l1');
     expect(grouped[SearchResultCategory.libraryFile]!.single.title, 'Leaflet');
   });
 

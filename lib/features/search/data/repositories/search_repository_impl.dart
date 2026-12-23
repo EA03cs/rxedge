@@ -130,7 +130,7 @@ class SearchRepositoryImpl implements SearchRepository {
           subtitle: map['summary']?.toString() ?? '',
           badgeText: map['productName']?.toString() ?? '',
           targetRoute: '/learn/lesson',
-          targetId: map['productId']?.toString() ?? id,
+          targetId: id,
         ),
       );
     }

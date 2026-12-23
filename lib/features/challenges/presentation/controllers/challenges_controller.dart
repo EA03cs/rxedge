@@ -39,6 +39,9 @@ class ChallengesDashboardState {
 
 /// Notifier managing Challenges Home State
 class ChallengesController extends AutoDisposeAsyncNotifier<ChallengesDashboardState> {
+  // A shortcut can select a tab before the first response arrives.
+  int _selectedTab = 0;
+
   @override
   Future<ChallengesDashboardState> build() async {
     return _fetchData(forceRefresh: false);
@@ -69,17 +72,16 @@ class ChallengesController extends AutoDisposeAsyncNotifier<ChallengesDashboardS
         ? (objectionRes.dataOrNull as ObjectionOfTheMonthEntity)
         : null;
 
-    final currentTab = state.value?.selectedTabIndex ?? 0;
-
     return ChallengesDashboardState(
       monthlyChallenge: monthlyChallenge,
       quizzes: quizzes,
       objection: objection,
-      selectedTabIndex: currentTab,
+      selectedTabIndex: _selectedTab,
     );
   }
 
   void setTabIndex(int index) {
+    _selectedTab = index;
     state = state.whenData((s) => s.copyWith(selectedTabIndex: index));
   }
 

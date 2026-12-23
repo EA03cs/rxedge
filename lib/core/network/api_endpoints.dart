@@ -14,6 +14,7 @@ abstract final class ApiEndpoints {
   static const String forgotPassword = '/auth/forgot-password';
 
   // Dashboard
+  static const String pdfPosition = '/dashboard/pdf-position';
   static const String learningLocation = '/dashboard/learning-location';
   static const String homeDashboard = '/dashboard/home';
 

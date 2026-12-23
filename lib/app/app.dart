@@ -13,6 +13,7 @@ import '../features/feedback/presentation/controllers/feedback_controller.dart';
 import '../features/home/data/repositories/home_repository_impl.dart';
 import '../features/home/presentation/controllers/home_controller.dart';
 import '../features/home/presentation/open_tracking.dart';
+import '../features/library/presentation/controllers/pdf_positions.dart';
 import '../features/learn/data/repositories/learn_repository_impl.dart';
 import '../features/learn/presentation/controllers/learn_controller.dart';
 import '../features/library/data/repositories/library_repository_impl.dart';
@@ -35,6 +36,7 @@ class RxEdgeApp extends ConsumerWidget {
     final router = ref.watch(routerProvider);
 
     void flushAccountQueue(String owner) {
+      ref.read(pdfPositionsProvider).flush();
       ref.read(syncServiceProvider).flushQueue().then((count) {
         if (!context.mounted ||
             count == 0 ||

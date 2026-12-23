@@ -35,7 +35,7 @@ class _HomeSpotlightBannerState extends ConsumerState<HomeSpotlightBanner> {
   }
 
   void _open(BuildContext context, HomeBannerEntity banner) {
-    if (banner.hasVideo) {
+    if (banner.hasVideo && !(banner.buttonLabel ?? '').toLowerCase().contains('open product')) {
       Navigator.of(context, rootNavigator: true).push<void>(
         MaterialPageRoute(
           builder: (_) => ProductClipScreen(
@@ -46,13 +46,7 @@ class _HomeSpotlightBannerState extends ConsumerState<HomeSpotlightBanner> {
       );
       return;
     }
-    openHomeTarget(
-      context,
-      ref,
-      targetType: banner.targetType,
-      targetId: banner.targetId,
-      targetRoute: banner.targetRoute,
-    );
+    openBannerTarget(context, ref, banner);
   }
 
   @override
@@ -182,7 +176,7 @@ class _HomeSpotlightBannerState extends ConsumerState<HomeSpotlightBanner> {
                         horizontal: 12,
                         vertical: 6,
                       ),
-                      decoration: BoxDecoration(
+                      decoration: const BoxDecoration(
                         color: Colors.white,
                         borderRadius: RxRadii.borderPill,
                       ),

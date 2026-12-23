@@ -1,8 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import '../../../challenges/presentation/screens/challenges_screen.dart';
-import '../../../feedback/presentation/screens/feedback_screen.dart';
-import '../../../library/presentation/screens/library_screen.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'home_targets.dart';
 import '../../../../app/theme/theme.dart';
 import '../../domain/entities/home_dashboard_entity.dart';
 import 'home_bento.dart';
@@ -13,7 +12,7 @@ import 'home_bento.dart';
 /// "carousel"). With none, nothing is shown.
 /// Auto-advance pauses while the user touches it and is off when the system
 /// asks for reduced motion.
-class HomeBannerCarousel extends StatefulWidget {
+class HomeBannerCarousel extends ConsumerStatefulWidget {
   final List<HomeBannerEntity> banners;
   final Duration interval;
   const HomeBannerCarousel({
@@ -23,12 +22,13 @@ class HomeBannerCarousel extends StatefulWidget {
   });
 
   @override
-  State<HomeBannerCarousel> createState() => _HomeBannerCarouselState();
+  ConsumerState<HomeBannerCarousel> createState() => _HomeBannerCarouselState();
 }
 
-class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
-  late final PageController _controller =
-      PageController(viewportFraction: 0.92);
+class _HomeBannerCarouselState extends ConsumerState<HomeBannerCarousel> {
+  late final PageController _controller = PageController(
+    viewportFraction: 0.92,
+  );
   Timer? _timer;
   int _page = 0;
   bool _touching = false;
@@ -70,24 +70,6 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
     super.dispose();
   }
 
-  void _open(String? route) {
-    final r = (route ?? '').toLowerCase();
-    Widget? w;
-    if (r.contains('library')) {
-      w = const LibraryScreen();
-    } else if (r.contains('quiz')) {
-      w = const ChallengesScreen(initialTabIndex: 1);
-    } else if (r.contains('challenge')) {
-      w = const ChallengesScreen(initialTabIndex: 0);
-    } else if (r.contains('feedback') || r.contains('voice')) {
-      w = const FeedbackScreen();
-    }
-    if (w == null) return;
-    final page = w;
-    Navigator.of(context, rootNavigator: true)
-        .push<void>(MaterialPageRoute(builder: (_) => page));
-  }
-
   @override
   Widget build(BuildContext context) {
     final items = _items;
@@ -108,7 +90,7 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
                 padding: const EdgeInsetsDirectional.symmetric(horizontal: 5),
                 child: _BannerCard(
                   banner: items[i],
-                  onTap: () => _open(items[i].targetRoute),
+                  onTap: () => openBannerTarget(this.context, ref, items[i]),
                 ),
               ),
             ),
@@ -150,87 +132,92 @@ class _BannerCard extends StatelessWidget {
     final hasButton = (banner.buttonLabel ?? '').trim().isNotEmpty;
     final hasTitle = (banner.title ?? '').trim().isNotEmpty;
     final hasSub = (banner.subtitle ?? '').trim().isNotEmpty;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          HomePhoto(
-            url: banner.imageUrl.isEmpty ? null : banner.imageUrl,
-            asset: 'assets/images/1-home_header.jpg',
-          ),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
-                colors: [
-                  const Color(0xFF00305A).withValues(alpha: 0.6),
-                  context.rxColors.primary.withValues(alpha: 0.25),
-                ],
+    return GestureDetector(
+      onTap: onTap,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            HomePhoto(
+              url: banner.imageUrl.isEmpty ? null : banner.imageUrl,
+              asset: 'assets/images/1-home_header.jpg',
+            ),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                  colors: [
+                    const Color(0xFF00305A).withValues(alpha: 0.6),
+                    context.rxColors.primary.withValues(alpha: 0.25),
+                  ],
+                ),
               ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 80, 14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (hasTitle)
-                  Text(
-                    banner.title!,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 80, 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (hasTitle)
+                    Text(
+                      banner.title!,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 19,
+                        fontWeight: FontWeight.w800,
+                        height: 1.15,
+                      ),
+                    ),
+                  if (hasSub) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      banner.subtitle!,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Color(0xFFE3EEF8),
+                        fontSize: 12.5,
+                        height: 1.3,
+                      ),
+                    ),
+                  ],
+                  if (hasButton) ...[
+                    const SizedBox(height: 10),
+                    Material(
                       color: Colors.white,
-                      fontSize: 19,
-                      fontWeight: FontWeight.w800,
-                      height: 1.15,
-                    ),
-                  ),
-                if (hasSub) ...[
-                  const SizedBox(height: 6),
-                  Text(
-                    banner.subtitle!,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Color(0xFFE3EEF8),
-                      fontSize: 12.5,
-                      height: 1.3,
-                    ),
-                  ),
-                ],
-                if (hasButton) ...[
-                  const SizedBox(height: 10),
-                  Material(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(999),
-                    child: InkWell(
                       borderRadius: BorderRadius.circular(999),
-                      onTap: onTap,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 7),
-                        child: Text(
-                          banner.buttonLabel!,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: context.rxColors.primary,
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w700,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(999),
+                        onTap: onTap,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 7,
+                          ),
+                          child: Text(
+                            banner.buttonLabel!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: context.rxColors.primary,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

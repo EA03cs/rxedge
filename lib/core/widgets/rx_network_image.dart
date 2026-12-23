@@ -24,6 +24,7 @@ class RxNetworkImage extends StatefulWidget {
   final double? height;
   final BoxFit fit;
   final BorderRadius? borderRadius;
+  final Widget? fallback;
   final IconData fallbackIcon;
   final Color? fallbackColor;
   final Color? fallbackBackground;
@@ -40,6 +41,7 @@ class RxNetworkImage extends StatefulWidget {
     this.height,
     this.fit = BoxFit.cover,
     this.borderRadius,
+    this.fallback,
     this.fallbackIcon = Icons.medical_information_outlined,
     this.fallbackColor,
     this.fallbackBackground,
@@ -209,7 +211,7 @@ class _RxNetworkImageState extends State<RxNetworkImage> {
   Widget build(BuildContext context) {
     final colors = context.rxColors;
     final resolved = UrlResolver.resolve(widget.imageUrl);
-    final Widget iconFallback = Container(
+    final Widget iconFallback = widget.fallback ?? Container(
       width: widget.width,
       height: widget.height,
       color: widget.fallbackBackground ?? colors.primarySoft,

@@ -7,6 +7,10 @@ import '../../../learn/presentation/widgets/product_page_v2.dart';
 import '../../../library/presentation/controllers/library_controller.dart';
 import '../../../library/presentation/screens/library_screen.dart';
 import '../open_tracking.dart';
+import '../../../../core/network/url_resolver.dart';
+import '../../../../core/utils/in_app_document_url.dart';
+import '../../../library/domain/entities/material_item_entity.dart';
+import '../../../library/presentation/screens/pdf_viewer_screen.dart';
 
 typedef LearningTarget = ({
   String title,
@@ -45,6 +49,42 @@ final learningTargetProvider = Provider<LearningTarget?>((ref) {
   final products = ref.watch(learnControllerProvider).valueOrNull;
   if (products == null) return null;
   for (final product in products) {
+    if (last.kind == 'study' && last.id.startsWith('${product.id}:')) {
+      final detail =
+          ref.watch(productRemoteDetailProvider(product.id)).valueOrNull ??
+          product;
+      final study = detail.supportingStudies
+          .where((s) => '${product.id}:${s.id}' == last.id)
+          .firstOrNull;
+      if (study == null) return null;
+      final url = UrlResolver.resolve(study.fileUrl);
+      if (url == null ||
+          !(url.startsWith('https://') || url.startsWith('http://'))) {
+        return null;
+      }
+      return (
+        title: study.title,
+        subtitle: product.name,
+        image: product.boxImageUrl,
+        open: (context, ref) => push(
+          context,
+          PdfViewerScreen(
+            studyProductId: product.id,
+            material: MaterialItemEntity(
+              id: study.id,
+              title: study.title,
+              productName: product.name,
+              category: MaterialCategory.edetail,
+              fileType: MaterialFileType.pdf,
+              fileSizeBytes: 0,
+              updatedAt: DateTime.now(),
+              description: study.title,
+              fileUrl: InAppDocumentUrl.toDirect(url),
+            ),
+          ),
+        ),
+      );
+    }
     if (last.kind == 'product' && product.id == last.id) {
       final index = last.section.clamp(0, productPageSections.length - 1);
       return (

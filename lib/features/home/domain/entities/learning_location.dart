@@ -9,7 +9,7 @@ LearningEvent parseLearningEvent(dynamic json) {
     'section': final int section,
     'openedAt': final int openedAt,
   }) {
-    if (const ['product', 'lesson', 'material'].contains(kind) &&
+    if (const ['product', 'lesson', 'material', 'study'].contains(kind) &&
         id.isNotEmpty &&
         section >= 0 &&
         section <= (kind == 'product' ? 5 : 0)) {

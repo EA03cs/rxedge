@@ -121,6 +121,26 @@ void main() {
 
     });
 
+    testWidgets('pack shot fits beside a long product name on narrow screens', (tester) async {
+      tester.view.physicalSize = const Size(320, 700);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      const name = 'Cardura XL Extended Release 4 mg';
+      final product = sampleProducts.first.copyWith(
+        name: name,
+        brandColor: '#005CA8',
+        boxImageUrl: 'assets/images/2-home_continue.jpg',
+      );
+      when(() => mockRepo.getProducts(forceRefresh: any(named: 'forceRefresh')))
+          .thenAnswer((_) async => Result.success([product]));
+      await tester.pumpWidget(buildTestWidget());
+      await tester.pumpAndSettle();
+      final shot = find.byType(RxNetworkImage);
+      expect(tester.widget<RxNetworkImage>(shot).fit, BoxFit.contain);
+      expect(tester.getRect(shot).right, lessThan(tester.getRect(find.text(name)).left));
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('renders ErrorState with retry when failure occurs', (tester) async {
       when(() => mockRepo.getProducts(forceRefresh: any(named: 'forceRefresh')))
           .thenAnswer((_) async => const Result.failure(ServerFailure(debugMessage: 'Cannot fetch modules')));

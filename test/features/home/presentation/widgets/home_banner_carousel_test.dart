@@ -1,15 +1,16 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rxedge/features/home/domain/entities/home_dashboard_entity.dart';
 import 'package:rxedge/features/home/presentation/widgets/home_banner_carousel.dart';
 
-Widget _wrap(Widget c, {bool reduce = false}) => MaterialApp(
+Widget _wrap(Widget c, {bool reduce = false}) => ProviderScope(child: MaterialApp(
       home: MediaQuery(
         data: MediaQueryData(
             size: const Size(360, 640), disableAnimations: reduce),
         child: Scaffold(body: c),
       ),
-    );
+    ));
 
 void main() {
   const banners = [

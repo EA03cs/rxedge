@@ -269,6 +269,8 @@ class HomeDashboardDto {
         if (b.placement != null) 'placement': b.placement,
         if (b.targetType != null) 'targetType': b.targetType,
         if (b.targetId != null) 'targetId': b.targetId,
+        if (b.productId != null) 'productId': b.productId,
+        if (b.productVideoUrl != null) 'productVideoUrl': b.productVideoUrl,
         if (b.productName != null) 'productName': b.productName,
         if (b.productBoxImageUrl != null)
           'productBoxImageUrl': b.productBoxImageUrl,

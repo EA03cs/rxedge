@@ -7,6 +7,7 @@ import '../../../../core/widgets/widgets.dart';
 import '../../domain/entities/learning_entities.dart';
 import '../controllers/learn_controller.dart';
 import '../widgets/learn_skeleton_loader.dart';
+import '../widgets/product_guide.dart';
 import 'product_learning_screen.dart';
 
 /// Product Navigator (Learn tab), Clear Sight v2 frame 36-4.
@@ -28,63 +29,6 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
     super.dispose();
   }
 
-  void _showGuide(BuildContext context, List<ProductLearningEntity> products) {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: context.rxColors.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24.0)),
-      ),
-      builder: (_) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20.0, 18.0, 20.0, 20.0),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                context.l10n.learnQuickGuide,
-                style: RxTypography.display(
-                  18.0,
-                  color: context.rxColors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 12.0),
-              for (final p in products)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        p.name,
-                        style: TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w800,
-                          color: context.rxColors.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: 2.0),
-                      Text(
-                        (p.positioning.targetPatient ?? '').isNotEmpty
-                            ? p.positioning.targetPatient!
-                            : p.therapeuticArea,
-                        style: TextStyle(
-                          fontSize: 12.0,
-                          height: 1.35,
-                          color: context.rxColors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -96,106 +40,115 @@ class _LearnScreenState extends ConsumerState<LearnScreen> {
         body: SafeArea(
           bottom: false,
           child: learnAsync.when(
-          loading: () => const Padding(
-            padding: EdgeInsetsDirectional.only(top: 16.0),
-            child: LearnSkeletonLoader(),
-          ),
-          error: (err, _) => Center(
-            child: Padding(
-              padding: const EdgeInsetsDirectional.all(RxSpacing.s24),
-              child: ErrorState(
-                title: l10n.errorStateTitle,
-                description: err.toString().replaceAll('Exception: ', ''),
-                retryText: l10n.errorStateRetry,
-                onRetry: () =>
-                    ref.read(learnControllerProvider.notifier).refresh(),
-              ),
+            loading: () => const Padding(
+              padding: EdgeInsetsDirectional.only(top: 16.0),
+              child: LearnSkeletonLoader(),
             ),
-          ),
-          data: (products) {
-            if (products.isEmpty) {
-              return Center(
-                child: EmptyState(
-                  icon: LucideIcons.graduationCap,
-                  title: l10n.noLearningModulesTitle,
-                  description: l10n.noLearningModulesDesc,
-                  actionText: l10n.retry,
-                  onAction: () =>
+            error: (err, _) => Center(
+              child: Padding(
+                padding: const EdgeInsetsDirectional.all(RxSpacing.s24),
+                child: ErrorState(
+                  title: l10n.errorStateTitle,
+                  description: err.toString().replaceAll('Exception: ', ''),
+                  retryText: l10n.errorStateRetry,
+                  onRetry: () =>
                       ref.read(learnControllerProvider.notifier).refresh(),
                 ),
-              );
-            }
+              ),
+            ),
+            data: (products) {
+              if (products.isEmpty) {
+                return Center(
+                  child: EmptyState(
+                    icon: LucideIcons.graduationCap,
+                    title: l10n.noLearningModulesTitle,
+                    description: l10n.noLearningModulesDesc,
+                    actionText: l10n.retry,
+                    onAction: () =>
+                        ref.read(learnControllerProvider.notifier).refresh(),
+                  ),
+                );
+              }
 
-            final query = _searchQuery.trim().toLowerCase();
-            final filtered = products.where((p) {
-              return query.isEmpty ||
-                  p.name.toLowerCase().contains(query) ||
-                  p.therapeuticArea.toLowerCase().contains(query);
-            }).toList();
+              final query = _searchQuery.trim().toLowerCase();
+              final filtered = products.where((p) {
+                return query.isEmpty ||
+                    p.name.toLowerCase().contains(query) ||
+                    p.therapeuticArea.toLowerCase().contains(query);
+              }).toList();
 
-            return RefreshIndicator(
-              color: context.rxColors.primary,
-              backgroundColor: context.rxColors.surface,
-              onRefresh: () =>
-                  ref.read(learnControllerProvider.notifier).refresh(),
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsetsDirectional.fromSTEB(
-                  20.0,
-                  14.0,
-                  20.0,
-                  120.0,
-                ),
-                children: [
-                  Text(
-                    context.l10n.learnProductNavigator,
-                    style: RxTypography.display(
-                      26.0,
-                      color: context.rxColors.textPrimary,
-                    ),
+              return RefreshIndicator(
+                color: context.rxColors.primary,
+                backgroundColor: context.rxColors.surface,
+                onRefresh: () =>
+                    ref.read(learnControllerProvider.notifier).refresh(),
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsetsDirectional.fromSTEB(
+                    20.0,
+                    14.0,
+                    20.0,
+                    120.0,
                   ),
-                  const SizedBox(height: 3.0),
-                  Text(
-                    context.l10n.learnChooseProduct,
-                    style: TextStyle(fontSize: 12.0, color: context.rxColors.textSecondary),
-                  ),
-                  const SizedBox(height: 14.0),
-                  _SearchField(
-                    controller: _searchController,
-                    onChanged: (v) => setState(() => _searchQuery = v),
-                  ),
-                  const SizedBox(height: 14.0),
-                  if (filtered.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 24.0),
-                      child: Column(
-                        children: [
-                          Text(
-                            context.l10n.learnNoProductsMatch(_searchQuery.trim()),
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 12.5,
-                              color: context.rxColors.textSecondary,
-                            ),
-                          ),
-                          TextButton(
-                            onPressed: () {
-                              _searchController.clear();
-                              setState(() => _searchQuery = '');
-                            },
-                            child: Text(context.l10n.learnClearSearch),
-                          ),
-                        ],
+                  children: [
+                    Text(
+                      context.l10n.learnProductNavigator,
+                      style: RxTypography.display(
+                        26.0,
+                        color: context.rxColors.textPrimary,
                       ),
                     ),
-                  for (final p in _v2Order(filtered)) _ProductCard(product: p),
-                  _GuideCard(onTap: () => _showGuide(context, products)),
-                ],
-              ),
-            );
-          },
+                    const SizedBox(height: 3.0),
+                    Text(
+                      context.l10n.learnChooseProduct,
+                      style: TextStyle(
+                        fontSize: 12.0,
+                        color: context.rxColors.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 14.0),
+                    _SearchField(
+                      controller: _searchController,
+                      onChanged: (v) => setState(() => _searchQuery = v),
+                    ),
+                    const SizedBox(height: 14.0),
+                    if (filtered.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 24.0),
+                        child: Column(
+                          children: [
+                            Text(
+                              context.l10n.learnNoProductsMatch(
+                                _searchQuery.trim(),
+                              ),
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                color: context.rxColors.textSecondary,
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: () {
+                                _searchController.clear();
+                                setState(() => _searchQuery = '');
+                              },
+                              child: Text(context.l10n.learnClearSearch),
+                            ),
+                          ],
+                        ),
+                      ),
+                    for (final p in _v2Order(filtered))
+                      _ProductCard(product: p),
+                    _GuideCard(
+                      count: products.length,
+                      onTap: () => showProductGuide(context),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
         ),
-      ),
       ),
     );
   }
@@ -225,16 +178,26 @@ class _SearchField extends StatelessWidget {
       child: Row(
         children: [
           const SizedBox(width: 16.0),
-          Icon(LucideIcons.search, size: 16.0, color: context.rxColors.textTertiary),
+          Icon(
+            LucideIcons.search,
+            size: 16.0,
+            color: context.rxColors.textTertiary,
+          ),
           const SizedBox(width: 10.0),
           Expanded(
             child: TextField(
               controller: controller,
               onChanged: onChanged,
-              style: TextStyle(fontSize: 13.0, color: context.rxColors.textPrimary),
+              style: TextStyle(
+                fontSize: 13.0,
+                color: context.rxColors.textPrimary,
+              ),
               decoration: InputDecoration(
                 hintText: context.l10n.learnSearchProducts,
-                hintStyle: TextStyle(fontSize: 13.0, color: context.rxColors.textTertiary),
+                hintStyle: TextStyle(
+                  fontSize: 13.0,
+                  color: context.rxColors.textTertiary,
+                ),
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,
@@ -269,46 +232,105 @@ class _ProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final shot = product.boxImageUrl?.trim().isNotEmpty == true
+        ? product.boxImageUrl!.trim()
+        : product.packShots
+              .map((shot) => shot.imageUrl.trim())
+              .where((url) => url.isNotEmpty)
+              .firstOrNull;
+    final brand = parseBrandColor(product.brandColor) ?? _brand;
+    final fallback = ProductVisual(
+      name: product.name,
+      kind: ProductVisual.parseKind(product.kind),
+      brandColor: brand,
+      height: 96,
+    );
+    final colors = context.rxColors;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final base = dark ? colors.surface : Colors.white;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: 14),
       child: Material(
-        color: context.rxColors.surface,
-        borderRadius: BorderRadius.circular(18),
+        color: base,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(22),
+          side: BorderSide(color: brand.withValues(alpha: .20)),
+        ),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () => Navigator.of(context, rootNavigator: true).push<void>(
-            MaterialPageRoute(
-              builder: (_) => ProductLearningScreen(product: product),
-            ),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 86,
-                  child: ProductVisual(
-                    name: product.name,
-                    imageUrl: product.boxImageUrl?.trim().isNotEmpty == true
-                      ? product.boxImageUrl
-                      : product.packShots.firstOrNull?.imageUrl,
-                    kind: ProductVisual.parseKind(product.kind),
-                    brandColor: _brand,
-                    height: 78,
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Text(
-                    product.name,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                      color: context.rxColors.textPrimary,
-                    ),
-                  ),
+        child: Ink(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: AlignmentDirectional.centerStart,
+              end: AlignmentDirectional.centerEnd,
+              colors: [
+                base,
+                Color.alphaBlend(
+                  brand.withValues(alpha: dark ? .20 : .11),
+                  base,
                 ),
               ],
+              stops: const [.38, 1],
+            ),
+          ),
+          child: InkWell(
+            onTap: () => Navigator.of(context, rootNavigator: true).push<void>(
+              MaterialPageRoute(
+                builder: (_) => ProductLearningScreen(product: product),
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(10, 10, 18, 10),
+              child: Row(
+                children: [
+                  Flexible(
+                    flex: 4,
+                    fit: FlexFit.tight,
+                    child: SizedBox(
+                      height: 104,
+                      child: Center(
+                        child: shot == null
+                            ? fallback
+                            : RxNetworkImage(
+                                imageUrl: shot,
+                                width: double.infinity,
+                                height: 104,
+                                fit: BoxFit.contain,
+                                fallback: fallback,
+                              ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    flex: 6,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          product.name,
+                          style: TextStyle(
+                            fontSize: 19,
+                            height: 1.2,
+                            letterSpacing: -.35,
+                            fontWeight: FontWeight.w800,
+                            color: colors.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Container(
+                          width: 30,
+                          height: 3,
+                          decoration: BoxDecoration(
+                            color: brand,
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -335,7 +357,8 @@ List<ProductLearningEntity> _v2Order(List<ProductLearningEntity> list) {
 class _GuideCard extends StatelessWidget {
   final VoidCallback onTap;
 
-  const _GuideCard({required this.onTap});
+  final int count;
+  const _GuideCard({required this.count, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -391,7 +414,7 @@ class _GuideCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 1.0),
                       Text(
-                        context.l10n.learnQuickGuide,
+                        context.l10n.learnGuideSubtitle(count),
                         style: TextStyle(
                           fontSize: 10.5,
                           color: context.rxColors.textTertiary,

@@ -1,3 +1,5 @@
+import 'package:rxedge/features/home/presentation/widgets/home_search_bar.dart';
+import 'package:rxedge/features/search/presentation/screens/search_screen.dart';
 import 'package:rxedge/features/home/data/datasources/learning_sync.dart';
 import 'dart:io';
 import 'package:hive_flutter/hive_flutter.dart';
@@ -106,6 +108,9 @@ HomeDashboardEntity _dashboard({
         HomeBannerEntity(
           imageUrl: 'https://cdn.example.com/banner-1.png',
           title: 'Focus on Rohto Dry Aid',
+          buttonLabel: 'Open Product',
+          targetType: 'product',
+          targetId: 'prod-rohto-dry-aid',
           placement: 'carousel',
         ),
       ],
@@ -265,12 +270,46 @@ void main() {
       await tester.pump(const Duration(seconds: 2));
     }
 
+    testWidgets('carousel uses the product ID even without a target route', (tester) async {
+      await render(tester, dashboard: _dashboard(), check: () async {
+        await tester.tap(find.text('Open Product'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(tester.widget<ProductLearningScreen>(find.byType(ProductLearningScreen)).product.id,
+          'prod-rohto-dry-aid');
+      });
+    });
+
+    testWidgets('lower half of the search bar accepts taps', (tester) async {
+      await render(tester, dashboard: _dashboard(), check: () async {
+        await tester.tapAt(tester.getCenter(find.byType(HomeSearchBar)) + const Offset(0, 15));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(find.byType(SearchScreen), findsOneWidget);
+        expect(find.byType(TextField), findsOneWidget);
+      });
+    });
+
     testWidgets('by default a banner sits under the search bar, above Quick start',
         (tester) async {
       await render(tester, dashboard: _dashboard(), check: () async {
         final banner = tester.getTopLeft(find.byType(HomeBannerCarousel));
         final quickStart = tester.getTopLeft(find.text('Quick start'));
         expect(banner.dy, lessThan(quickStart.dy));
+      });
+    });
+
+    testWidgets('Quick start opens the product guide and its product', (tester) async {
+      await render(tester, dashboard: _dashboard(), check: () async {
+        await tester.ensureVisible(find.text('Product guide'));
+        await tester.tap(find.text('Product guide'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        final product = find.descendant(of: find.byType(BottomSheet), matching: find.byType(ListTile)).first;
+        await tester.tap(product);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(find.byType(ProductLearningScreen), findsOneWidget);
       });
     });
 
@@ -293,6 +332,10 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 500));
         expect(find.text('Continue Learning'), findsOneWidget);
+        final subtitle = tester.getRect(find.text('Messaging'));
+        final label = tester.getRect(find.text('Continue Learning'));
+        expect(subtitle.top - label.bottom, lessThan(55));
+        expect(subtitle.left, label.left);
         await tester.ensureVisible(find.text('Continue Learning'));
         await tester.tap(find.text('Continue Learning'));
         await tester.pump();

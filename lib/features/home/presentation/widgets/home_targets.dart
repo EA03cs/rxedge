@@ -8,6 +8,7 @@ import '../../../learn/presentation/screens/learn_screen.dart';
 import '../../../learn/presentation/screens/lesson_screen.dart';
 import '../../../learn/presentation/screens/product_learning_screen.dart';
 import '../../../library/presentation/screens/library_screen.dart';
+import '../../domain/entities/home_dashboard_entity.dart';
 
 /// What a dashboard banner, announcement or update should open.
 enum HomeTargetType {
@@ -53,6 +54,8 @@ HomeTargetType parseHomeTargetType(String? raw) {
 /// carry a `targetRoute` string.
 HomeTargetType legacyRouteTarget(String? targetRoute) {
   final r = (targetRoute ?? '').toLowerCase();
+  if (r.contains('product')) return HomeTargetType.product;
+  if (r.contains('learn')) return HomeTargetType.learn;
   if (r.contains('library')) return HomeTargetType.library;
   if (r.contains('quiz')) return HomeTargetType.quiz;
   if (r.contains('challenge')) return HomeTargetType.challenge;
@@ -60,6 +63,41 @@ HomeTargetType legacyRouteTarget(String? targetRoute) {
     return HomeTargetType.feedback;
   }
   return HomeTargetType.none;
+}
+
+Future<void> openBannerTarget(
+  BuildContext context,
+  WidgetRef ref,
+  HomeBannerEntity banner,
+) {
+  final route = Uri.tryParse(banner.targetRoute?.trim() ?? '');
+  final segments = route?.pathSegments ?? const <String>[];
+  final productIndex = segments.indexWhere(
+    (s) => ['product', 'products'].contains(s.toLowerCase()),
+  );
+  final productId = [
+    banner.productId,
+    route?.queryParameters['productId'],
+    if (productIndex >= 0 && productIndex + 1 < segments.length)
+      segments[productIndex + 1],
+  ].whereType<String>().where((id) => id.trim().isNotEmpty).firstOrNull;
+  final product =
+      productId != null ||
+      (banner.buttonLabel ?? '').toLowerCase().contains('open product') ||
+      legacyRouteTarget(banner.targetRoute) == HomeTargetType.product;
+  return openHomeTarget(
+    context,
+    ref,
+    targetType:
+        parseHomeTargetType(banner.targetType) == HomeTargetType.none && product
+        ? 'product'
+        : banner.targetType,
+    targetId: (banner.targetId ?? '').trim().isNotEmpty
+        ? banner.targetId
+        : productId,
+    targetRoute: banner.targetRoute,
+    productName: banner.productName ?? banner.title,
+  );
 }
 
 /// The learn catalogue, awaited once. Used by product/lesson targets so a tap
@@ -84,28 +122,42 @@ Future<void> openHomeTarget(
   String? targetType,
   String? targetId,
   String? targetRoute,
+  String? productName,
 }) async {
   final typed = parseHomeTargetType(targetType);
   final type = typed == HomeTargetType.none
       ? legacyRouteTarget(targetRoute)
       : typed;
 
-  final products = (type == HomeTargetType.product ||
-          type == HomeTargetType.lesson)
+  final products =
+      (type == HomeTargetType.product || type == HomeTargetType.lesson)
       ? await loadHomeCatalogue(ref)
       : const <ProductLearningEntity>[];
   if (!context.mounted) return;
 
   switch (type) {
     case HomeTargetType.product:
-      final product = _productById(products, targetId);
+      final product =
+          _productById(products, targetId) ??
+          products
+              .where(
+                (p) =>
+                    p.name.trim().toLowerCase() ==
+                    productName?.trim().toLowerCase(),
+              )
+              .firstOrNull;
       _push(
         context,
-        product != null ? ProductLearningScreen(product: product) : const LearnScreen(),
+        product != null
+            ? ProductLearningScreen(product: product)
+            : const LearnScreen(),
       );
     case HomeTargetType.lesson:
       final lesson = _lessonById(products, targetId);
-      _push(context, lesson != null ? LessonScreen(lesson: lesson) : const LearnScreen());
+      _push(
+        context,
+        lesson != null ? LessonScreen(lesson: lesson) : const LearnScreen(),
+      );
     case HomeTargetType.material:
       _push(context, const LibraryScreen());
     case HomeTargetType.challenge:
@@ -147,7 +199,8 @@ LessonEntity? _lessonById(List<ProductLearningEntity> products, String? id) {
 }
 
 void _push(BuildContext context, Widget page) {
-  Navigator.of(context, rootNavigator: true).push<void>(
-    MaterialPageRoute(builder: (_) => page),
-  );
+  Navigator.of(
+    context,
+    rootNavigator: true,
+  ).push<void>(MaterialPageRoute(builder: (_) => page));
 }

@@ -4,13 +4,19 @@ import '../../../../app/l10n/l10n.dart';
 import '../../../../app/theme/theme.dart';
 import '../../../challenges/presentation/screens/challenges_screen.dart';
 import '../../domain/entities/home_dashboard_entity.dart';
+import '../../../../core/widgets/rx_network_image.dart';
 import 'continue_learning_card.dart';
 import 'home_for_you_card.dart';
 import 'learning_target.dart';
 
 class HomeForYouSection extends ConsumerWidget {
   final HomeDashboardEntity dashboard;
-  const HomeForYouSection({super.key, required this.dashboard});
+  final bool resumeOnly;
+  const HomeForYouSection({
+    super.key,
+    required this.dashboard,
+    this.resumeOnly = false,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -53,7 +59,8 @@ class HomeForYouSection extends ConsumerWidget {
     }
 
     final challenge = dashboard.challenge;
-    if (dashboard.sectionVisible('latest_challenges') &&
+    if (!resumeOnly &&
+        dashboard.sectionVisible('latest_challenges') &&
         challenge.title.trim().isNotEmpty) {
       cards.add(
         HomeForYouCard(
@@ -84,34 +91,124 @@ class HomeForYouSection extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(text: 'For ', style: RxTypography.display(22)),
-                TextSpan(
-                  text: 'you',
-                  style: RxTypography.display(
-                    22,
-                    color: context.rxColors.textSecondary,
-                    weight: FontWeight.w400,
+          if (!resumeOnly) ...[
+            Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(text: 'For ', style: RxTypography.display(22)),
+                  TextSpan(
+                    text: 'you',
+                    style: RxTypography.display(
+                      22,
+                      color: context.rxColors.textSecondary,
+                      weight: FontWeight.w400,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: RxSpacing.s12),
+          ],
+          for (final card in cards) ...[
+            if (card != cards.first) const SizedBox(height: 10),
+            _ForYouRow(card: card),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _ForYouRow extends StatelessWidget {
+  const _ForYouRow({required this.card});
+  final HomeForYouCard card;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.rxColors;
+    final subtitle = card.stats.first.$1.trim();
+    final hasImage = card.imageUrl?.trim().isNotEmpty == true;
+    return Material(
+      color: colors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: colors.primary.withValues(alpha: .09)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: card.onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: ColoredBox(
+                  color: colors.surfaceMuted,
+                  child: SizedBox.square(
+                    dimension: 84,
+                    child: hasImage
+                        ? RxNetworkImage(
+                            imageUrl: card.imageUrl,
+                            fit: BoxFit.contain,
+                            fallbackAsset: card.asset,
+                          )
+                        : Image.asset(card.asset!, fit: BoxFit.cover),
                   ),
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      card.badge,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: card.badgeColor,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      card.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 17,
+                        height: 1.2,
+                        fontWeight: FontWeight.w800,
+                        color: colors.textPrimary,
+                      ),
+                    ),
+                    if (subtitle.isNotEmpty && subtitle != card.title) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        subtitle,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 13,
+                          height: 1.25,
+                          fontWeight: FontWeight.w500,
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(width: 6),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: colors.primary,
+                size: 22,
+              ),
+            ],
           ),
-          const SizedBox(height: RxSpacing.s12),
-          SizedBox(
-            height: 236,
-            child: Row(
-              children: [
-                for (final card in cards) ...[
-                  if (card != cards.first) const SizedBox(width: 12),
-                  Expanded(child: HomeForYouCardView(card: card)),
-                ],
-              ],
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

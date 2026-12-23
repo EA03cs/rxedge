@@ -87,6 +87,17 @@ void main() {
       expect(state.selectedTabIndex, 0);
     });
 
+    test('shortcut tab survives initial loading and refresh', () async {
+      final container = createContainer();
+      final loaded = container.read(challengesControllerProvider.future);
+      final controller = container.read(challengesControllerProvider.notifier);
+      controller.setTabIndex(2);
+      expect((await loaded).selectedTabIndex, 2);
+      controller.setTabIndex(1);
+      await controller.refresh();
+      expect(container.read(challengesControllerProvider).requireValue.selectedTabIndex, 1);
+    });
+
     test('setTabIndex updates the selected tab index without reloading data', () async {
       final container = createContainer();
       await container.read(challengesControllerProvider.future);

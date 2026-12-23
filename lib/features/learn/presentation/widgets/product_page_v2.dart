@@ -171,7 +171,7 @@ class _ProductPageV2State extends State<ProductPageV2> {
       return;
     }
     final material = MaterialItemEntity(
-      id: 'study_${url.hashCode}',
+      id: s.id,
       title: s.title,
       productName: widget.product.name,
       category: MaterialCategory.edetail,
@@ -182,7 +182,7 @@ class _ProductPageV2State extends State<ProductPageV2> {
       fileUrl: InAppDocumentUrl.toDirect(url),
     );
     await Navigator.of(context, rootNavigator: true).push<void>(
-      MaterialPageRoute(builder: (_) => PdfViewerScreen(material: material)),
+      MaterialPageRoute(builder: (_) => PdfViewerScreen(material: material, studyProductId: widget.product.id)),
     );
   }
 

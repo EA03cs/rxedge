@@ -201,7 +201,7 @@ class _ProductFaqsAndStudiesViewState extends State<ProductFaqsAndStudiesView> {
               return Material(
                 color: Colors.transparent,
                 child: InkWell(
-                  onTap: hasLink ? () => _openLink(study.fileUrl, title: study.title) : null,
+                  onTap: hasLink ? () => _openLink(study.fileUrl, title: study.title, studyId: study.id) : null,
                   borderRadius: RxRadii.borderCard,
                   child: Container(
                     margin: const EdgeInsetsDirectional.only(bottom: RxSpacing.s8),
@@ -260,7 +260,7 @@ class _ProductFaqsAndStudiesViewState extends State<ProductFaqsAndStudiesView> {
                           IconButton(
                             icon: const Icon(LucideIcons.externalLink, size: 18.0),
                             tooltip: l10n.openStudy,
-                            onPressed: () => _openLink(study.fileUrl, title: study.title),
+                            onPressed: () => _openLink(study.fileUrl, title: study.title, studyId: study.id),
                           ),
                       ],
                     ),
@@ -512,19 +512,19 @@ class _ProductFaqsAndStudiesViewState extends State<ProductFaqsAndStudiesView> {
   }
 
   /// Opens a study file inside the app (never an external app or browser).
-  Future<void> _openLink(String url, {String title = 'Supporting study'}) async {
+  Future<void> _openLink(String url, {String title = 'Supporting study', String studyId = ''}) async {
     final trimmed = UrlResolver.resolve(url) ?? '';
     if (!(trimmed.startsWith('http://') || trimmed.startsWith('https://'))) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(context.l10n.learnFileNotAvailable),
-          duration: Duration(seconds: 2),
+          duration: const Duration(seconds: 2),
         ),
       );
       return;
     }
     final material = MaterialItemEntity(
-      id: 'study_${trimmed.hashCode}',
+      id: studyId,
       title: title,
       productName: widget.product.name,
       category: MaterialCategory.edetail,
@@ -535,7 +535,7 @@ class _ProductFaqsAndStudiesViewState extends State<ProductFaqsAndStudiesView> {
       fileUrl: InAppDocumentUrl.toDirect(trimmed),
     );
     await Navigator.of(context, rootNavigator: true).push<void>(
-      MaterialPageRoute(builder: (_) => PdfViewerScreen(material: material)),
+      MaterialPageRoute(builder: (_) => PdfViewerScreen(material: material, studyProductId: widget.product.id)),
     );
   }
 }

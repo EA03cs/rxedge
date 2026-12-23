@@ -1,3 +1,6 @@
+import 'dart:async';
+import '../../../home/presentation/open_tracking.dart';
+import '../controllers/pdf_positions.dart';
 import '../../../../core/components/skeleton_list.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,10 +25,12 @@ import '../widgets/library_notice_listener.dart';
 /// Falls back cleanly to structured monograph metadata if no PDF binary exists yet.
 class PdfViewerScreen extends ConsumerStatefulWidget {
   final MaterialItemEntity material;
+  final String? studyProductId;
 
   const PdfViewerScreen({
     super.key,
     required this.material,
+    this.studyProductId,
   });
 
   @override
@@ -36,6 +41,10 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
   late final TransformationController _transformationController;
   final PdfViewerController _pdfController = PdfViewerController();
 
+  late final PdfPositions _positions;
+  late final PdfDocumentKey _doc;
+  bool _restored = false;
+  bool _viewerReady = false;
   int _currentPage = 1;
   int _totalPages = 1;
   int _reloadToken = 0;
@@ -46,7 +55,8 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
 
   bool get _hasLocalFile => localFileExists(widget.material.localFilePath);
 
-  String? get _resolvedRemoteUrl => UrlResolver.resolve(widget.material.fileUrl);
+  String? get _resolvedRemoteUrl =>
+      UrlResolver.resolve(widget.material.fileUrl);
 
   bool get _usesNativePdf {
     if (_hasLocalFile) return true;
@@ -59,7 +69,29 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
     super.initState();
     _transformationController = TransformationController();
     _totalPages = widget.material.pageCount > 0 ? widget.material.pageCount : 1;
+    _positions = ref.read(pdfPositionsProvider);
+    final product = widget.studyProductId;
+    _doc = (
+      kind: product == null ? 'material' : 'study',
+      id: widget.material.id,
+    );
+    if (product != null && _doc.id.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) rememberLearning(ref, 'study', '$product:${_doc.id}');
+      });
+    }
+    if (_usesNativePdf) unawaited(_restore());
     _loadAuthHeaders();
+  }
+
+  Future<void> _restore() async {
+    final page = await _positions.restore(_doc);
+    if (!mounted) return;
+    setState(() {
+      _currentPage = page;
+      if (page > _totalPages) _totalPages = page;
+      _restored = true;
+    });
   }
 
   Future<void> _loadAuthHeaders() async {
@@ -82,6 +114,7 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
 
   @override
   void dispose() {
+    unawaited(_positions.send(_doc));
     _transformationController.dispose();
     super.dispose();
   }
@@ -92,8 +125,9 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
       return;
     }
     final matrix = _transformationController.value.clone();
-    _transformationController.value =
-        matrix.multiplied(Matrix4.diagonal3Values(1.25, 1.25, 1.0));
+    _transformationController.value = matrix.multiplied(
+      Matrix4.diagonal3Values(1.25, 1.25, 1.0),
+    );
   }
 
   void _zoomOut() {
@@ -102,13 +136,16 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
       return;
     }
     final matrix = _transformationController.value.clone();
-    _transformationController.value =
-        matrix.multiplied(Matrix4.diagonal3Values(0.8, 0.8, 1.0));
+    _transformationController.value = matrix.multiplied(
+      Matrix4.diagonal3Values(0.8, 0.8, 1.0),
+    );
   }
 
   void _resetZoom() {
     if (_usesNativePdf && _pdfController.isReady) {
-      final fitMatrix = _pdfController.calcMatrixForFit(pageNumber: _currentPage);
+      final fitMatrix = _pdfController.calcMatrixForFit(
+        pageNumber: _currentPage,
+      );
       if (fitMatrix != null) {
         _pdfController.goTo(fitMatrix);
       }
@@ -118,7 +155,9 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
   }
 
   void _nextPage() {
-    if (_currentPage >= _totalPages) return;
+    if (_currentPage >= _totalPages || (_usesNativePdf && !_viewerReady)) {
+      return;
+    }
     final targetPage = _currentPage + 1;
     if (_usesNativePdf && _pdfController.isReady) {
       _pdfController.goToPage(pageNumber: targetPage);
@@ -131,7 +170,7 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
   }
 
   void _prevPage() {
-    if (_currentPage <= 1) return;
+    if (_currentPage <= 1 || (_usesNativePdf && !_viewerReady)) return;
     final targetPage = _currentPage - 1;
     if (_usesNativePdf && _pdfController.isReady) {
       _pdfController.goToPage(pageNumber: targetPage);
@@ -179,31 +218,48 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
         ),
         actions: [
           IconButton(
-            icon: Icon(LucideIcons.zoomOut, size: 18.0, color: colors.textPrimary),
+            icon: Icon(
+              LucideIcons.zoomOut,
+              size: 18.0,
+              color: colors.textPrimary,
+            ),
             tooltip: l10n.zoomOut,
             onPressed: _zoomOut,
           ),
           IconButton(
-            icon: Icon(LucideIcons.zoomIn, size: 18.0, color: colors.textPrimary),
+            icon: Icon(
+              LucideIcons.zoomIn,
+              size: 18.0,
+              color: colors.textPrimary,
+            ),
             tooltip: l10n.zoomIn,
             onPressed: _zoomIn,
           ),
           IconButton(
-            icon: Icon(LucideIcons.maximize2, size: 18.0, color: colors.textPrimary),
+            icon: Icon(
+              LucideIcons.maximize2,
+              size: 18.0,
+              color: colors.textPrimary,
+            ),
             tooltip: l10n.resetZoom,
             onPressed: _resetZoom,
           ),
-          IconButton(
-            icon: Icon(
-              LucideIcons.bookmark,
-              size: 18.0,
-              color: widget.material.isFavorite ? colors.primary : colors.textSecondary,
+          if (widget.studyProductId == null)
+            IconButton(
+              icon: Icon(
+                LucideIcons.bookmark,
+                size: 18.0,
+                color: widget.material.isFavorite
+                    ? colors.primary
+                    : colors.textSecondary,
+              ),
+              tooltip: l10n.pdfBookmarkTooltip,
+              onPressed: () {
+                ref
+                    .read(libraryControllerProvider.notifier)
+                    .toggleFavorite(widget.material.id);
+              },
             ),
-            tooltip: l10n.pdfBookmarkTooltip,
-            onPressed: () {
-              ref.read(libraryControllerProvider.notifier).toggleFavorite(widget.material.id);
-            },
-          ),
           const SizedBox(width: RxSpacing.s4),
         ],
       ),
@@ -238,7 +294,11 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
                         ),
                       ],
                     ),
-                    child: _buildFallbackMetadataContent(colors, textTheme, l10n),
+                    child: _buildFallbackMetadataContent(
+                      colors,
+                      textTheme,
+                      l10n,
+                    ),
                   ),
                 ),
               ),
@@ -277,11 +337,16 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
                             : colors.surface.withValues(alpha: 0.35),
                       ),
                       padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(minWidth: 32.0, minHeight: 32.0),
+                      constraints: const BoxConstraints(
+                        minWidth: 32.0,
+                        minHeight: 32.0,
+                      ),
                       onPressed: _currentPage > 1 ? _prevPage : null,
                     ),
                     Padding(
-                      padding: const EdgeInsetsDirectional.symmetric(horizontal: RxSpacing.s8),
+                      padding: const EdgeInsetsDirectional.symmetric(
+                        horizontal: RxSpacing.s8,
+                      ),
                       child: Text(
                         l10n.pageIndicator(_currentPage, _totalPages),
                         style: textTheme.labelMedium?.copyWith(
@@ -300,7 +365,10 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
                             : colors.surface.withValues(alpha: 0.35),
                       ),
                       padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(minWidth: 32.0, minHeight: 32.0),
+                      constraints: const BoxConstraints(
+                        minWidth: 32.0,
+                        minHeight: 32.0,
+                      ),
                       onPressed: _currentPage < _totalPages ? _nextPage : null,
                     ),
                   ],
@@ -318,16 +386,30 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
     TextTheme textTheme,
     AppLocalizations l10n,
   ) {
+    if (!_restored) return const SkeletonList();
     final params = PdfViewerParams(
+      calculateInitialPageNumber: (document, _) => document.pages.isEmpty
+          ? 1
+          : _currentPage.clamp(1, document.pages.length),
       backgroundColor: colors.surfaceMuted,
       onViewerReady: (document, _) {
         if (!mounted) return;
         setState(() {
           _totalPages = document.pages.isNotEmpty ? document.pages.length : 1;
+          _currentPage = _currentPage.clamp(1, _totalPages);
+          _viewerReady = true;
         });
       },
       onPageChanged: (pageNumber) {
-        if (pageNumber == null || !mounted) return;
+        if (pageNumber == null ||
+            !mounted ||
+            !_viewerReady ||
+            pageNumber == _currentPage ||
+            pageNumber < 1 ||
+            pageNumber > _totalPages) {
+          return;
+        }
+        _positions.change(_doc, pageNumber);
         setState(() => _currentPage = pageNumber);
       },
       loadingBannerBuilder: (context, bytesDownloaded, totalBytes) {
@@ -348,11 +430,16 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                CircularProgressIndicator(value: progress, color: colors.primary),
+                CircularProgressIndicator(
+                  value: progress,
+                  color: colors.primary,
+                ),
                 const SizedBox(height: RxSpacing.s12),
                 Text(
                   l10n.pdfLoading,
-                  style: textTheme.bodySmall?.copyWith(color: colors.textSecondary),
+                  style: textTheme.bodySmall?.copyWith(
+                    color: colors.textSecondary,
+                  ),
                 ),
               ],
             ),
@@ -376,7 +463,11 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
                 ),
                 child: Column(
                   children: [
-                    Icon(LucideIcons.fileWarning, size: 28.0, color: colors.warning),
+                    Icon(
+                      LucideIcons.fileWarning,
+                      size: 28.0,
+                      color: colors.warning,
+                    ),
                     const SizedBox(height: RxSpacing.s8),
                     Text(
                       l10n.pdfLoadFailed,
@@ -387,8 +478,15 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
                     ),
                     const SizedBox(height: RxSpacing.s8),
                     TextButton.icon(
-                      onPressed: () => setState(() => _reloadToken++),
-                      icon: Icon(LucideIcons.refreshCw, size: 16.0, color: colors.primary),
+                      onPressed: () => setState(() {
+                        _viewerReady = false;
+                        _reloadToken++;
+                      }),
+                      icon: Icon(
+                        LucideIcons.refreshCw,
+                        size: 16.0,
+                        color: colors.primary,
+                      ),
                       label: Text(l10n.retry),
                     ),
                   ],
@@ -542,7 +640,11 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
           ),
           child: Row(
             children: [
-              Icon(LucideIcons.fileText, size: 18.0, color: colors.textSecondary),
+              Icon(
+                LucideIcons.fileText,
+                size: 18.0,
+                color: colors.textSecondary,
+              ),
               const SizedBox(width: RxSpacing.s10),
               Expanded(
                 child: Text(

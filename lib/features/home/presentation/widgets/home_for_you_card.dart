@@ -39,14 +39,6 @@ class HomeForYouCard {
   });
 }
 
-/// `#RRGGBB` -> Color, or null when the value is not a plain hex colour.
-Color? parseBrandColor(String? hex) {
-  if (hex == null) return null;
-  final m = RegExp(r'^#?([0-9a-fA-F]{6})$').firstMatch(hex.trim());
-  if (m == null) return null;
-  return Color(0xFF000000 | int.parse(m.group(1)!, radix: 16));
-}
-
 ProductKind parseProductKind(String? kind) {
   switch (kind?.trim().toLowerCase()) {
     case 'box':
